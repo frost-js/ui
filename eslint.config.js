@@ -16,6 +16,7 @@ export default [
         ...nodeConfig,
         files: [
             '*.config.js',
+            'scripts/**/*.js',
             'test/support/server/**/*.js',
         ],
     },
