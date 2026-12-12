@@ -7,12 +7,16 @@ import Modal from './modal.js';
 
 initComponent('modal', Modal);
 
+// With reduced motion, the panel can finish opening before the same click reaches the backdrop handler.
+const openingClicks = new WeakMap();
+
 // Show the modal targeted by a toggle control.
 $.addEventDelegate(document, 'click.ui.modal', '[data-ui-toggle="modal"]', (event) => {
     event.preventDefault();
 
     const target = getTarget(event.currentTarget, '.modal');
     const modal = Modal.init(target);
+    openingClicks.set(event, modal);
     modal.show(event.currentTarget);
 });
 
@@ -35,7 +39,7 @@ $.addEvent(window, 'click.ui.modal', (event) => {
 
     const modal = getTopModal();
 
-    if (!modal) {
+    if (!modal || openingClicks.get(event) === modal) {
         return;
     }
 

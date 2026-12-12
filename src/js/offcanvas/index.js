@@ -6,12 +6,16 @@ import Offcanvas from './offcanvas.js';
 
 initComponent('offcanvas', Offcanvas);
 
+// With reduced motion, the panel can finish opening before the same click reaches the backdrop handler.
+const openingClicks = new WeakMap();
+
 // Show the offcanvas panel targeted by a toggle control.
 $.addEventDelegate(document, 'click.ui.offcanvas', '[data-ui-toggle="offcanvas"]', (event) => {
     event.preventDefault();
 
     const target = getTarget(event.currentTarget, '.offcanvas');
     const offcanvas = Offcanvas.init(target);
+    openingClicks.set(event, offcanvas);
     offcanvas.show(event.currentTarget);
 });
 
@@ -40,7 +44,9 @@ $.addEvent(document, 'click.ui.offcanvas', (event) => {
 
     for (const node of nodes) {
         const offcanvas = Offcanvas.init(node);
-        offcanvas.handleBackdrop(target);
+        if (openingClicks.get(event) !== offcanvas) {
+            offcanvas.handleBackdrop(target);
+        }
     }
 });
 

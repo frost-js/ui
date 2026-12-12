@@ -9633,10 +9633,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // src/js/modal/index.js
 	initComponent("modal", Modal);
+	var openingClicks$1 = /* @__PURE__ */ new WeakMap();
 	$.addEventDelegate(document, "click.ui.modal", "[data-ui-toggle=\"modal\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".modal");
-		Modal.init(target).show(event.currentTarget);
+		const modal = Modal.init(target);
+		openingClicks$1.set(event, modal);
+		modal.show(event.currentTarget);
 	});
 	$.addEventDelegate(document, "click.ui.modal", "[data-ui-dismiss=\"modal\"]", (event) => {
 		event.preventDefault();
@@ -9647,7 +9650,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const target = getClickTarget(event);
 		if ($.is(target, "[data-ui-dismiss]")) return;
 		const modal = getTopModal();
-		if (!modal) return;
+		if (!modal || openingClicks$1.get(event) === modal) return;
 		modal.handleBackdrop(target);
 	});
 	$.addEvent(window$1, "keydown.ui.modal", (event) => {
@@ -9798,10 +9801,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // src/js/offcanvas/index.js
 	initComponent("offcanvas", Offcanvas);
+	var openingClicks = /* @__PURE__ */ new WeakMap();
 	$.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-toggle=\"offcanvas\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".offcanvas");
-		Offcanvas.init(target).show(event.currentTarget);
+		const offcanvas = Offcanvas.init(target);
+		openingClicks.set(event, offcanvas);
+		offcanvas.show(event.currentTarget);
 	});
 	$.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-dismiss=\"offcanvas\"]", (event) => {
 		event.preventDefault();
@@ -9813,7 +9819,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		if ($.is(target, "[data-ui-dismiss]") || $.findOne(".modal.show")) return;
 		const nodes = $.find(".offcanvas.show");
 		if (!nodes.length) return;
-		for (const node of nodes) Offcanvas.init(node).handleBackdrop(target);
+		for (const node of nodes) {
+			const offcanvas = Offcanvas.init(node);
+			if (openingClicks.get(event) !== offcanvas) offcanvas.handleBackdrop(target);
+		}
 	});
 	$.addEvent(document, "keydown.ui.offcanvas", (event) => {
 		if (event.code !== "Escape" || $.findOne(".modal.show")) return;
