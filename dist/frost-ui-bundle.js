@@ -7867,6 +7867,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 // src/js/carousel/helpers.js
 /** @import { CarouselDirection, PhysicalDirection } from './carousel.js'; */
 	/**
+	* Gets the transition direction for an item change.
+	* @param {number} offset The direction offset.
+	* @param {number} oldIndex The old item index.
+	* @param {number} newIndex The new item index.
+	* @returns {CarouselDirection} The transition direction.
+	*/
+	function getDirection(offset, oldIndex, newIndex) {
+		if (offset === -1 || offset === 0 && newIndex < oldIndex) return "prev";
+		return "next";
+	}
+	/**
 	* Gets the boundary offset for an item index.
 	* @param {number} index The index.
 	* @param {number} totalItems The total number of items.
@@ -7878,15 +7889,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return 0;
 	}
 	/**
-	* Gets the transition direction for an item change.
-	* @param {number} offset The direction offset.
-	* @param {number} oldIndex The old item index.
-	* @param {number} newIndex The new item index.
-	* @returns {CarouselDirection} The transition direction.
+	* Normalizes an item index to the available range.
+	* @param {number} index The item index.
+	* @param {number} totalItems The total number of items.
+	* @returns {number} The normalized item index.
 	*/
-	function getDirection(offset, oldIndex, newIndex) {
-		if (offset === -1 || offset === 0 && newIndex < oldIndex) return "prev";
-		return "next";
+	function getIndex(index, totalItems) {
+		index %= totalItems;
+		if (index < 0) return totalItems + index;
+		return index;
 	}
 	/**
 	* Resolves a carousel direction to a physical direction.
@@ -7914,17 +7925,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				exit: "carousel-item-prev"
 			};
 		}
-	}
-	/**
-	* Normalizes an item index to the available range.
-	* @param {number} index The item index.
-	* @param {number} totalItems The total number of items.
-	* @returns {number} The normalized item index.
-	*/
-	function getIndex(index, totalItems) {
-		index %= totalItems;
-		if (index < 0) return totalItems + index;
-		return index;
 	}
 	/**
 	* Updates the active carousel indicator.
