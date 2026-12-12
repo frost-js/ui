@@ -88,7 +88,7 @@ Load the bundles from your own copy or a CDN:
 
 The all-in-one UMD bundle includes fQuery and its dependencies and exposes `globalThis.UI` and `globalThis.fQuery`. When using `frost-ui.min.js` instead, load fQuery first.
 
-The package root resolves to the prebuilt ESM bundle. Published files under `dist/` and `src/` are also available through matching package subpaths.
+Import JavaScript from the package root for the public API. It resolves to the prebuilt ESM bundle. You can also import published files under `dist/` and `src/` directly. Internal source paths may change between releases.
 
 ## Usage
 
@@ -460,6 +460,8 @@ npm run lint
 npm run build
 ```
 
+`npm run lint` checks JavaScript, SCSS and unused Sass variables. Run `npm run lint:sass:unused` for the unused variable check alone.
+
 `npm test` rebuilds the bundles, then runs the Playwright suite in Chromium, Firefox, and WebKit. `npm run test:browser` runs the suite against the existing bundles, so rebuild after changing source files.
 
 Use `this.listen(target, events, callback, options)` for handlers on the component's original element or shared targets such as a form, document, or window. `BaseComponent.dispose()` removes those registrations individually, preserving application subscriptions and other instances even when they use the same namespace or callback. The helper accepts fQuery event options, including `delegate`, `capture`, and `passive`, and resolves selectors when registering so cleanup uses the original targets.
@@ -467,6 +469,8 @@ Use `this.listen(target, events, callback, options)` for handlers on the compone
 Keep callbacks inline unless the component needs to reuse or cancel them. Use ordinary fQuery bindings on generated elements; fQuery cleans those handlers up when removing the elements, without retaining discarded controls until component disposal. Module-level shared handlers such as the popper and focus trap managers retain their own callback references.
 
 After building, `npm run test:coverage` runs Chromium tests and writes coverage reports to `coverage/`.
+
+The test server uses port `3001` by default. Set `PORT` to use a different port.
 
 `npm run test:headed` and `npm run test:ui` also use the existing bundles and open headed browsers or the Playwright UI.
 

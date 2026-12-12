@@ -1,6 +1,6 @@
 import fQuery from "@fr0st/query";
 
-//#region src/js/globals.js
+// src/js/globals.js
 var $;
 if (fQuery !== fQuery.query) $ = fQuery(globalThis);
 else $ = fQuery;
@@ -8,8 +8,7 @@ if (!("fQuery" in globalThis)) globalThis.fQuery = $;
 var document = $.getContext();
 var window = $.getWindow();
 
-//#endregion
-//#region src/js/helpers/component.js
+// src/js/helpers/component.js
 /** @import BaseComponent from '../base-component.js'; */
 /**
 * Generates a unique component element ID.
@@ -61,8 +60,7 @@ function initComponent(key, component) {
 	});
 }
 
-//#endregion
-//#region src/js/helpers/target.js
+// src/js/helpers/target.js
 /**
 * Resolves a target element from a control.
 * @param {HTMLElement} node The input node.
@@ -87,8 +85,7 @@ function getTargetSelector(node) {
 	return $.getDataset(node, "uiTarget") || $.getAttribute(node, "href");
 }
 
-//#endregion
-//#region src/js/base-component.js
+// src/js/base-component.js
 /** @import { EventCallback, EventOptions, EventTargetInput } from '@fr0st/query/src/events/event-handlers.js'; */
 /** @typedef {Record<string, *>} ComponentOptions */
 /**
@@ -189,8 +186,7 @@ var BaseComponent = class {
 	}
 };
 
-//#endregion
-//#region src/js/helpers/transition.js
+// src/js/helpers/transition.js
 var FALLBACK_PADDING = 50;
 /**
 * Waits for an element's CSS transitions to finish or be canceled.
@@ -223,8 +219,7 @@ function waitForTransition(node, properties = [], data = {}) {
 	return Promise.race([settled, timedOut]).then(result);
 }
 
-//#endregion
-//#region src/js/alert/alert.js
+// src/js/alert/alert.js
 /**
 * Controls a dismissible alert element.
 */
@@ -247,8 +242,7 @@ var Alert = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/alert/index.js
+// src/js/alert/index.js
 initComponent("alert", Alert);
 $.addEventDelegate(document, "click.ui.alert", "[data-ui-dismiss=\"alert\"]", (event) => {
 	event.preventDefault();
@@ -257,8 +251,7 @@ $.addEventDelegate(document, "click.ui.alert", "[data-ui-dismiss=\"alert\"]", (e
 });
 var alert_default = Alert;
 
-//#endregion
-//#region src/js/button/button.js
+// src/js/button/button.js
 /**
 * Controls the pressed state of a toggle button.
 */
@@ -273,8 +266,7 @@ var Button = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/button/index.js
+// src/js/button/index.js
 initComponent("button", Button);
 $.addEventDelegate(document, "click.ui.button keydown.ui.button", "[data-ui-toggle=\"button\"]", (event) => {
 	if (event.code && event.code !== "Space") return;
@@ -283,8 +275,7 @@ $.addEventDelegate(document, "click.ui.button keydown.ui.button", "[data-ui-togg
 });
 var button_default = Button;
 
-//#endregion
-//#region src/js/helpers/pointer.js
+// src/js/helpers/pointer.js
 /**
 * @typedef {object} Coordinates
 * @property {number} x The X coordinate.
@@ -317,8 +308,7 @@ function getTouchPositions(event) {
 	}));
 }
 
-//#endregion
-//#region src/js/carousel/helpers.js
+// src/js/carousel/helpers.js
 /** @import { CarouselDirection, PhysicalDirection } from './carousel.js'; */
 /**
 * Gets the boundary offset for an item index.
@@ -392,8 +382,7 @@ function updateIndicators(carousel, index) {
 	$.addClass(newIndicator, "active");
 }
 
-//#endregion
-//#region src/js/carousel/carousel.js
+// src/js/carousel/carousel.js
 /** @typedef {'prev'|'next'} CarouselDirection */
 /** @typedef {'left'|'right'} PhysicalDirection */
 /**
@@ -768,8 +757,7 @@ var Carousel = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/carousel/index.js
+// src/js/carousel/index.js
 initComponent("carousel", Carousel);
 $(() => {
 	const nodes = $.find("[data-ui-ride=\"carousel\"]");
@@ -791,8 +779,7 @@ $.addEventDelegate(document, "click.ui.carousel", "[data-ui-slide-to]", (event) 
 });
 var carousel_default = Carousel;
 
-//#endregion
-//#region src/js/collapse/helpers.js
+// src/js/collapse/helpers.js
 /**
 * Gets the dimension used for a collapse transition.
 * @param {HTMLElement} node The collapse node.
@@ -802,8 +789,7 @@ function getDimension(node) {
 	return $.hasClass(node, "collapse-horizontal") ? "width" : "height";
 }
 
-//#endregion
-//#region src/js/collapse/collapse.js
+// src/js/collapse/collapse.js
 /**
 * @typedef {object} CollapseOptions
 * @property {string} [parent] The selector for an accordion parent.
@@ -921,8 +907,7 @@ var Collapse = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/collapse/index.js
+// src/js/collapse/index.js
 initComponent("collapse", Collapse);
 $.addEventDelegate(document, "click.ui.collapse", "[data-ui-toggle=\"collapse\"]", (event) => {
 	event.preventDefault();
@@ -934,8 +919,7 @@ $.addEventDelegate(document, "click.ui.collapse", "[data-ui-toggle=\"collapse\"]
 });
 var collapse_default = Collapse;
 
-//#endregion
-//#region src/js/helpers/click-target.js
+// src/js/helpers/click-target.js
 /** @type {EventTarget|null|undefined} */
 var clickTarget;
 $.addEvent(window, "mousedown.ui", (event) => {
@@ -955,8 +939,7 @@ function getClickTarget(event) {
 	return clickTarget || event.target;
 }
 
-//#endregion
-//#region src/js/helpers/styles.js
+// src/js/helpers/styles.js
 /**
 * @callback CountedStyleLock
 * @param {HTMLElement|Iterable<HTMLElement>|string} nodes The elements to update.
@@ -1023,8 +1006,7 @@ function lockStylesCounterFactory() {
 	};
 }
 
-//#endregion
-//#region src/js/helpers/scroll.js
+// src/js/helpers/scroll.js
 /** @typedef {'x'|'y'} Axis */
 /**
 * @typedef {object} BoundingRect
@@ -1137,8 +1119,7 @@ function lockScrollPadding(nodes) {
 	return scrollPaddingCounter(nodes, (node) => scrollSizeY ? { "padding-right": `${scrollSizeY + Number.parseInt($.css(node, "paddingRight"))}px` } : {});
 }
 
-//#endregion
-//#region src/js/popper/helpers.js
+// src/js/popper/helpers.js
 /** @import { BoundingRect } from '../helpers/scroll.js'; */
 /** @import Popper, { Direction, PhysicalDirection, Placement, Position } from './popper.js'; */
 var poppers = /* @__PURE__ */ new Set();
@@ -1294,8 +1275,7 @@ function updateArrow(popper, placement, position, rtl) {
 	$.setStyle(popper.options.arrow, arrowStyles);
 }
 
-//#endregion
-//#region src/js/popper/popper.js
+// src/js/popper/popper.js
 /** @typedef {'top'|'end'|'bottom'|'start'} Direction */
 /** @typedef {'top'|'right'|'bottom'|'left'} PhysicalDirection */
 /** @typedef {'auto'|Direction} Placement */
@@ -1514,8 +1494,7 @@ var Popper = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/dropdown/dropdown.js
+// src/js/dropdown/dropdown.js
 /** @import { Placement, Position } from '../popper/popper.js'; */
 /**
 * @typedef {object} DropdownOptions
@@ -1674,8 +1653,7 @@ var Dropdown = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/dropdown/index.js
+// src/js/dropdown/index.js
 initComponent("dropdown", Dropdown);
 $.addEventDelegate(document, "click.ui.dropdown keydown.ui.dropdown", "[data-ui-toggle=\"dropdown\"]", (event) => {
 	if (event.code && event.code !== "Space") return;
@@ -1750,8 +1728,7 @@ $.addEvent(document, "keyup.ui.dropdown", (event) => {
 }, { capture: true });
 var dropdown_default = Dropdown;
 
-//#endregion
-//#region src/js/focus-trap/helpers.js
+// src/js/focus-trap/helpers.js
 /** @import FocusTrap from './focus-trap.js'; */
 var focusTraps = /* @__PURE__ */ new Set();
 var focusinHandler = null;
@@ -1795,8 +1772,7 @@ function removeFocusTrap(focusTrap) {
 	running = false;
 }
 
-//#endregion
-//#region src/js/focus-trap/focus-trap.js
+// src/js/focus-trap/focus-trap.js
 /**
 * @typedef {object} FocusTrapOptions
 * @property {boolean} [autoFocus=true] Whether to focus the trapped element when activated.
@@ -1833,13 +1809,11 @@ var FocusTrap = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/focus-trap/index.js
+// src/js/focus-trap/index.js
 initComponent("focustrap", FocusTrap);
 var focus_trap_default = FocusTrap;
 
-//#endregion
-//#region src/js/modal/modal.js
+// src/js/modal/modal.js
 /**
 * @typedef {object} ModalOptions
 * @property {boolean|'static'} [backdrop=true] Whether to show a dismissible or static backdrop.
@@ -2050,8 +2024,7 @@ var Modal = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/modal/helpers.js
+// src/js/modal/helpers.js
 /**
 * Gets the top modal.
 * @returns {Modal|null} The highest visible modal, or `null` if none is shown.
@@ -2102,8 +2075,7 @@ function updateStack() {
 	return modals;
 }
 
-//#endregion
-//#region src/js/modal/index.js
+// src/js/modal/index.js
 initComponent("modal", Modal);
 $.addEventDelegate(document, "click.ui.modal", "[data-ui-toggle=\"modal\"]", (event) => {
 	event.preventDefault();
@@ -2130,8 +2102,7 @@ $.addEvent(window, "keydown.ui.modal", (event) => {
 });
 var modal_default = Modal;
 
-//#endregion
-//#region src/js/offcanvas/offcanvas.js
+// src/js/offcanvas/offcanvas.js
 /**
 * @typedef {object} OffcanvasOptions
 * @property {boolean|'static'} [backdrop=true] Whether to show a dismissible or static backdrop.
@@ -2269,8 +2240,7 @@ var Offcanvas = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/offcanvas/index.js
+// src/js/offcanvas/index.js
 initComponent("offcanvas", Offcanvas);
 $.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-toggle=\"offcanvas\"]", (event) => {
 	event.preventDefault();
@@ -2297,13 +2267,11 @@ $.addEvent(document, "keydown.ui.offcanvas", (event) => {
 });
 var offcanvas_default = Offcanvas;
 
-//#endregion
-//#region src/js/popper/index.js
+// src/js/popper/index.js
 initComponent("popper", Popper);
 var popper_default = Popper;
 
-//#endregion
-//#region src/js/popover/popover.js
+// src/js/popover/popover.js
 /** @import { Placement, Position } from '../popper/popper.js'; */
 /**
 * @typedef {object} PopoverOptions
@@ -2546,13 +2514,11 @@ var Popover = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/popover/index.js
+// src/js/popover/index.js
 initComponent("popover", Popover);
 var popover_default = Popover;
 
-//#endregion
-//#region src/js/tab/helpers.js
+// src/js/tab/helpers.js
 /**
 * Gets the tab controls in the same tab list as a control.
 * @param {HTMLElement} node The tab control.
@@ -2563,8 +2529,7 @@ function getTabGroup(node) {
 	return tabList ? $.find("[data-ui-toggle=\"tab\"]", tabList) : [node];
 }
 
-//#endregion
-//#region src/js/tab/tab.js
+// src/js/tab/tab.js
 /**
 * Controls a tab trigger and its associated panel.
 */
@@ -2643,8 +2608,7 @@ var Tab = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/tab/index.js
+// src/js/tab/index.js
 initComponent("tab", Tab);
 $.addEventDelegate(document, "click.ui.tab keydown.ui.tab", "[data-ui-toggle=\"tab\"]", (event) => {
 	if (event.code && event.code !== "Space") return;
@@ -2680,8 +2644,7 @@ $.addEventDelegate(document, "keydown.ui.tab", "[data-ui-toggle=\"tab\"]", (even
 });
 var tab_default = Tab;
 
-//#endregion
-//#region src/js/toast/toast.js
+// src/js/toast/toast.js
 /**
 * @typedef {object} ToastOptions
 * @property {boolean} [autohide=true] Whether to hide the toast automatically.
@@ -2760,8 +2723,7 @@ var Toast = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/toast/index.js
+// src/js/toast/index.js
 initComponent("toast", Toast);
 $.addEventDelegate(document, "click.ui.toast", "[data-ui-dismiss=\"toast\"]", (event) => {
 	event.preventDefault();
@@ -2770,8 +2732,7 @@ $.addEventDelegate(document, "click.ui.toast", "[data-ui-dismiss=\"toast\"]", (e
 });
 var toast_default = Toast;
 
-//#endregion
-//#region src/js/tooltip/tooltip.js
+// src/js/tooltip/tooltip.js
 /** @import { Placement, Position } from '../popper/popper.js'; */
 /**
 * @typedef {object} TooltipOptions
@@ -3005,13 +2966,11 @@ var Tooltip = class extends BaseComponent {
 	}
 };
 
-//#endregion
-//#region src/js/tooltip/index.js
+// src/js/tooltip/index.js
 initComponent("tooltip", Tooltip);
 var tooltip_default = Tooltip;
 
-//#endregion
-//#region src/js/clipboard/index.js
+// src/js/clipboard/index.js
 $.addEventDelegate(document, "click", "[data-ui-toggle=\"clipboard\"]", (event) => {
 	event.preventDefault();
 	const node = event.currentTarget;
@@ -3041,8 +3000,7 @@ $.addEventDelegate(document, "click", "[data-ui-toggle=\"clipboard\"]", (event) 
 	if (customText) $.detach(input);
 });
 
-//#endregion
-//#region src/js/ripple/index.js
+// src/js/ripple/index.js
 $.addEventDelegate(document, "click.ui.ripple", ".ripple", (event) => {
 	if (event.button !== 0) return;
 	const target = event.currentTarget;
@@ -3071,8 +3029,7 @@ $.addEventDelegate(document, "click.ui.ripple", ".ripple", (event) => {
 	});
 });
 
-//#endregion
-//#region src/js/text-expand/index.js
+// src/js/text-expand/index.js
 $.addEventDelegate(document, "change.ui.expand input.ui.expand", ".text-expand", (event) => {
 	const textArea = event.currentTarget;
 	$.setStyle(textArea, { height: "inherit" });
@@ -3082,6 +3039,5 @@ $.addEventDelegate(document, "change.ui.expand input.ui.expand", ".text-expand",
 	$.setStyle(textArea, { height: `${newHeight}px` });
 });
 
-//#endregion
 export { alert_default as Alert, BaseComponent, button_default as Button, carousel_default as Carousel, collapse_default as Collapse, dropdown_default as Dropdown, focus_trap_default as FocusTrap, modal_default as Modal, offcanvas_default as Offcanvas, popover_default as Popover, popper_default as Popper, tab_default as Tab, toast_default as Toast, tooltip_default as Tooltip, generateId, getClickTarget, getDataset, getPosition, getScrollContainer, getScrollbarSize, getTarget, getTargetSelector, getTouchPositions, initComponent, lockScrollPadding, lockStyles, lockStylesCounterFactory, waitForTransition };
 //# sourceMappingURL=frost-ui.esm.js.map

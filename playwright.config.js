@@ -37,6 +37,6 @@ export default defineConfig({
     webServer: {
         command: 'node test/support/server/static-server.js',
         reuseExistingServer: !process.env.CI,
-        url: baseURL,
+        url: `${baseURL}/__ready/ui`,
     },
 });

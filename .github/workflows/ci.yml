@@ -49,7 +49,7 @@ jobs:
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Lint
-        run: npm run lint && npm run lint:sass:unused
+        run: npm run lint
 
       - name: Build
         run: npm run build

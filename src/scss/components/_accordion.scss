@@ -34,6 +34,7 @@
     width: 100%;
     padding-block: var(--ui-accordion-btn-padding-y);
     padding-inline: var(--ui-accordion-btn-padding-x);
+    overflow-anchor: none;
     font-size: var(--ui-body-font-size);
     color: var(--ui-accordion-btn-color);
     background-color: var(--ui-accordion-btn-bg);
@@ -41,7 +42,6 @@
     transition-timing-function: var(--ui-transition-timing-function);
     transition-duration: var(--ui-transition-duration);
     transition-property: color, background-color, border-color, border-radius;
-    overflow-anchor: none;
     @include mixins.border-radius(0);
 
     &:hover {

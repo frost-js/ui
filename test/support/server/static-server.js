@@ -11,6 +11,8 @@ const routes = new Map([
     ['/assets/frost-ui.css', { contentType: css, file: new URL('../../../dist/frost-ui.css', import.meta.url) }],
 ]);
 
+routes.set('/__ready/ui', routes.get('/'));
+
 const server = createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
     const route = routes.get(url.pathname);
