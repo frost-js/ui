@@ -554,6 +554,11 @@ var Carousel = class extends BaseComponent {
 				if (!this.node || !this.#sliding) return;
 				const currentX = getPosition(event).x;
 				const scrollX = $.width(this.node) / 2;
+				if (!Number.isFinite(scrollX) || scrollX <= 0) {
+					this.#resetDrag();
+					this.#setTimer();
+					return;
+				}
 				let inlineDiffX = currentX - startX;
 				if (this.#rtl) inlineDiffX *= -1;
 				if (!this.options.wrap) inlineDiffX = $._clamp(inlineDiffX, -(this.#items.length - 1 - this.#index) * scrollX, this.#index * scrollX);

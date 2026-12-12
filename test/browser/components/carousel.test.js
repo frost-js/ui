@@ -1236,6 +1236,41 @@ test.describe('Carousel', () => {
     });
 
     test.describe('swipe option', () => {
+        test('cancels a drag when hidden and allows another swipe when visible', async ({ page }) => {
+            const carousel = page.locator('#carousel1');
+            await carousel.evaluate((node) => {
+                UI.Carousel.init(node);
+                node.dispatchEvent(new MouseEvent('mousedown', { clientX: 400 }));
+                window.dispatchEvent(new MouseEvent('mousemove', { clientX: 300 }));
+            });
+            await expectStyles(page, [
+                { selectors: ['#carousel-1-item-1'], styles: { transform: 'translateX(-25%)' } },
+            ]);
+
+            await carousel.evaluate((node) => {
+                node.style.display = 'none';
+                window.dispatchEvent(new MouseEvent('mousemove', { clientX: 200 }));
+            });
+            await expect(carousel).not.toHaveClass(/\bcarousel-dragging\b/);
+            await expectStyles(page, [
+                { selectors: ['#carousel-1-item-1', '#carousel-1-item-2'], styles: { transform: '', display: '' } },
+            ]);
+
+            await carousel.evaluate((node) => {
+                window.dispatchEvent(new MouseEvent('mouseup'));
+                node.style.display = '';
+            });
+            await expect(carousel.locator('.carousel-item.active')).toHaveId('carousel-1-item-1');
+
+            await carousel.evaluate((node) => {
+                node.dispatchEvent(new MouseEvent('mousedown', { clientX: 400 }));
+                window.dispatchEvent(new MouseEvent('mousemove', { clientX: 200 }));
+                window.dispatchEvent(new MouseEvent('mouseup'));
+            });
+            await advanceClock(page, 1000);
+            await expect(carousel.locator('.carousel-item.active')).toHaveId('carousel-1-item-2');
+        });
+
         test('swipes to next item', async ({ page }) => {
             await page.evaluate(() => {
                 const carousel1 = $.findOne('#carousel1');

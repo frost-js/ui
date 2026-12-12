@@ -249,6 +249,12 @@ export default class Carousel extends BaseComponent {
                 const width = $.width(this.node);
                 const scrollX = width / 2;
 
+                if (!Number.isFinite(scrollX) || scrollX <= 0) {
+                    this.#resetDrag();
+                    this.#setTimer();
+                    return;
+                }
+
                 let inlineDiffX = currentX - startX;
                 if (this.#rtl) {
                     inlineDiffX *= -1;
