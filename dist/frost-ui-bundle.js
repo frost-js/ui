@@ -85,7 +85,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		toStep: () => toStep,
 		unescape: () => unescape,
 		unique: () => unique,
-		wrap: () => wrap
+		wrap: () => wrap$2
 	});
 	/**
 	* DOM methods
@@ -431,7 +431,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {T|T[]|ArrayLike<T>|Iterable<T>|undefined} value The input value.
 	* @returns {T[]} The wrapped array.
 	*/
-	var wrap = (value) => {
+	var wrap$2 = (value) => {
 		if (isUndefined(value)) return [];
 		if (isArray(value)) return value;
 		if (isObject(value) && isFunction(value[Symbol.iterator])) return Array.from(value);
@@ -703,13 +703,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* Object methods
 	*/
 	/**
-	* Checks whether an object has an own property.
-	* @param {object} object The input object.
-	* @param {string} key The key to check.
-	* @returns {boolean} Whether the property belongs to the object itself.
-	*/
-	var hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
-	/**
 	* Assigns an own property, creating new properties without invoking inherited setters.
 	* @param {object} object The object to modify.
 	* @param {string} key The key to assign.
@@ -728,6 +721,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			writable: true
 		});
 	};
+	/**
+	* Checks whether an object has an own property.
+	* @param {object} object The input object.
+	* @param {string} key The key to check.
+	* @returns {boolean} Whether the property belongs to the object itself.
+	*/
+	var hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 	/**
 	* Sets a value using path segments, including wildcards.
 	* @param {object} object The object to modify.
@@ -3131,7 +3131,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		if ("html" in options) node.innerHTML = options.html;
 		else if ("text" in options) node.textContent = options.text;
 		if ("class" in options) {
-			const classes = parseClasses(wrap(options.class));
+			const classes = parseClasses(wrap$2(options.class));
 			getDomProperty(node, "classList").add(...classes);
 		}
 		if ("style" in options) for (let [style, value] of Object.entries(options.style)) {
@@ -4295,7 +4295,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {NodeInput} selector The input node(s), or a query selector string.
 	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
 	*/
-	function wrap$2(selector, otherSelector) {
+	function wrap$1(selector, otherSelector) {
 		const nodes = parseNodes(selector, { node: true });
 		const others = parseNodes(otherSelector, {
 			fragment: true,
@@ -5216,8 +5216,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
 	* @returns {QuerySet} The QuerySet object.
 	*/
-	function wrap$1(otherSelector) {
-		wrap$2(this, otherSelector);
+	function wrap(otherSelector) {
+		wrap$1(this, otherSelector);
 		return this;
 	}
 	/**
@@ -7126,7 +7126,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		withData,
 		withDescendent,
 		withProperty,
-		wrap: wrap$1,
+		wrap,
 		wrapAll,
 		wrapInner,
 		wrapSelection
@@ -7546,7 +7546,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		withData: withData$1,
 		withDescendent: withDescendent$1,
 		withProperty: withProperty$1,
-		wrap: wrap$2,
+		wrap: wrap$1,
 		wrapAll: wrapAll$1,
 		wrapInner: wrapInner$1,
 		wrapSelection: wrapSelection$1
