@@ -1236,6 +1236,28 @@ test.describe('Carousel', () => {
     });
 
     test.describe('swipe option', () => {
+        for (const count of [0, 1]) {
+            test(`ignores swipes and cycling with ${count} slides`, async ({ page }) => {
+                const carousel = page.locator('#carousel1');
+                await carousel.evaluate((node, count) => {
+                    $.remove($.find('.carousel-item', node).slice(count));
+                    const instance = UI.Carousel.init(node, { ride: 'carousel', interval: 100 });
+                    instance.next();
+                    node.dispatchEvent(new MouseEvent('mousedown', { clientX: 600 }));
+                }, count);
+
+                await expect(carousel).not.toHaveClass(/\bcarousel-dragging\b/);
+                await page.evaluate(() => {
+                    window.dispatchEvent(new MouseEvent('mousemove', { clientX: 100 }));
+                    window.dispatchEvent(new MouseEvent('mouseup'));
+                });
+                await advanceClock(page, 1000);
+
+                await expect(carousel.locator('.carousel-item.active')).toHaveCount(count);
+                await expect(carousel.locator('.carousel-item[style]')).toHaveCount(0);
+            });
+        }
+
         test('cancels a drag when hidden and allows another swipe when visible', async ({ page }) => {
             const carousel = page.locator('#carousel1');
             await carousel.evaluate((node) => {

@@ -535,7 +535,7 @@ var Carousel = class extends BaseComponent {
 				this.#setTimer();
 			});
 		}
-		if (this.options.swipe) {
+		if (this.options.swipe && this.#items.length > 1) {
 			let startX;
 			let index = null;
 			let progress;
@@ -693,7 +693,7 @@ var Carousel = class extends BaseComponent {
 	* Schedules the next automatic cycle.
 	*/
 	#setTimer() {
-		if (this.#timer || this.#paused || this.#mousePaused || this.#sliding) return;
+		if (this.#items.length < 2 || this.#timer || this.#paused || this.#mousePaused || this.#sliding) return;
 		const interval = $.getDataset(this.#items[this.#index], "uiInterval");
 		this.#timer = setTimeout(() => {
 			this.#timer = null;
@@ -705,7 +705,7 @@ var Carousel = class extends BaseComponent {
 	* @param {number|string} index The item index to show.
 	*/
 	#show(index) {
-		if (this.#sliding) return;
+		if (this.#items.length < 2 || this.#sliding) return;
 		index = Number.parseInt(index);
 		if (Number.isNaN(index)) return;
 		if (!this.options.wrap && (index < 0 || index > this.#items.length - 1)) return;

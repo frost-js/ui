@@ -205,7 +205,7 @@ export default class Carousel extends BaseComponent {
             });
         }
 
-        if (this.options.swipe) {
+        if (this.options.swipe && this.#items.length > 1) {
             let startX;
             let index = null;
             let progress;
@@ -471,7 +471,7 @@ export default class Carousel extends BaseComponent {
      * Schedules the next automatic cycle.
      */
     #setTimer() {
-        if (this.#timer || this.#paused || this.#mousePaused || this.#sliding) {
+        if (this.#items.length < 2 || this.#timer || this.#paused || this.#mousePaused || this.#sliding) {
             return;
         }
 
@@ -491,7 +491,7 @@ export default class Carousel extends BaseComponent {
      * @param {number|string} index The item index to show.
      */
     #show(index) {
-        if (this.#sliding) {
+        if (this.#items.length < 2 || this.#sliding) {
             return;
         }
 
