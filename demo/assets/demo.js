@@ -250,6 +250,7 @@ const renderNavigationGroup = ({ title, paths }, index) => {
 };
 
 const renderNavigation = () => `
+    <a class="visually-hidden-focusable btn btn-primary" href="#demo-content">Skip to examples</a>
     <header class="navbar bg-glass sticky-top border-bottom d-lg-none" data-demo-header>
         <div class="container-fluid">
             <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="${root}index.html">
@@ -275,6 +276,10 @@ const renderNavigation = () => `
         <div class="offcanvas-body p-3">
             <div class="accordion accordion-flush" id="demo-sections">
                 ${navigation.map(renderNavigationGroup).join('')}
+            </div>
+            <div class="d-flex flex-wrap gap-2 border-top mt-3 pt-3 small">
+                <a href="${root}../README.md">API reference</a>
+                <a href="https://github.com/frost-js/ui">View the repository</a>
             </div>
         </div>
     </aside>`;
@@ -329,7 +334,11 @@ $.ready(() => {
     $('[data-ui-toggle="popover"]').each((node) => UI.Popover.init(node));
     setTheme(document.documentElement.dataset.uiTheme || 'system');
 
-    if (!example && path !== 'index.html') {
-        renderPageHeader();
+    if (!example) {
+        $('body > .container').first().setAttribute('id', 'demo-content').setAttribute('tabindex', '-1');
+
+        if (path !== 'index.html') {
+            renderPageHeader();
+        }
     }
 });
