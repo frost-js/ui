@@ -3,6 +3,30 @@
 import { $ } from '../globals.js';
 
 /**
+ * Adds a floating description and returns a cleanup that preserves other descriptions.
+ * @param {HTMLElement} trigger The element being described.
+ * @param {HTMLElement} panel The description element.
+ * @param {string} prefix The component name.
+ * @returns {() => void} Removes only the generated description ID.
+ */
+export function describeWith(trigger, panel, prefix) {
+    const id = generateId(prefix);
+    const descriptions = $.getAttribute(trigger, 'aria-describedby');
+    $.setAttribute(panel, { id });
+    $.setAttribute(trigger, { 'aria-describedby': descriptions ? `${descriptions} ${id}` : id });
+
+    return () => {
+        const current = $.getAttribute(trigger, 'aria-describedby') || '';
+        const remaining = current.split(/\s+/).filter((value) => value && value !== id);
+        if (remaining.length) {
+            $.setAttribute(trigger, { 'aria-describedby': remaining.join(' ') });
+        } else {
+            $.removeAttribute(trigger, 'aria-describedby');
+        }
+    };
+}
+
+/**
  * Generates a unique component element ID.
  * @param {string} prefix The ID prefix.
  * @returns {string} The unique ID.

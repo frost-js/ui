@@ -24,6 +24,16 @@
     opacity: 0;
     @include mixins.reset-text();
 
+    &[popover="manual"] {
+        width: max-content;
+        padding: 0;
+        margin: 0;
+        overflow: visible;
+        color: inherit;
+        background: transparent;
+        border: 0;
+    }
+
     &.show {
         opacity: var(--ui-tooltip-opacity);
     }

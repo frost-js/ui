@@ -9,6 +9,7 @@ import {
     removePopper,
     updateArrow,
 } from './helpers.js';
+import { openTopLayer } from './top-layer.js';
 
 /** @typedef {'top'|'end'|'bottom'|'start'} Direction */
 /** @typedef {'top'|'right'|'bottom'|'left'} PhysicalDirection */
@@ -34,6 +35,7 @@ import {
 
 /**
  * @typedef {object} PopperOptions
+ * @property {boolean} [topLayer=false] Whether to use a native manual popover when available.
  * @property {ElementInput|null} [reference=null] The reference element.
  * @property {ElementInput|null} [container=null] The positioning boundary.
  * @property {ElementInput|null} [arrow=null] The arrow element.
@@ -53,6 +55,7 @@ import {
 export default class Popper extends BaseComponent {
     /** @type {PopperOptions} */
     static defaults = {
+        topLayer: false,
         reference: null,
         container: null,
         arrow: null,
@@ -68,6 +71,7 @@ export default class Popper extends BaseComponent {
     #placements = new Map();
     #releaseArrowStyles = null;
     #releaseStyles = null;
+    #releaseTopLayer = null;
     #rtl;
 
     /**
@@ -102,6 +106,10 @@ export default class Popper extends BaseComponent {
                 });
             }
 
+            if (this.options.topLayer && !this.options.container) {
+                this.#releaseTopLayer = openTopLayer(this.node);
+            }
+
             addPopper(this);
 
             this.update();
@@ -126,6 +134,7 @@ export default class Popper extends BaseComponent {
         }
         this.#placements.clear();
 
+        this.#releaseTopLayer?.();
         this.#releaseArrowStyles?.();
         this.#releaseStyles?.();
 
@@ -133,6 +142,7 @@ export default class Popper extends BaseComponent {
 
         this.#releaseArrowStyles = null;
         this.#releaseStyles = null;
+        this.#releaseTopLayer = null;
 
         super.dispose();
     }
@@ -167,7 +177,8 @@ export default class Popper extends BaseComponent {
         const nodeBox = $.rect(this.node, { offset: true });
         const referenceBox = $.rect(this.options.reference, { offset: true });
         const windowBox = getScrollContainer(window, document);
-        const positionParent = $.offsetParent(this.node);
+        // Top-layer panels use document coordinates and escape ancestor clipping.
+        const positionParent = this.#releaseTopLayer ? null : $.offsetParent(this.node);
 
         // Overflow only clips an absolute child when it contains the child's positioning context.
         const scrollParent = positionParent ?

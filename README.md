@@ -267,6 +267,25 @@ for (const node of document.querySelectorAll('[data-ui-toggle="tooltip"]')) {
 
 Ride-enabled carousels marked with `data-ui-ride="carousel"` initialize when the document is ready.
 
+### Floating content and the top layer
+
+Tooltip and Popover use the browser's [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) in manual mode where available. The panel stays beside its trigger in the DOM and can paint outside a clipped or scrolling ancestor. Frost UI still controls the triggers, cancelable events and exit transitions.
+
+Set `topLayer: false` or `data-ui-top-layer="false"` to keep the panel in the local stacking context. An explicit `appendTo` always uses that container. Standalone `Popper` instances can opt in with `topLayer: true` when no `container` boundary is specified.
+
+```js
+import { Popover } from '@fr0st/ui';
+
+Popover.init(document.querySelector('#help'), {
+    title: 'Help',
+    content: 'Choose the report period.',
+    placement: 'bottom',
+    topLayer: true,
+});
+```
+
+Popper handles placement, collision detection and arrow alignment in both modes. Top-layer panels use document coordinates and skip ancestor clipping and offset calculations. Popper updates on scroll and resize. If your code moves a trigger during a layout change, call the component’s `update()` method afterward.
+
 ### fQuery plugins
 
 Importing a component registers a method on `fQuery.QuerySet` using the component's lowercase name:
@@ -448,8 +467,13 @@ Set `dir="rtl"` on the document or a containing region for RTL layouts. Frost UI
 - Tooltip and popover HTML is sanitized by default when HTML content is enabled.
 - Event namespaces are managed by fQuery; the underlying native event types are `show`, `shown`, `hide`, `hidden`, and so on.
 - Motion styles are enabled under `prefers-reduced-motion: no-preference`, with component transition timing controlled through CSS custom properties.
-- CSS prefixing uses the `baseline newly available` Browserslist target. JavaScript builds use Vite's `baseline-widely-available` target.
 - Component markup and accessibility attributes remain the application's responsibility; interactive components update the state they own.
+
+## Browser support
+
+The current JavaScript and CSS build targets start at Chrome 111, Edge 111, Firefox 114, Safari 16.4 and iOS Safari 16.4. JavaScript uses [Vite's `baseline-widely-available` target](https://vite.dev/guide/build.html#browser-compatibility). Browserslist specifies the matching versions for Autoprefixer. Review these versions together when upgrading Vite across the packages.
+
+Newer features such as native popovers, content sizing and entry transitions are progressive enhancements. The build targets govern syntax and prefixing. Browser API support still requires feature checks and fallbacks. Playwright runs Chromium, Firefox and WebKit from the installed release, so it does not exercise every minimum browser version.
 
 ## Development
 

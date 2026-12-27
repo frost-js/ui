@@ -2,7 +2,7 @@
 
 import BaseComponent from '../base-component.js';
 import { $, window } from '../globals.js';
-import { generateId } from '../helpers/component.js';
+import { describeWith } from '../helpers/component.js';
 import { supportsStartingStyle, waitForTransition } from '../helpers/transition.js';
 import Popper from '../popper/index.js';
 
@@ -10,6 +10,7 @@ import Popper from '../popper/index.js';
  * @typedef {object} TooltipOptions
  * @property {string} [template] The tooltip markup template.
  * @property {string|null} [customClass=null] An additional class for the tooltip.
+ * @property {boolean} [topLayer=true] Use the native top layer unless appendTo is set.
  * @property {boolean} [animation=true] Whether to animate the tooltip.
  * @property {boolean} [enable=true] Whether the tooltip starts enabled.
  * @property {boolean} [html=false] Whether the title may contain HTML.
@@ -37,6 +38,7 @@ export default class Tooltip extends BaseComponent {
             '</div>',
         customClass: null,
         animation: true,
+        topLayer: true,
         enable: true,
         html: false,
         trigger: 'hover focus',
@@ -53,6 +55,7 @@ export default class Tooltip extends BaseComponent {
     #enabled;
     #modal = null;
     #popper = null;
+    #releaseDescription = null;
     #tooltip = null;
     #tooltipInner = null;
     #transition = null;
@@ -109,6 +112,8 @@ export default class Tooltip extends BaseComponent {
             this.#popper = null;
         }
 
+        this.#releaseDescription?.();
+        this.#releaseDescription = null;
         $.remove(this.#tooltip);
 
         this.#modal = null;
@@ -163,7 +168,8 @@ export default class Tooltip extends BaseComponent {
             }
 
             $.detach(node);
-            $.removeAttribute(toggle, 'aria-describedby');
+            this.#releaseDescription?.();
+            this.#releaseDescription = null;
             $.triggerEvent(toggle, 'hidden.ui.tooltip');
         });
     }
@@ -329,14 +335,13 @@ export default class Tooltip extends BaseComponent {
             $.after(this.node, this.#tooltip);
         }
 
-        const id = generateId(this.constructor.DATA_KEY);
-        $.setAttribute(this.#tooltip, { id });
-        $.setAttribute(this.node, { 'aria-describedby': id });
+        this.#releaseDescription = describeWith(this.node, this.#tooltip, this.constructor.DATA_KEY);
 
         this.#popper = new Popper(
             this.#tooltip,
             {
                 reference: this.node,
+                topLayer: this.options.topLayer && !this.options.appendTo,
                 arrow: this.#arrow,
                 placement: this.options.placement,
                 position: this.options.position,

@@ -2,7 +2,7 @@
 
 import BaseComponent from '../base-component.js';
 import { $, window } from '../globals.js';
-import { generateId } from '../helpers/component.js';
+import { describeWith } from '../helpers/component.js';
 import { supportsStartingStyle, waitForTransition } from '../helpers/transition.js';
 import Popper from '../popper/index.js';
 
@@ -10,6 +10,7 @@ import Popper from '../popper/index.js';
  * @typedef {object} PopoverOptions
  * @property {string} [template] The popover markup template.
  * @property {string|null} [customClass=null] An additional class for the popover.
+ * @property {boolean} [topLayer=true] Use the native top layer unless appendTo is set.
  * @property {boolean} [animation=true] Whether to animate the popover.
  * @property {boolean} [enable=true] Whether the popover starts enabled.
  * @property {boolean} [html=false] Whether title and content may contain HTML.
@@ -39,6 +40,7 @@ export default class Popover extends BaseComponent {
             '</div>',
         customClass: null,
         animation: true,
+        topLayer: true,
         enable: true,
         html: false,
         appendTo: null,
@@ -58,6 +60,7 @@ export default class Popover extends BaseComponent {
     #popoverBody = null;
     #popoverHeader = null;
     #popper = null;
+    #releaseDescription = null;
     #transition = null;
     #triggers = [];
 
@@ -112,6 +115,8 @@ export default class Popover extends BaseComponent {
             this.#popper = null;
         }
 
+        this.#releaseDescription?.();
+        this.#releaseDescription = null;
         $.remove(this.#popover);
 
         this.#modal = null;
@@ -167,7 +172,8 @@ export default class Popover extends BaseComponent {
             }
 
             $.detach(node);
-            $.removeAttribute(toggle, 'aria-describedby');
+            this.#releaseDescription?.();
+            this.#releaseDescription = null;
             $.triggerEvent(toggle, 'hidden.ui.popover');
         });
     }
@@ -352,14 +358,13 @@ export default class Popover extends BaseComponent {
             $.after(this.node, this.#popover);
         }
 
-        const id = generateId(this.constructor.DATA_KEY);
-        $.setAttribute(this.#popover, { id });
-        $.setAttribute(this.node, { 'aria-describedby': id });
+        this.#releaseDescription = describeWith(this.node, this.#popover, this.constructor.DATA_KEY);
 
         this.#popper = new Popper(
             this.#popover,
             {
                 reference: this.node,
+                topLayer: this.options.topLayer && !this.options.appendTo,
                 arrow: this.#arrow,
                 placement: this.options.placement,
                 position: this.options.position,

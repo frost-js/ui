@@ -11,6 +11,24 @@ var window = $.getWindow();
 // src/js/helpers/component.js
 /** @import BaseComponent from '../base-component.js'; */
 /**
+* Adds a floating description and returns a cleanup that preserves other descriptions.
+* @param {HTMLElement} trigger The element being described.
+* @param {HTMLElement} panel The description element.
+* @param {string} prefix The component name.
+* @returns {() => void} Removes only the generated description ID.
+*/
+function describeWith(trigger, panel, prefix) {
+	const id = generateId(prefix);
+	const descriptions = $.getAttribute(trigger, "aria-describedby");
+	$.setAttribute(panel, { id });
+	$.setAttribute(trigger, { "aria-describedby": descriptions ? `${descriptions} ${id}` : id });
+	return () => {
+		const remaining = ($.getAttribute(trigger, "aria-describedby") || "").split(/\s+/).filter((value) => value && value !== id);
+		if (remaining.length) $.setAttribute(trigger, { "aria-describedby": remaining.join(" ") });
+		else $.removeAttribute(trigger, "aria-describedby");
+	};
+}
+/**
 * Generates a unique component element ID.
 * @param {string} prefix The ID prefix.
 * @returns {string} The unique ID.
@@ -1295,6 +1313,31 @@ function updateArrow(popper, placement, position, rtl, referenceBox) {
 	$.setStyle(popper.options.arrow, arrowStyles);
 }
 
+// src/js/popper/top-layer.js
+/**
+* Opens a manual popover without taking over an existing popover.
+* @param {HTMLElement} node The floating element.
+* @returns {(() => void)|null} Releases the top layer, or null if regular rendering is needed.
+*/
+function openTopLayer(node) {
+	if (typeof node.showPopover !== "function" || typeof node.hidePopover !== "function" || node.hasAttribute("popover") || !$.isConnected(node)) return null;
+	node.setAttribute("popover", "manual");
+	try {
+		node.showPopover();
+	} catch {
+		node.removeAttribute("popover");
+		return null;
+	}
+	if (!node.matches(":popover-open")) {
+		node.removeAttribute("popover");
+		return null;
+	}
+	return () => {
+		if (node.matches(":popover-open")) node.hidePopover();
+		node.removeAttribute("popover");
+	};
+}
+
 // src/js/popper/popper.js
 /** @typedef {'top'|'end'|'bottom'|'start'} Direction */
 /** @typedef {'top'|'right'|'bottom'|'left'} PhysicalDirection */
@@ -1317,6 +1360,7 @@ function updateArrow(popper, placement, position, rtl, referenceBox) {
 */
 /**
 * @typedef {object} PopperOptions
+* @property {boolean} [topLayer=false] Whether to use a native manual popover when available.
 * @property {ElementInput|null} [reference=null] The reference element.
 * @property {ElementInput|null} [container=null] The positioning boundary.
 * @property {ElementInput|null} [arrow=null] The arrow element.
@@ -1335,6 +1379,7 @@ function updateArrow(popper, placement, position, rtl, referenceBox) {
 var Popper = class extends BaseComponent {
 	/** @type {PopperOptions} */
 	static defaults = {
+		topLayer: false,
 		reference: null,
 		container: null,
 		arrow: null,
@@ -1349,6 +1394,7 @@ var Popper = class extends BaseComponent {
 	#placements = /* @__PURE__ */ new Map();
 	#releaseArrowStyles = null;
 	#releaseStyles = null;
+	#releaseTopLayer = null;
 	#rtl;
 	/**
 	* Creates a Popper.
@@ -1375,6 +1421,7 @@ var Popper = class extends BaseComponent {
 				bottom: "",
 				left: ""
 			});
+			if (this.options.topLayer && !this.options.container) this.#releaseTopLayer = openTopLayer(this.node);
 			addPopper(this);
 			this.update();
 		} catch (error) {
@@ -1388,11 +1435,13 @@ var Popper = class extends BaseComponent {
 		for (const [node, value] of this.#placements) if (value === null) $.removeAttribute(node, "data-ui-placement");
 		else $.setAttribute(node, { "data-ui-placement": value });
 		this.#placements.clear();
+		this.#releaseTopLayer?.();
 		this.#releaseArrowStyles?.();
 		this.#releaseStyles?.();
 		removePopper(this);
 		this.#releaseArrowStyles = null;
 		this.#releaseStyles = null;
+		this.#releaseTopLayer = null;
 		super.dispose();
 	}
 	/**
@@ -1413,7 +1462,7 @@ var Popper = class extends BaseComponent {
 		const nodeBox = $.rect(this.node, { offset: true });
 		const referenceBox = $.rect(this.options.reference, { offset: true });
 		const windowBox = getScrollContainer(window, document);
-		const positionParent = $.offsetParent(this.node);
+		const positionParent = this.#releaseTopLayer ? null : $.offsetParent(this.node);
 		const scrollParent = positionParent ? $.closest(this.node, (parent) => ($.isSame(parent, positionParent) || $.hasDescendent(parent, positionParent)) && [
 			"overflow",
 			"overflowX",
@@ -2305,6 +2354,7 @@ var popper_default = Popper;
 * @typedef {object} PopoverOptions
 * @property {string} [template] The popover markup template.
 * @property {string|null} [customClass=null] An additional class for the popover.
+* @property {boolean} [topLayer=true] Use the native top layer unless appendTo is set.
 * @property {boolean} [animation=true] Whether to animate the popover.
 * @property {boolean} [enable=true] Whether the popover starts enabled.
 * @property {boolean} [html=false] Whether title and content may contain HTML.
@@ -2329,6 +2379,7 @@ var Popover = class extends BaseComponent {
 		template: "<div class=\"popover\" role=\"tooltip\"><div class=\"popover-arrow\"></div><h3 class=\"popover-header\"></h3><div class=\"popover-body\"></div></div>",
 		customClass: null,
 		animation: true,
+		topLayer: true,
 		enable: true,
 		html: false,
 		appendTo: null,
@@ -2347,6 +2398,7 @@ var Popover = class extends BaseComponent {
 	#popoverBody = null;
 	#popoverHeader = null;
 	#popper = null;
+	#releaseDescription = null;
 	#transition = null;
 	#triggers = [];
 	/**
@@ -2386,6 +2438,8 @@ var Popover = class extends BaseComponent {
 			this.#popper.dispose();
 			this.#popper = null;
 		}
+		this.#releaseDescription?.();
+		this.#releaseDescription = null;
 		$.remove(this.#popover);
 		this.#modal = null;
 		this.#transition = null;
@@ -2419,7 +2473,8 @@ var Popover = class extends BaseComponent {
 				this.#popper = null;
 			}
 			$.detach(node);
-			$.removeAttribute(toggle, "aria-describedby");
+			this.#releaseDescription?.();
+			this.#releaseDescription = null;
 			$.triggerEvent(toggle, "hidden.ui.popover");
 		});
 	}
@@ -2524,11 +2579,10 @@ var Popover = class extends BaseComponent {
 	#show() {
 		if (this.options.appendTo) $.append(this.options.appendTo, this.#popover);
 		else $.after(this.node, this.#popover);
-		const id = generateId(this.constructor.DATA_KEY);
-		$.setAttribute(this.#popover, { id });
-		$.setAttribute(this.node, { "aria-describedby": id });
+		this.#releaseDescription = describeWith(this.node, this.#popover, this.constructor.DATA_KEY);
 		this.#popper = new popper_default(this.#popover, {
 			reference: this.node,
+			topLayer: this.options.topLayer && !this.options.appendTo,
 			arrow: this.#arrow,
 			placement: this.options.placement,
 			position: this.options.position,
@@ -2762,6 +2816,7 @@ var toast_default = Toast;
 * @typedef {object} TooltipOptions
 * @property {string} [template] The tooltip markup template.
 * @property {string|null} [customClass=null] An additional class for the tooltip.
+* @property {boolean} [topLayer=true] Use the native top layer unless appendTo is set.
 * @property {boolean} [animation=true] Whether to animate the tooltip.
 * @property {boolean} [enable=true] Whether the tooltip starts enabled.
 * @property {boolean} [html=false] Whether the title may contain HTML.
@@ -2785,6 +2840,7 @@ var Tooltip = class extends BaseComponent {
 		template: "<div class=\"tooltip\" role=\"tooltip\"><div class=\"tooltip-arrow\"></div><div class=\"tooltip-inner\"></div></div>",
 		customClass: null,
 		animation: true,
+		topLayer: true,
 		enable: true,
 		html: false,
 		trigger: "hover focus",
@@ -2800,6 +2856,7 @@ var Tooltip = class extends BaseComponent {
 	#enabled;
 	#modal = null;
 	#popper = null;
+	#releaseDescription = null;
 	#tooltip = null;
 	#tooltipInner = null;
 	#transition = null;
@@ -2841,6 +2898,8 @@ var Tooltip = class extends BaseComponent {
 			this.#popper.dispose();
 			this.#popper = null;
 		}
+		this.#releaseDescription?.();
+		this.#releaseDescription = null;
 		$.remove(this.#tooltip);
 		this.#modal = null;
 		this.#transition = null;
@@ -2873,7 +2932,8 @@ var Tooltip = class extends BaseComponent {
 				this.#popper = null;
 			}
 			$.detach(node);
-			$.removeAttribute(toggle, "aria-describedby");
+			this.#releaseDescription?.();
+			this.#releaseDescription = null;
 			$.triggerEvent(toggle, "hidden.ui.tooltip");
 		});
 	}
@@ -2972,11 +3032,10 @@ var Tooltip = class extends BaseComponent {
 	#show() {
 		if (this.options.appendTo) $.append(this.options.appendTo, this.#tooltip);
 		else $.after(this.node, this.#tooltip);
-		const id = generateId(this.constructor.DATA_KEY);
-		$.setAttribute(this.#tooltip, { id });
-		$.setAttribute(this.node, { "aria-describedby": id });
+		this.#releaseDescription = describeWith(this.node, this.#tooltip, this.constructor.DATA_KEY);
 		this.#popper = new popper_default(this.#tooltip, {
 			reference: this.node,
+			topLayer: this.options.topLayer && !this.options.appendTo,
 			arrow: this.#arrow,
 			placement: this.options.placement,
 			position: this.options.position,
