@@ -3,7 +3,7 @@
 import BaseComponent from '../base-component.js';
 import { $, window } from '../globals.js';
 import { generateId } from '../helpers/component.js';
-import { waitForTransition } from '../helpers/transition.js';
+import { supportsStartingStyle, waitForTransition } from '../helpers/transition.js';
 import Popper from '../popper/index.js';
 
 /**
@@ -239,8 +239,9 @@ export default class Popover extends BaseComponent {
         if (!connected) {
             this.#show();
 
-            // Commit the rendered hidden state before starting the transition.
-            $.css(this.#popover, 'opacity');
+            if (!supportsStartingStyle) {
+                $.css(this.#popover, 'opacity');
+            }
         }
 
         // Reversing direction replaces this token and skips stale completion.

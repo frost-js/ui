@@ -2,7 +2,7 @@ import BaseComponent from '../base-component.js';
 import FocusTrap from '../focus-trap/index.js';
 import { $, document } from '../globals.js';
 import { lockBodyScroll, lockScrollPadding } from '../helpers/scroll.js';
-import { waitForTransition } from '../helpers/transition.js';
+import { supportsStartingStyle, waitForTransition } from '../helpers/transition.js';
 import { setStackIndex, updateStack } from './helpers.js';
 
 /**
@@ -222,8 +222,9 @@ export default class Modal extends BaseComponent {
 
         setStackIndex(this, stackSize);
 
-        // Commit the rendered hidden state before starting the transitions.
-        $.css(this.#dialog, 'opacity');
+        if (!supportsStartingStyle) {
+            $.css(this.#dialog, 'opacity');
+        }
         $.addClass(this.node, 'show');
 
         const transitions = [

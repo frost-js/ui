@@ -1,5 +1,5 @@
 import { $, document } from '../globals.js';
-import { waitForTransition } from '../helpers/transition.js';
+import { supportsStartingStyle, waitForTransition } from '../helpers/transition.js';
 
 // Render a click-centered ripple animation.
 $.addEventDelegate(document, 'click.ui.ripple', '.ripple', (event) => {
@@ -34,8 +34,9 @@ $.addEventDelegate(document, 'click.ui.ripple', '.ripple', (event) => {
     $.setStyle(ripple, { '--ui-ripple-scale': scaleMultiple });
     $.append(target, ripple);
 
-    // Commit the initial scale before starting the transition.
-    $.css(ripple, 'transform');
+    if (!supportsStartingStyle) {
+        $.css(ripple, 'transform');
+    }
     $.addClass(ripple, 'show');
 
     waitForTransition(ripple, ['transform', 'opacity']).then(({ node }) => {

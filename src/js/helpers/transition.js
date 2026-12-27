@@ -1,6 +1,30 @@
-import { window } from '../globals.js';
+import { $, window } from '../globals.js';
 
 const FALLBACK_PADDING = 50;
+
+// Older engines need a computed style read before applying the final state.
+export const supportsStartingStyle = typeof window.CSSStartingStyleRule === 'function';
+
+/**
+ * Fades in a component without animating markup that starts visible.
+ * @template {Record<string, *>} [Data=Record<string, *>]
+ * @param {HTMLElement} node The component to show.
+ * @param {Data} [data={}] Additional data to include in the transition result.
+ * @returns {Promise<Data & {completed: boolean, node: HTMLElement}>} The transition result.
+ */
+export function showWithFade(node, data = {}) {
+    if (!supportsStartingStyle) {
+        $.css(node, 'opacity');
+        $.addClass(node, 'show');
+        return waitForTransition(node, ['opacity'], data);
+    }
+
+    $.addClass(node, 'show ui-entering');
+    // getAnimations() in waitForTransition commits the starting style.
+    const transition = waitForTransition(node, ['opacity'], data);
+    $.removeClass(node, 'ui-entering');
+    return transition;
+}
 
 /**
  * Waits for an element's CSS transitions to finish or be canceled.

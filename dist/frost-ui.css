@@ -4054,6 +4054,17 @@ fieldset:disabled .btn {
     overflow-y: auto;
   }
 }
+/* clean-css ignore:start */
+@starting-style {
+  .modal.show .modal-dialog {
+    opacity: 0;
+    transform: translateY(calc(var(--ui-modal-margin) * -2));
+  }
+  .modal-backdrop.show {
+    opacity: 0;
+  }
+}
+/* clean-css ignore:end */
 .nav {
   --ui-nav-link-padding-x: 1rem;
   --ui-nav-link-padding-y: 0.5rem;
@@ -5779,6 +5790,23 @@ select.input-lg[multiple] option {
   border-radius: var(--ui-border-radius);
 }
 
+@supports (field-sizing: content) {
+  .text-expand:is(.input-filled, .input-outline):not([rows], [cols]) {
+    --ui-expand-padding: 0.5rem;
+    --ui-expand-border: var(--ui-border-width);
+    min-block-size: calc(2lh + 2 * var(--ui-expand-padding) + var(--ui-expand-border));
+    field-sizing: content;
+  }
+  .text-expand:is(.input-filled, .input-outline):not([rows], [cols]).input-outline {
+    --ui-expand-border: calc(2 * var(--ui-border-width));
+  }
+  .text-expand:is(.input-filled, .input-outline):not([rows], [cols]).input-sm {
+    --ui-expand-padding: 0.25rem;
+  }
+  .text-expand:is(.input-filled, .input-outline):not([rows], [cols]).input-lg {
+    --ui-expand-padding: 0.5rem;
+  }
+}
 .input-group {
   position: relative;
   display: flex;
@@ -6451,6 +6479,14 @@ select.input-lg[multiple] option {
     transition-duration: var(--ui-ripple-transition-duration);
   }
 }
+/* clean-css ignore:start */
+@starting-style {
+  .ripple-effect.show {
+    opacity: 1;
+    transform: scale(0);
+  }
+}
+/* clean-css ignore:end */
 .hstack {
   display: flex;
   flex-direction: row;
@@ -6495,6 +6531,15 @@ select.input-lg[multiple] option {
   transition-property: width;
 }
 
+/* clean-css ignore:start */
+@starting-style {
+  .ui-entering.fade.show,
+  .tooltip.fade.show,
+  .popover.fade.show {
+    opacity: 0;
+  }
+}
+/* clean-css ignore:end */
 .vr {
   display: inline-block;
   align-self: stretch;

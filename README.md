@@ -439,6 +439,7 @@ Set `dir="rtl"` on the document or a containing region for RTL layouts. Frost UI
 
 - Frost UI's JavaScript requires a browser DOM or a compatible DOM environment configured through fQuery.
 - The package entry point registers all component data handlers, QuerySet plugins, and the clipboard, ripple, and expanding-textarea enhancements.
+- Add `text-expand` to a textarea with `input-filled` or `input-outline` for native content sizing where supported. Setting `rows` or `cols` keeps the JavaScript resize handler so the browser respects those dimensions.
 - `frost-ui.js` expects a separate fQuery global; `frost-ui-bundle.js` includes it.
 - Component options are resolved once, frozen, and retained until the instance is disposed.
 - Calling `carousel.pause()` keeps automatic cycling paused across slide transitions and hover changes until `carousel.cycle()` resumes it.

@@ -1,7 +1,7 @@
 import BaseComponent from '../base-component.js';
 import { $ } from '../globals.js';
 import { getTargetSelector } from '../helpers/target.js';
-import { waitForTransition } from '../helpers/transition.js';
+import { showWithFade } from '../helpers/transition.js';
 import { getTabGroup } from './helpers.js';
 
 /**
@@ -106,11 +106,7 @@ export default class Tab extends BaseComponent {
         $.addClass(this.node, 'active');
         $.setAttribute(this.node, { 'aria-selected': true });
 
-        // Commit the rendered hidden panel before starting the transition.
-        $.css(this.#target, 'opacity');
-        $.addClass(this.#target, 'show');
-
-        waitForTransition(this.#target, ['opacity'], {
+        showWithFade(this.#target, {
             toggle: this.node,
         }).then(({ toggle }) => {
             if (this.#transition !== transition) {

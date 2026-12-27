@@ -4,6 +4,10 @@ import { $, document } from '../globals.js';
 $.addEventDelegate(document, 'change.ui.expand input.ui.expand', '.text-expand', (event) => {
     const textArea = event.currentTarget;
 
+    if ($.css(textArea, 'field-sizing') === 'content') {
+        return;
+    }
+
     $.setStyle(textArea, { height: 'inherit' });
 
     let newHeight = $.height(textArea, { boxSize: $.SCROLL_BOX });

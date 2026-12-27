@@ -16,3 +16,14 @@
         transition-property: width;
     }
 }
+
+/* clean-css ignore:start */
+@starting-style {
+    .ui-entering.fade.show,
+    .tooltip.fade.show,
+    .popover.fade.show {
+        opacity: 0;
+    }
+}
+
+/* clean-css ignore:end */

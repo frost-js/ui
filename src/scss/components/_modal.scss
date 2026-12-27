@@ -232,3 +232,17 @@
         }
     }
 }
+
+/* clean-css ignore:start */
+@starting-style {
+    .modal.show .modal-dialog {
+        opacity: 0;
+        transform: translateY(calc(var(--ui-modal-margin) * -2));
+    }
+
+    .modal-backdrop.show {
+        opacity: 0;
+    }
+}
+
+/* clean-css ignore:end */

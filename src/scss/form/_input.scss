@@ -241,3 +241,26 @@
         }
     }
 }
+
+// Content sizing ignores rows and cols. Leave explicit dimensions to the resize handler.
+@supports (field-sizing: content) {
+    .text-expand:is(.input-filled, .input-outline):not([rows], [cols]) {
+        --ui-expand-padding: #{vars.$input-padding-y};
+        --ui-expand-border: #{vars.$input-border-width};
+
+        min-block-size: calc(2lh + 2 * var(--ui-expand-padding) + var(--ui-expand-border));
+        field-sizing: content;
+
+        &.input-outline {
+            --ui-expand-border: calc(2 * #{vars.$input-border-width});
+        }
+
+        &.input-sm {
+            --ui-expand-padding: #{vars.$input-sm-padding-y};
+        }
+
+        &.input-lg {
+            --ui-expand-padding: #{vars.$input-lg-padding-y};
+        }
+    }
+}

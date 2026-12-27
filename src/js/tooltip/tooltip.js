@@ -3,7 +3,7 @@
 import BaseComponent from '../base-component.js';
 import { $, window } from '../globals.js';
 import { generateId } from '../helpers/component.js';
-import { waitForTransition } from '../helpers/transition.js';
+import { supportsStartingStyle, waitForTransition } from '../helpers/transition.js';
 import Popper from '../popper/index.js';
 
 /**
@@ -217,8 +217,9 @@ export default class Tooltip extends BaseComponent {
         if (!connected) {
             this.#show();
 
-            // Commit the rendered hidden state before starting the transition.
-            $.css(this.#tooltip, 'opacity');
+            if (!supportsStartingStyle) {
+                $.css(this.#tooltip, 'opacity');
+            }
         }
 
         // Reversing direction replaces this token and skips stale completion.

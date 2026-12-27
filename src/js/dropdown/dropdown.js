@@ -2,7 +2,7 @@
 
 import BaseComponent from '../base-component.js';
 import { $, window } from '../globals.js';
-import { waitForTransition } from '../helpers/transition.js';
+import { showWithFade, supportsStartingStyle, waitForTransition } from '../helpers/transition.js';
 import Popper from '../popper/popper.js';
 
 /**
@@ -195,13 +195,9 @@ export default class Dropdown extends BaseComponent {
             return;
         }
 
-        // Render and commit the hidden menu before starting the transition.
-        const releaseDisplay = $.setStyleLock(this.#menuNode, 'display', 'block');
-        $.css(this.#menuNode, 'opacity');
-        $.addClass(this.#menuNode, 'show');
-
-        // Restore the menu's display declaration once the show class is applied.
-        releaseDisplay();
+        const releaseDisplay = supportsStartingStyle ? null : $.setStyleLock(this.#menuNode, 'display', 'block');
+        const transition = showWithFade(this.#menuNode, { toggle: this.node });
+        releaseDisplay?.();
 
         this.#transitioning = true;
 
@@ -228,9 +224,7 @@ export default class Dropdown extends BaseComponent {
             this.update();
         });
 
-        waitForTransition(this.#menuNode, ['opacity'], {
-            toggle: this.node,
-        }).then(({ toggle }) => {
+        transition.then(({ toggle }) => {
             if (!this.node) {
                 return;
             }

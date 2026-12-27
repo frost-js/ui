@@ -127,7 +127,7 @@ test.describe('Dropdown', () => {
                 await expect(page.locator('#dropdown-toggle-1')).not.toHaveAttribute('data-ui-placement');
                 await expect(page.locator('#dropdown1')).toBeVisible();
                 await expect(page.locator('#dropdown1')).not.toHaveAttribute('data-ui-placement');
-                await expect(page.locator('#dropdown1')).toHaveAttribute('style', '');
+                expect(await page.locator('#dropdown1').evaluate((node) => node.style.cssText)).toBe('');
             });
         }
 
@@ -143,7 +143,7 @@ test.describe('Dropdown', () => {
             await expect(page.locator('#dropdown-toggle-1')).not.toHaveAttribute('data-ui-placement');
             await expect(page.locator('#dropdown1')).toBeVisible();
             await expect(page.locator('#dropdown1')).not.toHaveAttribute('data-ui-placement');
-            await expect(page.locator('#dropdown1')).toHaveAttribute('style', '');
+            expect(await page.locator('#dropdown1').evaluate((node) => node.style.cssText)).toBe('');
         });
     });
 });

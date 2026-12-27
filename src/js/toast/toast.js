@@ -1,6 +1,6 @@
 import BaseComponent from '../base-component.js';
 import { $ } from '../globals.js';
-import { waitForTransition } from '../helpers/transition.js';
+import { showWithFade, waitForTransition } from '../helpers/transition.js';
 
 /**
  * @typedef {object} ToastOptions
@@ -90,11 +90,7 @@ export default class Toast extends BaseComponent {
         this.#timer = null;
         this.#transitioning = true;
 
-        // Commit the rendered hidden state before starting the transition.
-        $.css(this.node, 'opacity');
-        $.addClass(this.node, 'show');
-
-        waitForTransition(this.node, ['opacity']).then(({ node }) => {
+        showWithFade(this.node).then(({ node }) => {
             if (!this.node) {
                 return;
             }

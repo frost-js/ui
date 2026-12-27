@@ -30,3 +30,13 @@
         transition-duration: var(--ui-ripple-transition-duration);
     }
 }
+
+/* clean-css ignore:start */
+@starting-style {
+    .ripple-effect.show {
+        opacity: 1;
+        transform: scale(0);
+    }
+}
+
+/* clean-css ignore:end */

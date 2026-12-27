@@ -42,7 +42,7 @@ $.addEventDelegate(document, 'keydown.ui.tab', '[data-ui-toggle="tab"]', (event)
             newTarget = tabs[0];
             break;
         case 'End':
-            newTarget = tabs[tabs.length - 1];
+            newTarget = tabs.at(-1);
             break;
         default:
             return;

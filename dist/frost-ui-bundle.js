@@ -7744,6 +7744,25 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // src/js/helpers/transition.js
 	var FALLBACK_PADDING = 50;
+	var supportsStartingStyle = typeof window$1.CSSStartingStyleRule === "function";
+	/**
+	* Fades in a component without animating markup that starts visible.
+	* @template {Record<string, *>} [Data=Record<string, *>]
+	* @param {HTMLElement} node The component to show.
+	* @param {Data} [data={}] Additional data to include in the transition result.
+	* @returns {Promise<Data & {completed: boolean, node: HTMLElement}>} The transition result.
+	*/
+	function showWithFade(node, data = {}) {
+		if (!supportsStartingStyle) {
+			$.css(node, "opacity");
+			$.addClass(node, "show");
+			return waitForTransition(node, ["opacity"], data);
+		}
+		$.addClass(node, "show ui-entering");
+		const transition = waitForTransition(node, ["opacity"], data);
+		$.removeClass(node, "ui-entering");
+		return transition;
+	}
 	/**
 	* Waits for an element's CSS transitions to finish or be canceled.
 	* @template {Record<string, *>} [Data=Record<string, *>]
@@ -9165,10 +9184,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		*/
 		show() {
 			if (this.#transitioning || $.hasClass(this.#menuNode, "show") || !$.triggerOne(this.node, "show.ui.dropdown")) return;
-			const releaseDisplay = $.setStyleLock(this.#menuNode, "display", "block");
-			$.css(this.#menuNode, "opacity");
-			$.addClass(this.#menuNode, "show");
-			releaseDisplay();
+			const releaseDisplay = supportsStartingStyle ? null : $.setStyleLock(this.#menuNode, "display", "block");
+			const transition = showWithFade(this.#menuNode, { toggle: this.node });
+			releaseDisplay?.();
 			this.#transitioning = true;
 			if (this.#display === "dynamic") try {
 				this.#popper = new Popper(this.#menuNode, {
@@ -9187,7 +9205,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			window$1.requestAnimationFrame(() => {
 				this.update();
 			});
-			waitForTransition(this.#menuNode, ["opacity"], { toggle: this.node }).then(({ toggle }) => {
+			transition.then(({ toggle }) => {
 				if (!this.node) return;
 				$.setAttribute(toggle, { "aria-expanded": true });
 				this.#transitioning = false;
@@ -9513,7 +9531,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				$.append(document.body, this.#backdrop);
 			}
 			setStackIndex(this, stackSize);
-			$.css(this.#dialog, "opacity");
+			if (!supportsStartingStyle) $.css(this.#dialog, "opacity");
 			$.addClass(this.node, "show");
 			const transitions = [waitForTransition(this.#dialog, ["opacity", "transform"], { modal: this.node })];
 			if (this.#backdrop) {
@@ -9991,7 +10009,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			this.refresh();
 			if (!connected) {
 				this.#show();
-				$.css(this.#popover, "opacity");
+				if (!supportsStartingStyle) $.css(this.#popover, "opacity");
 			}
 			const transition = { direction: "in" };
 			this.#transition = transition;
@@ -10163,9 +10181,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			$.addClass(this.#target, "active");
 			$.addClass(this.node, "active");
 			$.setAttribute(this.node, { "aria-selected": true });
-			$.css(this.#target, "opacity");
-			$.addClass(this.#target, "show");
-			waitForTransition(this.#target, ["opacity"], { toggle: this.node }).then(({ toggle }) => {
+			showWithFade(this.#target, { toggle: this.node }).then(({ toggle }) => {
 				if (this.#transition !== transition) return;
 				this.#transition = null;
 				$.triggerEvent(toggle, "shown.ui.tab");
@@ -10198,7 +10214,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				newTarget = tabs[0];
 				break;
 			case "End":
-				newTarget = tabs[tabs.length - 1];
+				newTarget = tabs.at(-1);
 				break;
 			default: return;
 		}
@@ -10266,9 +10282,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			this.#setDisplay("");
 			this.#timer = null;
 			this.#transitioning = true;
-			$.css(this.node, "opacity");
-			$.addClass(this.node, "show");
-			waitForTransition(this.node, ["opacity"]).then(({ node }) => {
+			showWithFade(this.node).then(({ node }) => {
 				if (!this.node) return;
 				if (this.options.autohide) this.#timer = setTimeout(() => {
 					this.#timer = null;
@@ -10444,7 +10458,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			this.refresh();
 			if (!connected) {
 				this.#show();
-				$.css(this.#tooltip, "opacity");
+				if (!supportsStartingStyle) $.css(this.#tooltip, "opacity");
 			}
 			const transition = { direction: "in" };
 			this.#transition = transition;
@@ -10587,7 +10601,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		});
 		$.setStyle(ripple, { "--ui-ripple-scale": scaleMultiple });
 		$.append(target, ripple);
-		$.css(ripple, "transform");
+		if (!supportsStartingStyle) $.css(ripple, "transform");
 		$.addClass(ripple, "show");
 		waitForTransition(ripple, ["transform", "opacity"]).then(({ node }) => {
 			$.detach(node);
@@ -10597,6 +10611,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 // src/js/text-expand/index.js
 	$.addEventDelegate(document, "change.ui.expand input.ui.expand", ".text-expand", (event) => {
 		const textArea = event.currentTarget;
+		if ($.css(textArea, "field-sizing") === "content") return;
 		$.setStyle(textArea, { height: "inherit" });
 		let newHeight = $.height(textArea, { boxSize: $.SCROLL_BOX });
 		newHeight += Number.parseInt($.css(textArea, "borderTop"));
