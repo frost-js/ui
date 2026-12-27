@@ -368,7 +368,7 @@ export default class Popper extends BaseComponent {
 
         // Align the arrow with the reference element.
         if (this.options.arrow) {
-            updateArrow(this, placement, position, this.#rtl);
+            updateArrow(this, placement, position, this.#rtl, referenceBox);
         }
 
         if (this.options.afterUpdate) {

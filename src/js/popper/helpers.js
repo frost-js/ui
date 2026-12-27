@@ -198,12 +198,10 @@ export function removePopper(popper) {
  * @param {Direction} placement The resolved placement.
  * @param {Position} position The resolved alignment.
  * @param {boolean} rtl Whether the inline direction is right-to-left.
+ * @param {BoundingRect} referenceBox The reference bounds measured for this placement.
  */
-export function updateArrow(popper, placement, position, rtl) {
+export function updateArrow(popper, placement, position, rtl, referenceBox) {
     const physicalPlacement = getPhysicalPlacement(placement, rtl);
-    const nodeBox = $.rect(popper.node, { offset: true });
-    const referenceBox = $.rect(popper.options.reference, { offset: true });
-
     $.setStyle(popper.options.arrow, {
         position: 'absolute',
         top: '',
@@ -212,6 +210,8 @@ export function updateArrow(popper, placement, position, rtl) {
         left: '',
     });
 
+    // Read both boxes together after applying the transform and clearing arrow offsets.
+    const nodeBox = $.rect(popper.node, { offset: true });
     const arrowBox = $.rect(popper.options.arrow, { offset: true });
     const arrowStyles = {};
 

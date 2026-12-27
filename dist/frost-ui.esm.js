@@ -1047,7 +1047,7 @@ var scrollPaddingCounter = lockStylesCounterFactory();
 * @returns {number} The scrollbar size.
 */
 function calculateScrollbarSize() {
-	if (scrollbarSize) return scrollbarSize;
+	if (scrollbarSize !== void 0) return scrollbarSize;
 	const div = $.create("div", { style: {
 		width: "100px",
 		height: "100px",
@@ -1068,6 +1068,7 @@ function calculateScrollbarSize() {
 * @returns {number} The scrollbar size.
 */
 function getScrollbarSize(node = window, scrollNode = document, axis) {
+	if (scrollbarSize === 0) return 0;
 	const method = axis === "x" ? "width" : "height";
 	const size = $[method](node);
 	if ($[method](scrollNode, { boxSize: $.SCROLL_BOX }) > size) return calculateScrollbarSize();
@@ -1241,11 +1242,10 @@ function removePopper(popper) {
 * @param {Direction} placement The resolved placement.
 * @param {Position} position The resolved alignment.
 * @param {boolean} rtl Whether the inline direction is right-to-left.
+* @param {BoundingRect} referenceBox The reference bounds measured for this placement.
 */
-function updateArrow(popper, placement, position, rtl) {
+function updateArrow(popper, placement, position, rtl, referenceBox) {
 	const physicalPlacement = getPhysicalPlacement(placement, rtl);
-	const nodeBox = $.rect(popper.node, { offset: true });
-	const referenceBox = $.rect(popper.options.reference, { offset: true });
 	$.setStyle(popper.options.arrow, {
 		position: "absolute",
 		top: "",
@@ -1253,6 +1253,7 @@ function updateArrow(popper, placement, position, rtl) {
 		bottom: "",
 		left: ""
 	});
+	const nodeBox = $.rect(popper.node, { offset: true });
 	const arrowBox = $.rect(popper.options.arrow, { offset: true });
 	const arrowStyles = {};
 	if (["top", "bottom"].includes(physicalPlacement)) {
@@ -1508,7 +1509,7 @@ var Popper = class extends BaseComponent {
 			offset.y += $.getScrollY(positionParent);
 		}
 		$.setStyle(this.node, { transform: `translate3d(${offset.x}px , ${offset.y}px , 0)` });
-		if (this.options.arrow) updateArrow(this, placement, position, this.#rtl);
+		if (this.options.arrow) updateArrow(this, placement, position, this.#rtl, referenceBox);
 		if (this.options.afterUpdate) this.options.afterUpdate(this.node, this.options.reference, placement, position);
 	}
 };

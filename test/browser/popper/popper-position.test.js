@@ -12,6 +12,33 @@ test.describe('Popper positioning', () => {
         });
     });
 
+    test('measures the reference once per update with an arrow', async ({ page }) => {
+        const reads = await page.evaluate(() => {
+            const reference = $.findOne('#reference');
+            const popper = $.findOne('#popper');
+            const arrow = document.createElement('div');
+            popper.append(arrow);
+            const instance = UI.Popper.init(popper, { reference, arrow });
+            const measure = Element.prototype.getBoundingClientRect;
+            let count = 0;
+
+            try {
+                Element.prototype.getBoundingClientRect = function() {
+                    if (this === reference) {
+                        count++;
+                    }
+                    return measure.call(this);
+                };
+                instance.update();
+                return count;
+            } finally {
+                Element.prototype.getBoundingClientRect = measure;
+            }
+        });
+
+        expect(reads).toBe(1);
+    });
+
     test.describe('placement/position options', () => {
         const placements = [
             { name: 'positions top/start', placement: 'top', position: 'start' },

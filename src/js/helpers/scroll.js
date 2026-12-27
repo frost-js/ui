@@ -26,7 +26,7 @@ const scrollPaddingCounter = lockStylesCounterFactory();
  * @returns {number} The scrollbar size.
  */
 function calculateScrollbarSize() {
-    if (scrollbarSize) {
+    if (scrollbarSize !== undefined) {
         return scrollbarSize;
     }
 
@@ -56,6 +56,11 @@ function calculateScrollbarSize() {
  * @returns {number} The scrollbar size.
  */
 export function getScrollbarSize(node = window, scrollNode = document, axis) {
+    // Overlay scrollbars take no space, regardless of the current overflow.
+    if (scrollbarSize === 0) {
+        return 0;
+    }
+
     const method = axis === 'x' ? 'width' : 'height';
     const size = $[method](node);
     const scrollSize = $[method](scrollNode, { boxSize: $.SCROLL_BOX });
