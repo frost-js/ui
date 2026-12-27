@@ -52,10 +52,10 @@ export default class Tooltip extends BaseComponent {
     };
 
     #arrow = null;
+    #description = null;
     #enabled;
     #modal = null;
     #popper = null;
-    #releaseDescription = null;
     #tooltip = null;
     #tooltipInner = null;
     #transition = null;
@@ -112,8 +112,8 @@ export default class Tooltip extends BaseComponent {
             this.#popper = null;
         }
 
-        this.#releaseDescription?.();
-        this.#releaseDescription = null;
+        this.#description?.release();
+        this.#description = null;
         $.remove(this.#tooltip);
 
         this.#modal = null;
@@ -168,8 +168,8 @@ export default class Tooltip extends BaseComponent {
             }
 
             $.detach(node);
-            this.#releaseDescription?.();
-            this.#releaseDescription = null;
+            this.#description?.release();
+            this.#description = null;
             $.triggerEvent(toggle, 'hidden.ui.tooltip');
         });
     }
@@ -211,11 +211,20 @@ export default class Tooltip extends BaseComponent {
     show() {
         const connected = $.isConnected(this.#tooltip);
 
-        if (
-            !this.#enabled ||
-            (connected && this.#transition?.direction !== 'out') ||
-            !$.triggerOne(this.node, 'show.ui.tooltip')
-        ) {
+        if (!this.#enabled) {
+            return;
+        }
+
+        if (connected) {
+            this.#description?.refresh();
+        }
+
+        if (connected && this.#transition?.direction !== 'out') {
+            this.update();
+            return;
+        }
+
+        if (!$.triggerOne(this.node, 'show.ui.tooltip')) {
             return;
         }
 
@@ -335,7 +344,7 @@ export default class Tooltip extends BaseComponent {
             $.after(this.node, this.#tooltip);
         }
 
-        this.#releaseDescription = describeWith(this.node, this.#tooltip, this.constructor.DATA_KEY);
+        this.#description = describeWith(this.node, this.#tooltip, this.constructor.DATA_KEY);
 
         this.#popper = new Popper(
             this.#tooltip,

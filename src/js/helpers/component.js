@@ -3,27 +3,33 @@
 import { $ } from '../globals.js';
 
 /**
- * Adds a floating description and returns a cleanup that preserves other descriptions.
+ * Associates a floating description with a trigger while preserving other IDs.
  * @param {HTMLElement} trigger The element being described.
  * @param {HTMLElement} panel The description element.
  * @param {string} prefix The component name.
- * @returns {() => void} Removes only the generated description ID.
+ * @returns {{refresh: () => void, release: () => void}} Restores or removes just this panel's ID.
  */
 export function describeWith(trigger, panel, prefix) {
     const id = generateId(prefix);
-    const descriptions = $.getAttribute(trigger, 'aria-describedby');
     $.setAttribute(panel, { id });
-    $.setAttribute(trigger, { 'aria-describedby': descriptions ? `${descriptions} ${id}` : id });
 
-    return () => {
+    const sync = (visible) => {
         const current = $.getAttribute(trigger, 'aria-describedby') || '';
-        const remaining = current.split(/\s+/).filter((value) => value && value !== id);
-        if (remaining.length) {
-            $.setAttribute(trigger, { 'aria-describedby': remaining.join(' ') });
+        const ids = current.split(/\s+/).filter(Boolean);
+        if (ids.includes(id) === visible) {
+            return;
+        }
+
+        const next = visible ? [...ids, id] : ids.filter((value) => value !== id);
+        if (next.length) {
+            $.setAttribute(trigger, { 'aria-describedby': next.join(' ') });
         } else {
             $.removeAttribute(trigger, 'aria-describedby');
         }
     };
+
+    sync(true);
+    return { refresh: () => sync(true), release: () => sync(false) };
 }
 
 /**

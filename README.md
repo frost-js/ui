@@ -267,6 +267,15 @@ for (const node of document.querySelectorAll('[data-ui-toggle="tooltip"]')) {
 
 Ride-enabled carousels marked with `data-ui-ride="carousel"` initialize when the document is ready.
 
+### Shared control helpers
+
+- `createMenuPopper(menu, reference, options)` creates a Popper and can match the control width with `fullWidth`.
+- `syncMenuFocus(node, container, toggle, open, focusClass)` updates focus styling. `restoreMenuFocus(items, value, focus)` restores an option after rendering.
+- `sizeInputToContent(input)` measures text only when CSS content sizing is inactive.
+- `supportsStartingStyle` reports native entry-transition support.
+- `cancelResult(result)` handles synchronous and asynchronous errors from optional provider cancellation hooks.
+- Use one `ProviderRequest` per independent search or value lookup. Call `cancel()` before scheduling work, keep the new `generation`, and invoke `start(signal => provider({ signal }))`. Ignore stale generations and call `finish(generation)` on completion. A false return from `cancel()` means a cancellation hook already started another generation.
+
 ### Floating content and the top layer
 
 Tooltip and Popover use the browser's [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) in manual mode where available. The panel stays beside its trigger in the DOM and can paint outside a clipped or scrolling ancestor. Frost UI still controls the triggers, cancelable events and exit transitions.

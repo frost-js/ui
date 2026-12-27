@@ -2,6 +2,33 @@ import { expect, test } from '#test';
 import { advanceClock } from '../setup/browser.js';
 import { expectStyles } from '../support/assertions/styles.js';
 
+test('aborts stale providers and observes rejecting cancellation hooks', async ({ page }) => {
+    const result = await page.evaluate(async () => {
+        const request = new UI.ProviderRequest();
+        const old = request.generation;
+        const signals = [];
+        let calls = 0;
+        const start = (signal) => {
+            signals.push(signal);
+            return {
+                async cancel() {
+                    calls++;
+                    throw new Error('Cleanup failed');
+                },
+            };
+        };
+        request.start(start);
+        request.cancel();
+        request.start(start);
+        request.finish(old);
+        request.cancel();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        return { calls, aborted: signals.map((signal) => signal.aborted) };
+    });
+    expect(result).toEqual({ calls: 2, aborted: [true, true] });
+});
+
 test.describe('initComponent', () => {
     test('defines the query method as non-enumerable', async ({ page }) => {
         expect(await page.evaluate(() => {

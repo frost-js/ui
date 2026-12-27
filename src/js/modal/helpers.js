@@ -1,34 +1,6 @@
+/** @import Modal from './modal.js'; */
+
 import { $ } from '../globals.js';
-import Modal from './modal.js';
-
-/**
- * Gets the top modal.
- * @returns {Modal|null} The highest visible modal, or `null` if none is shown.
- */
-export function getTopModal() {
-    const nodes = $.find('.modal.show');
-
-    if (!nodes.length) {
-        return null;
-    }
-
-    // Select the modal with the highest stacking order.
-    let node = nodes.shift();
-    let highestZIndex = Number($.css(node, 'zIndex'));
-
-    for (const otherNode of nodes) {
-        const newZIndex = Number($.css(otherNode, 'zIndex'));
-
-        if (newZIndex <= highestZIndex) {
-            continue;
-        }
-
-        node = otherNode;
-        highestZIndex = newZIndex;
-    }
-
-    return Modal.init(node);
-}
 
 /**
  * Sets the stacking level for a modal and its backdrop.
@@ -59,24 +31,11 @@ export function setStackIndex(modal, index) {
 }
 
 /**
- * Reindexes visible modals and their backdrops.
- * @returns {Modal[]} The ordered modal instances.
+ * Lists visible modals from the lowest to highest stacking level.
+ * @returns {HTMLElement[]} The ordered modal elements.
  */
-export function updateStack() {
-    const nodes = $.find('.modal.show');
-
-    nodes.sort((nodeA, nodeB) =>
-        Number($.css(nodeA, 'zIndex')) - Number($.css(nodeB, 'zIndex')),
+export function getModalStack() {
+    return $.find('.modal.show').sort((a, b) =>
+        Number($.css(a, 'zIndex')) - Number($.css(b, 'zIndex')),
     );
-
-    const modals = [];
-
-    for (const [index, node] of nodes.entries()) {
-        const modal = Modal.init(node);
-
-        setStackIndex(modal, index);
-        modals.push(modal);
-    }
-
-    return modals;
 }

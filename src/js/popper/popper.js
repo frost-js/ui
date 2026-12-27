@@ -162,7 +162,17 @@ export default class Popper extends BaseComponent {
      * Updates the popper position.
      */
     update() {
-        if (!$.isConnected(this.node) || !$.isVisible(this.node)) {
+        if (!$.isConnected(this.node)) {
+            return;
+        }
+
+        // Reattaching an ancestor closes native popovers without disposing Popper.
+        if (this.#releaseTopLayer && !this.node.matches(':popover-open')) {
+            this.#releaseTopLayer();
+            this.#releaseTopLayer = openTopLayer(this.node);
+        }
+
+        if (!$.isVisible(this.node)) {
             return;
         }
 

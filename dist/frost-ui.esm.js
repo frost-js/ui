@@ -11,21 +11,26 @@ var window = $.getWindow();
 // src/js/helpers/component.js
 /** @import BaseComponent from '../base-component.js'; */
 /**
-* Adds a floating description and returns a cleanup that preserves other descriptions.
+* Associates a floating description with a trigger while preserving other IDs.
 * @param {HTMLElement} trigger The element being described.
 * @param {HTMLElement} panel The description element.
 * @param {string} prefix The component name.
-* @returns {() => void} Removes only the generated description ID.
+* @returns {{refresh: () => void, release: () => void}} Restores or removes just this panel's ID.
 */
 function describeWith(trigger, panel, prefix) {
 	const id = generateId(prefix);
-	const descriptions = $.getAttribute(trigger, "aria-describedby");
 	$.setAttribute(panel, { id });
-	$.setAttribute(trigger, { "aria-describedby": descriptions ? `${descriptions} ${id}` : id });
-	return () => {
-		const remaining = ($.getAttribute(trigger, "aria-describedby") || "").split(/\s+/).filter((value) => value && value !== id);
-		if (remaining.length) $.setAttribute(trigger, { "aria-describedby": remaining.join(" ") });
+	const sync = (visible) => {
+		const ids = ($.getAttribute(trigger, "aria-describedby") || "").split(/\s+/).filter(Boolean);
+		if (ids.includes(id) === visible) return;
+		const next = visible ? [...ids, id] : ids.filter((value) => value !== id);
+		if (next.length) $.setAttribute(trigger, { "aria-describedby": next.join(" ") });
 		else $.removeAttribute(trigger, "aria-describedby");
+	};
+	sync(true);
+	return {
+		refresh: () => sync(true),
+		release: () => sync(false)
 	};
 }
 /**
@@ -1333,6 +1338,7 @@ function openTopLayer(node) {
 		return null;
 	}
 	return () => {
+		if (node.getAttribute("popover") !== "manual") return;
 		if (node.matches(":popover-open")) node.hidePopover();
 		node.removeAttribute("popover");
 	};
@@ -1456,7 +1462,12 @@ var Popper = class extends BaseComponent {
 	* Updates the popper position.
 	*/
 	update() {
-		if (!$.isConnected(this.node) || !$.isVisible(this.node)) return;
+		if (!$.isConnected(this.node)) return;
+		if (this.#releaseTopLayer && !this.node.matches(":popover-open")) {
+			this.#releaseTopLayer();
+			this.#releaseTopLayer = openTopLayer(this.node);
+		}
+		if (!$.isVisible(this.node)) return;
 		$.setStyle(this.node, { transform: "" });
 		if (this.options.beforeUpdate) this.options.beforeUpdate(this.node, this.options.reference);
 		const nodeBox = $.rect(this.node, { offset: true });
@@ -1881,6 +1892,171 @@ var FocusTrap = class extends BaseComponent {
 initComponent("focustrap", FocusTrap);
 var focus_trap_default = FocusTrap;
 
+// src/js/popper/index.js
+initComponent("popper", Popper);
+var popper_default = Popper;
+
+// src/js/helpers/menu.js
+/** @import { PopperOptions } from '../popper/popper.js'; */
+/**
+* Positions a control's menu and optionally matches the reference width.
+* @param {HTMLElement} menu The floating menu.
+* @param {HTMLElement} reference The control that owns the menu.
+* @param {PopperOptions & {fullWidth?: boolean}} options The control's positioning settings.
+* @returns {Popper} The positioner owned by the control.
+*/
+function createMenuPopper(menu, reference, { placement, position, fixed, spacing, minContact, fullWidth }) {
+	const options = {
+		reference,
+		placement,
+		position,
+		fixed,
+		spacing,
+		minContact
+	};
+	if (fullWidth) options.beforeUpdate = (node, reference) => {
+		const width = `${$.width(reference, { boxSize: $.BORDER_BOX })}px`;
+		$.setStyle(node, {
+			width,
+			minWidth: width,
+			maxWidth: width
+		});
+	};
+	return new popper_default(menu, options);
+}
+/**
+* Restores the active option after the results have been replaced.
+* @param {HTMLElement[]} items The enabled options.
+* @param {string|null} value The previously active value.
+* @param {(item: HTMLElement) => void} focus The control's focus and ARIA update.
+*/
+function restoreMenuFocus(items, value, focus) {
+	const element = items.find((item) => $.getAttribute(item, "data-ui-value") === value);
+	if (element) {
+		focus(element);
+		$._callDomMethod(element, "scrollIntoView", { block: "nearest" });
+	}
+}
+/**
+* Sizes an inline search field when native content sizing is inactive.
+* @param {HTMLInputElement} input The search field.
+*/
+function sizeInputToContent(input) {
+	if ($.css(input, "field-sizing") === "content") return;
+	const span = $.create("span", {
+		text: $.getValue(input),
+		style: {
+			position: "absolute",
+			visibility: "hidden",
+			font: $.css(input, "font"),
+			letterSpacing: $.css(input, "letterSpacing"),
+			whiteSpace: "pre"
+		}
+	});
+	$.append(input.ownerDocument.body, span);
+	$.setStyle(input, "width", `${$.width(span) + 2}px`);
+	$.remove(span);
+}
+/**
+* Keeps a control highlighted while its menu or an internal control has focus.
+* @param {HTMLElement} node The native form control.
+* @param {HTMLElement} container The rendered control.
+* @param {HTMLElement} toggle The visible trigger.
+* @param {boolean} open Whether the menu is open.
+* @param {string} focusClass The active focus class.
+*/
+function syncMenuFocus(node, container, toggle, open, focusClass) {
+	const focused = !$.is(node, ":disabled") && (open || $.containsNode(container, node.ownerDocument.activeElement));
+	$[focused ? "addClass" : "removeClass"](toggle, focusClass);
+}
+
+// src/js/helpers/provider.js
+/**
+* Calls a provider's optional cancellation hook without interrupting cleanup.
+* @param {*} result The pending result or thenable.
+*/
+function cancelResult(result) {
+	try {
+		if (typeof result?.cancel === "function") Promise.resolve(result.cancel()).catch(() => {});
+	} catch {}
+}
+/**
+* Tracks one replaceable provider request, including synchronous reentry during cancellation.
+*/
+var ProviderRequest = class {
+	#generation = 0;
+	#pending = null;
+	/**
+	* Gets the current request generation.
+	* @returns {number} The generation to compare after each asynchronous operation.
+	*/
+	get generation() {
+		return this.#generation;
+	}
+	/**
+	* Invalidates work before calling the provider's abort and cancellation hooks.
+	* @returns {boolean} Whether no newer generation was started by a hook.
+	*/
+	cancel() {
+		const generation = ++this.#generation;
+		const pending = this.#pending;
+		this.#pending = null;
+		pending?.controller.abort();
+		cancelResult(pending?.result);
+		return generation === this.#generation;
+	}
+	/**
+	* Releases a settled request without affecting newer work.
+	* @param {number} generation The generation that finished.
+	*/
+	finish(generation) {
+		if (generation === this.#generation) this.#pending = null;
+	}
+	/**
+	* Starts the provider after the previous generation has been canceled.
+	* @template T
+	* @param {(signal: AbortSignal) => T} provider The provider invocation.
+	* @returns {T} The original result, including any cancellation hook.
+	*/
+	start(provider) {
+		const pending = {
+			controller: new window.AbortController(),
+			result: null
+		};
+		this.#pending = pending;
+		pending.result = provider(pending.controller.signal);
+		if (pending.controller.signal.aborted) cancelResult(pending.result);
+		return pending.result;
+	}
+};
+
+// src/js/modal/helpers.js
+/** @import Modal from './modal.js'; */
+/**
+* Sets the stacking level for a modal and its backdrop.
+* @param {Modal} modal The modal instance.
+* @param {number} index The zero-based stack index.
+*/
+function setStackIndex(modal, index) {
+	$.setStyle(modal.node, { zIndex: "" });
+	if (modal.backdrop) $.setStyle(modal.backdrop, { zIndex: "" });
+	if (!index) return;
+	const stackOffset = index * 20;
+	const modalZIndex = Number($.css(modal.node, "zIndex")) + stackOffset;
+	$.setStyle(modal.node, { zIndex: modalZIndex });
+	if (modal.backdrop) {
+		const backdropZIndex = Number($.css(modal.backdrop, "zIndex")) + stackOffset;
+		$.setStyle(modal.backdrop, { zIndex: backdropZIndex });
+	}
+}
+/**
+* Lists visible modals from the lowest to highest stacking level.
+* @returns {HTMLElement[]} The ordered modal elements.
+*/
+function getModalStack() {
+	return $.find(".modal.show").sort((a, b) => Number($.css(a, "zIndex")) - Number($.css(b, "zIndex")));
+}
+
 // src/js/modal/modal.js
 /**
 * @typedef {object} ModalOptions
@@ -1893,7 +2069,7 @@ var focus_trap_default = FocusTrap;
 * Controls a modal dialog and its backdrop.
 * @augments {BaseComponent<ModalOptions>}
 */
-var Modal = class extends BaseComponent {
+var Modal = class Modal extends BaseComponent {
 	/** @type {ModalOptions} */
 	static defaults = {
 		backdrop: true,
@@ -2063,7 +2239,9 @@ var Modal = class extends BaseComponent {
 		this.#releaseScrollPadding?.();
 		this.#releaseZIndex?.();
 		if (this.#backdrop) $.remove(this.#backdrop);
-		if (!updateStack().length) $.removeClass(document.body, "modal-open");
+		const modals = getModalStack();
+		modals.forEach((node, index) => setStackIndex(Modal.init(node), index));
+		if (!modals.length) $.removeClass(document.body, "modal-open");
 		this.#releaseScroll?.();
 		if (restoreFocus && this.#activeTarget) $.focus(this.#activeTarget);
 		this.#activeTarget = null;
@@ -2092,59 +2270,16 @@ var Modal = class extends BaseComponent {
 	}
 };
 
-// src/js/modal/helpers.js
-/**
-* Gets the top modal.
-* @returns {Modal|null} The highest visible modal, or `null` if none is shown.
-*/
-function getTopModal() {
-	const nodes = $.find(".modal.show");
-	if (!nodes.length) return null;
-	let node = nodes.shift();
-	let highestZIndex = Number($.css(node, "zIndex"));
-	for (const otherNode of nodes) {
-		const newZIndex = Number($.css(otherNode, "zIndex"));
-		if (newZIndex <= highestZIndex) continue;
-		node = otherNode;
-		highestZIndex = newZIndex;
-	}
-	return Modal.init(node);
-}
-/**
-* Sets the stacking level for a modal and its backdrop.
-* @param {Modal} modal The modal instance.
-* @param {number} index The zero-based stack index.
-*/
-function setStackIndex(modal, index) {
-	$.setStyle(modal.node, { zIndex: "" });
-	if (modal.backdrop) $.setStyle(modal.backdrop, { zIndex: "" });
-	if (!index) return;
-	const stackOffset = index * 20;
-	const modalZIndex = Number($.css(modal.node, "zIndex")) + stackOffset;
-	$.setStyle(modal.node, { zIndex: modalZIndex });
-	if (modal.backdrop) {
-		const backdropZIndex = Number($.css(modal.backdrop, "zIndex")) + stackOffset;
-		$.setStyle(modal.backdrop, { zIndex: backdropZIndex });
-	}
-}
-/**
-* Reindexes visible modals and their backdrops.
-* @returns {Modal[]} The ordered modal instances.
-*/
-function updateStack() {
-	const nodes = $.find(".modal.show");
-	nodes.sort((nodeA, nodeB) => Number($.css(nodeA, "zIndex")) - Number($.css(nodeB, "zIndex")));
-	const modals = [];
-	for (const [index, node] of nodes.entries()) {
-		const modal = Modal.init(node);
-		setStackIndex(modal, index);
-		modals.push(modal);
-	}
-	return modals;
-}
-
 // src/js/modal/index.js
 initComponent("modal", Modal);
+/**
+* Gets the highest visible modal instance.
+* @returns {Modal|null} The top modal, if any.
+*/
+function getTopModal() {
+	const node = getModalStack().at(-1);
+	return node ? Modal.init(node) : null;
+}
 var openingClicks$1 = /* @__PURE__ */ new WeakMap();
 $.addEventDelegate(document, "click.ui.modal", "[data-ui-toggle=\"modal\"]", (event) => {
 	event.preventDefault();
@@ -2344,10 +2479,6 @@ $.addEvent(document, "keydown.ui.offcanvas", (event) => {
 });
 var offcanvas_default = Offcanvas;
 
-// src/js/popper/index.js
-initComponent("popper", Popper);
-var popper_default = Popper;
-
 // src/js/popover/popover.js
 /** @import { Placement, Position } from '../popper/popper.js'; */
 /**
@@ -2392,13 +2523,13 @@ var Popover = class extends BaseComponent {
 		minContact: false
 	};
 	#arrow = null;
+	#description = null;
 	#enabled;
 	#modal = null;
 	#popover = null;
 	#popoverBody = null;
 	#popoverHeader = null;
 	#popper = null;
-	#releaseDescription = null;
 	#transition = null;
 	#triggers = [];
 	/**
@@ -2438,8 +2569,8 @@ var Popover = class extends BaseComponent {
 			this.#popper.dispose();
 			this.#popper = null;
 		}
-		this.#releaseDescription?.();
-		this.#releaseDescription = null;
+		this.#description?.release();
+		this.#description = null;
 		$.remove(this.#popover);
 		this.#modal = null;
 		this.#transition = null;
@@ -2473,8 +2604,8 @@ var Popover = class extends BaseComponent {
 				this.#popper = null;
 			}
 			$.detach(node);
-			this.#releaseDescription?.();
-			this.#releaseDescription = null;
+			this.#description?.release();
+			this.#description = null;
 			$.triggerEvent(toggle, "hidden.ui.popover");
 		});
 	}
@@ -2505,7 +2636,13 @@ var Popover = class extends BaseComponent {
 	*/
 	show() {
 		const connected = $.isConnected(this.#popover);
-		if (!this.#enabled || connected && this.#transition?.direction !== "out" || !$.triggerOne(this.node, "show.ui.popover")) return;
+		if (!this.#enabled) return;
+		if (connected) this.#description?.refresh();
+		if (connected && this.#transition?.direction !== "out") {
+			this.update();
+			return;
+		}
+		if (!$.triggerOne(this.node, "show.ui.popover")) return;
 		this.refresh();
 		if (!connected) {
 			this.#show();
@@ -2579,7 +2716,7 @@ var Popover = class extends BaseComponent {
 	#show() {
 		if (this.options.appendTo) $.append(this.options.appendTo, this.#popover);
 		else $.after(this.node, this.#popover);
-		this.#releaseDescription = describeWith(this.node, this.#popover, this.constructor.DATA_KEY);
+		this.#description = describeWith(this.node, this.#popover, this.constructor.DATA_KEY);
 		this.#popper = new popper_default(this.#popover, {
 			reference: this.node,
 			topLayer: this.options.topLayer && !this.options.appendTo,
@@ -2853,10 +2990,10 @@ var Tooltip = class extends BaseComponent {
 		minContact: false
 	};
 	#arrow = null;
+	#description = null;
 	#enabled;
 	#modal = null;
 	#popper = null;
-	#releaseDescription = null;
 	#tooltip = null;
 	#tooltipInner = null;
 	#transition = null;
@@ -2898,8 +3035,8 @@ var Tooltip = class extends BaseComponent {
 			this.#popper.dispose();
 			this.#popper = null;
 		}
-		this.#releaseDescription?.();
-		this.#releaseDescription = null;
+		this.#description?.release();
+		this.#description = null;
 		$.remove(this.#tooltip);
 		this.#modal = null;
 		this.#transition = null;
@@ -2932,8 +3069,8 @@ var Tooltip = class extends BaseComponent {
 				this.#popper = null;
 			}
 			$.detach(node);
-			this.#releaseDescription?.();
-			this.#releaseDescription = null;
+			this.#description?.release();
+			this.#description = null;
 			$.triggerEvent(toggle, "hidden.ui.tooltip");
 		});
 	}
@@ -2959,7 +3096,13 @@ var Tooltip = class extends BaseComponent {
 	*/
 	show() {
 		const connected = $.isConnected(this.#tooltip);
-		if (!this.#enabled || connected && this.#transition?.direction !== "out" || !$.triggerOne(this.node, "show.ui.tooltip")) return;
+		if (!this.#enabled) return;
+		if (connected) this.#description?.refresh();
+		if (connected && this.#transition?.direction !== "out") {
+			this.update();
+			return;
+		}
+		if (!$.triggerOne(this.node, "show.ui.tooltip")) return;
 		this.refresh();
 		if (!connected) {
 			this.#show();
@@ -3032,7 +3175,7 @@ var Tooltip = class extends BaseComponent {
 	#show() {
 		if (this.options.appendTo) $.append(this.options.appendTo, this.#tooltip);
 		else $.after(this.node, this.#tooltip);
-		this.#releaseDescription = describeWith(this.node, this.#tooltip, this.constructor.DATA_KEY);
+		this.#description = describeWith(this.node, this.#tooltip, this.constructor.DATA_KEY);
 		this.#popper = new popper_default(this.#tooltip, {
 			reference: this.node,
 			topLayer: this.options.topLayer && !this.options.appendTo,
@@ -3123,5 +3266,5 @@ $.addEventDelegate(document, "change.ui.expand input.ui.expand", ".text-expand",
 	$.setStyle(textArea, { height: `${newHeight}px` });
 });
 
-export { alert_default as Alert, BaseComponent, button_default as Button, carousel_default as Carousel, collapse_default as Collapse, dropdown_default as Dropdown, focus_trap_default as FocusTrap, modal_default as Modal, offcanvas_default as Offcanvas, popover_default as Popover, popper_default as Popper, tab_default as Tab, toast_default as Toast, tooltip_default as Tooltip, generateId, getClickTarget, getDataset, getPosition, getScrollContainer, getScrollbarSize, getTarget, getTargetSelector, getTouchPositions, initComponent, lockScrollPadding, lockStyles, lockStylesCounterFactory, waitForTransition };
+export { alert_default as Alert, BaseComponent, button_default as Button, carousel_default as Carousel, collapse_default as Collapse, dropdown_default as Dropdown, focus_trap_default as FocusTrap, modal_default as Modal, offcanvas_default as Offcanvas, popover_default as Popover, popper_default as Popper, ProviderRequest, tab_default as Tab, toast_default as Toast, tooltip_default as Tooltip, cancelResult, createMenuPopper, generateId, getClickTarget, getDataset, getPosition, getScrollContainer, getScrollbarSize, getTarget, getTargetSelector, getTouchPositions, initComponent, lockScrollPadding, lockStyles, lockStylesCounterFactory, restoreMenuFocus, sizeInputToContent, supportsStartingStyle, syncMenuFocus, waitForTransition };
 //# sourceMappingURL=frost-ui.esm.js.map

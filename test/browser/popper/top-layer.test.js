@@ -10,6 +10,36 @@ test.describe('Native floating content', () => {
     });
 
     for (const component of ['Popover', 'Tooltip']) {
+        for (const action of ['reattach', 'close']) {
+            test(`${component} restores the top layer after ${action}`, async ({ page }) => {
+                test.skip(!await page.evaluate(() => typeof HTMLElement.prototype.showPopover === 'function'));
+                const result = await page.evaluate(({ component, action }) => {
+                    const clip = document.querySelector('#clip');
+                    const trigger = document.querySelector('#trigger');
+                    const instance = UI[component].init(trigger, {
+                        title: 'Restore', placement: 'bottom', fixed: true, animation: false,
+                    });
+                    instance.show();
+                    const panel = trigger.nextElementSibling;
+                    const initial = panel.getBoundingClientRect();
+                    if (action === 'reattach') {
+                        clip.remove();
+                        document.body.append(clip);
+                        instance.update();
+                    } else {
+                        panel.hidePopover();
+                        instance.show();
+                    }
+                    const rect = panel.getBoundingClientRect();
+                    const open = panel.matches(':popover-open');
+                    instance.dispose();
+                    return { open, dx: rect.x - initial.x, dy: rect.y - initial.y, released: !panel.hasAttribute('popover') };
+                }, { component, action });
+
+                expect(result).toEqual({ open: true, dx: 0, dy: 0, released: true });
+            });
+        }
+
         test(`${component} uses a manual popover and releases the layer on disposal`, async ({ page }) => {
             const state = await page.evaluate((component) => {
                 const trigger = document.querySelector('#trigger');

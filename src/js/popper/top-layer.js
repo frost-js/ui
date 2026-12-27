@@ -30,6 +30,10 @@ export function openTopLayer(node) {
     }
 
     return () => {
+        if (node.getAttribute('popover') !== 'manual') {
+            return;
+        }
+
         if (node.matches(':popover-open')) {
             node.hidePopover();
         }

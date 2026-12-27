@@ -2,10 +2,19 @@ import { $, document, window } from '../globals.js';
 import { getClickTarget } from '../helpers/click-target.js';
 import { initComponent } from '../helpers/component.js';
 import { getTarget } from '../helpers/target.js';
-import { getTopModal } from './helpers.js';
+import { getModalStack } from './helpers.js';
 import Modal from './modal.js';
 
 initComponent('modal', Modal);
+
+/**
+ * Gets the highest visible modal instance.
+ * @returns {Modal|null} The top modal, if any.
+ */
+function getTopModal() {
+    const node = getModalStack().at(-1);
+    return node ? Modal.init(node) : null;
+}
 
 // With reduced motion, the panel can finish opening before the same click reaches the backdrop handler.
 const openingClicks = new WeakMap();

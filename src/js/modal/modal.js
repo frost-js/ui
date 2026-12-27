@@ -3,7 +3,7 @@ import FocusTrap from '../focus-trap/index.js';
 import { $, document } from '../globals.js';
 import { lockBodyScroll, lockScrollPadding } from '../helpers/scroll.js';
 import { supportsStartingStyle, waitForTransition } from '../helpers/transition.js';
-import { setStackIndex, updateStack } from './helpers.js';
+import { getModalStack, setStackIndex } from './helpers.js';
 
 /**
  * @typedef {object} ModalOptions
@@ -287,7 +287,8 @@ export default class Modal extends BaseComponent {
             $.remove(this.#backdrop);
         }
 
-        const modals = updateStack();
+        const modals = getModalStack();
+        modals.forEach((node, index) => setStackIndex(Modal.init(node), index));
 
         if (!modals.length) {
             $.removeClass(document.body, 'modal-open');

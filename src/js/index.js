@@ -7,11 +7,13 @@ import Dropdown from './dropdown/index.js';
 import FocusTrap from './focus-trap/index.js';
 import { getClickTarget } from './helpers/click-target.js';
 import { generateId, getDataset, initComponent } from './helpers/component.js';
+import { createMenuPopper, restoreMenuFocus, sizeInputToContent, syncMenuFocus } from './helpers/menu.js';
 import { getPosition, getTouchPositions } from './helpers/pointer.js';
+import { cancelResult, ProviderRequest } from './helpers/provider.js';
 import { getScrollbarSize, getScrollContainer, lockScrollPadding } from './helpers/scroll.js';
 import { lockStyles, lockStylesCounterFactory } from './helpers/styles.js';
 import { getTarget, getTargetSelector } from './helpers/target.js';
-import { waitForTransition } from './helpers/transition.js';
+import { supportsStartingStyle, waitForTransition } from './helpers/transition.js';
 import Modal from './modal/index.js';
 import Offcanvas from './offcanvas/index.js';
 import Popover from './popover/index.js';
@@ -35,9 +37,12 @@ export {
     Offcanvas,
     Popover,
     Popper,
+    ProviderRequest,
     Tab,
     Toast,
     Tooltip,
+    cancelResult,
+    createMenuPopper,
     generateId,
     getClickTarget,
     getDataset,
@@ -51,5 +56,9 @@ export {
     lockScrollPadding,
     lockStyles,
     lockStylesCounterFactory,
+    restoreMenuFocus,
+    sizeInputToContent,
+    supportsStartingStyle,
+    syncMenuFocus,
     waitForTransition,
 };

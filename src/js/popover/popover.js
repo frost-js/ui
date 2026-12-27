@@ -54,13 +54,13 @@ export default class Popover extends BaseComponent {
     };
 
     #arrow = null;
+    #description = null;
     #enabled;
     #modal = null;
     #popover = null;
     #popoverBody = null;
     #popoverHeader = null;
     #popper = null;
-    #releaseDescription = null;
     #transition = null;
     #triggers = [];
 
@@ -115,8 +115,8 @@ export default class Popover extends BaseComponent {
             this.#popper = null;
         }
 
-        this.#releaseDescription?.();
-        this.#releaseDescription = null;
+        this.#description?.release();
+        this.#description = null;
         $.remove(this.#popover);
 
         this.#modal = null;
@@ -172,8 +172,8 @@ export default class Popover extends BaseComponent {
             }
 
             $.detach(node);
-            this.#releaseDescription?.();
-            this.#releaseDescription = null;
+            this.#description?.release();
+            this.#description = null;
             $.triggerEvent(toggle, 'hidden.ui.popover');
         });
     }
@@ -233,11 +233,20 @@ export default class Popover extends BaseComponent {
     show() {
         const connected = $.isConnected(this.#popover);
 
-        if (
-            !this.#enabled ||
-            (connected && this.#transition?.direction !== 'out') ||
-            !$.triggerOne(this.node, 'show.ui.popover')
-        ) {
+        if (!this.#enabled) {
+            return;
+        }
+
+        if (connected) {
+            this.#description?.refresh();
+        }
+
+        if (connected && this.#transition?.direction !== 'out') {
+            this.update();
+            return;
+        }
+
+        if (!$.triggerOne(this.node, 'show.ui.popover')) {
             return;
         }
 
@@ -358,7 +367,7 @@ export default class Popover extends BaseComponent {
             $.after(this.node, this.#popover);
         }
 
-        this.#releaseDescription = describeWith(this.node, this.#popover, this.constructor.DATA_KEY);
+        this.#description = describeWith(this.node, this.#popover, this.constructor.DATA_KEY);
 
         this.#popper = new Popper(
             this.#popover,
