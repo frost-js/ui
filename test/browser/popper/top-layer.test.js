@@ -33,7 +33,10 @@ test.describe('Native floating content', () => {
                     const clip = document.querySelector('#clip');
                     const trigger = document.querySelector('#trigger');
                     const instance = UI[component].init(trigger, {
-                        title: 'Restore', placement: 'bottom', fixed: true, animation: false,
+                        title: 'Restore',
+                        placement: 'bottom',
+                        fixed: true,
+                        animation: false,
                     });
                     instance.show();
                     const panel = trigger.nextElementSibling;
@@ -71,7 +74,11 @@ test.describe('Native floating content', () => {
                 const visible = panel.contains(outside);
                 instance.dispose();
                 return {
-                    native, open, manual, described, visible,
+                    native,
+                    open,
+                    manual,
+                    described,
+                    visible,
                     connected: panel.isConnected,
                     released: !panel.hasAttribute('popover'),
                     description: trigger.getAttribute('aria-describedby'),
@@ -95,7 +102,10 @@ test.describe('Native floating content', () => {
         const gaps = await page.evaluate(() => {
             const trigger = document.querySelector('#trigger');
             const instance = UI.Popover.init(trigger, {
-                content: 'A', animation: false, placement: 'top', fixed: true,
+                content: 'A',
+                animation: false,
+                placement: 'top',
+                fixed: true,
             });
             instance.show();
             const panel = trigger.nextElementSibling;
@@ -136,7 +146,10 @@ test.describe('Native floating content', () => {
             panel.style.cssText = 'width:180px;height:30px;margin:0;padding:0;border:0';
             trigger.after(panel);
             const instance = UI.Popper.init(panel, {
-                reference: trigger, topLayer: true, placement: 'bottom', minContact: false,
+                reference: trigger,
+                topLayer: true,
+                placement: 'bottom',
+                minContact: false,
             });
             const clip = document.querySelector('#clip');
             const read = () => panel.getBoundingClientRect().left;
@@ -158,7 +171,10 @@ test.describe('Native floating content', () => {
         await page.evaluate(() => {
             document.body.style.height = '2000px';
             UI.Tooltip.init(document.querySelector('#trigger'), {
-                title: 'Scrolling', placement: 'bottom', fixed: true, spacing: 5,
+                title: 'Scrolling',
+                placement: 'bottom',
+                fixed: true,
+                spacing: 5,
             }).show();
             window.scrollTo(0, 125);
         });
