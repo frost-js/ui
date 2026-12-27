@@ -1,10 +1,7 @@
 /** @import { Placement, Position } from '../popper/popper.js'; */
 
-import BaseComponent from '../base-component.js';
-import { $, window } from '../globals.js';
-import { describeWith } from '../helpers/component.js';
-import { supportsStartingStyle, waitForTransition } from '../helpers/transition.js';
-import Popper from '../popper/index.js';
+import { $ } from '../globals.js';
+import FloatingPanel from '../helpers/floating-panel.js';
 
 /**
  * @typedef {object} TooltipOptions
@@ -27,341 +24,28 @@ import Popper from '../popper/index.js';
 
 /**
  * Controls a tooltip anchored to a reference element.
- * @augments {BaseComponent<TooltipOptions>}
+ * @augments {FloatingPanel<TooltipOptions>}
  */
-export default class Tooltip extends BaseComponent {
+export default class Tooltip extends FloatingPanel {
     /** @type {TooltipOptions} */
     static defaults = {
+        ...FloatingPanel.defaults,
         template: '<div class="tooltip" role="tooltip">' +
             '<div class="tooltip-arrow"></div>' +
             '<div class="tooltip-inner"></div>' +
             '</div>',
-        customClass: null,
-        animation: true,
-        topLayer: true,
-        enable: true,
-        html: false,
         trigger: 'hover focus',
-        appendTo: null,
-        sanitize: (input) => $.sanitize(input),
-        placement: 'auto',
-        position: 'center',
-        fixed: false,
         spacing: 2,
-        minContact: false,
     };
 
-    #arrow = null;
-    #description = null;
-    #enabled;
-    #modal = null;
-    #popper = null;
-    #tooltip = null;
-    #tooltipInner = null;
-    #transition = null;
-    #triggers = [];
-
     /**
-     * Creates a Tooltip.
-     * @param {HTMLElement} node The input node.
-     * @param {TooltipOptions} [options] The tooltip options.
+     * @param {HTMLElement} panel The rendered template.
+     * @param {HTMLElement} trigger The trigger.
+     * @param {string} title The resolved title.
+     * @param {TooltipOptions} options The panel settings.
+     * @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
      */
-    constructor(node, options) {
-        super(node, options);
-
-        try {
-            this.#modal = $.closest(this.node, '.modal').shift();
-
-            this.#triggers = this.options.trigger.split(' ');
-
-            this.#render();
-            this.#events();
-
-            if (this.options.enable) {
-                this.enable();
-            }
-
-            this.refresh();
-        } catch (error) {
-            this.dispose();
-            throw error;
-        }
-    }
-
-    /**
-     * Disables interaction-triggered tooltip changes.
-     */
-    disable() {
-        this.#enabled = false;
-    }
-
-    /** @inheritdoc */
-    dispose() {
-        if (!this.node) {
-            return;
-        }
-
-        if ($.hasDataset(this.node, 'uiOriginalTitle')) {
-            const title = $.getDataset(this.node, 'uiOriginalTitle');
-            $.setAttribute(this.node, { title });
-            $.removeDataset(this.node, 'uiOriginalTitle');
-        }
-
-        if (this.#popper) {
-            this.#popper.dispose();
-            this.#popper = null;
-        }
-
-        this.#description?.release();
-        this.#description = null;
-        $.remove(this.#tooltip);
-
-        this.#modal = null;
-        this.#transition = null;
-        this.#triggers = null;
-        this.#tooltip = null;
-        this.#tooltipInner = null;
-        this.#arrow = null;
-
-        super.dispose();
-    }
-
-    /**
-     * Enables interaction-triggered tooltip changes.
-     */
-    enable() {
-        this.#enabled = true;
-    }
-
-    /**
-     * Hides the tooltip.
-     * @param {{force?: boolean}} [options] The hide options. Force defaults to `true`.
-     */
-    hide({ force = true } = {}) {
-        if (
-            (!force && !this.#enabled) ||
-            this.#transition?.direction === 'out' ||
-            !$.isConnected(this.#tooltip) ||
-            !$.triggerOne(this.node, 'hide.ui.tooltip')
-        ) {
-            return;
-        }
-
-        // Reversing direction replaces this token and skips stale completion.
-        const transition = { direction: 'out' };
-        this.#transition = transition;
-
-        $.removeClass(this.#tooltip, 'show');
-
-        waitForTransition(this.#tooltip, ['opacity'], {
-            toggle: this.node,
-        }).then(({ node, toggle }) => {
-            if (this.#transition !== transition) {
-                return;
-            }
-
-            this.#transition = null;
-
-            if (this.#popper) {
-                this.#popper.dispose();
-                this.#popper = null;
-            }
-
-            $.detach(node);
-            this.#description?.release();
-            this.#description = null;
-            $.triggerEvent(toggle, 'hidden.ui.tooltip');
-        });
-    }
-
-    /**
-     * Refreshes the tooltip title.
-     */
-    refresh() {
-        if ($.hasAttribute(this.node, 'title')) {
-            const originalTitle = $.getAttribute(this.node, 'title');
-            $.setDataset(this.node, { uiOriginalTitle: originalTitle });
-            $.removeAttribute(this.node, 'title');
-        }
-
-        let title = '';
-        if ($.hasDataset(this.node, 'uiTitle')) {
-            title = $.getDataset(this.node, 'uiTitle');
-        } else if (this.options.title) {
-            title = this.options.title;
-        } else if ($.hasDataset(this.node, 'uiOriginalTitle')) {
-            title = $.getDataset(this.node, 'uiOriginalTitle', title);
-        }
-
-        const method = this.options.html ? 'setHtml' : 'setText';
-
-        $[method](
-            this.#tooltipInner,
-            this.options.html && this.options.sanitize ?
-                this.options.sanitize(title) :
-                title,
-        );
-
-        this.update();
-    }
-
-    /**
-     * Shows the tooltip.
-     */
-    show() {
-        const connected = $.isConnected(this.#tooltip);
-
-        if (!this.#enabled) {
-            return;
-        }
-
-        if (connected) {
-            this.#description?.refresh();
-        }
-
-        if (connected && this.#transition?.direction !== 'out') {
-            this.update();
-            return;
-        }
-
-        if (!$.triggerOne(this.node, 'show.ui.tooltip')) {
-            return;
-        }
-
-        this.refresh();
-        if (!connected) {
-            this.#show();
-
-            if (!supportsStartingStyle) {
-                $.css(this.#tooltip, 'opacity');
-            }
-        }
-
-        // Reversing direction replaces this token and skips stale completion.
-        const transition = { direction: 'in' };
-        this.#transition = transition;
-
-        $.addClass(this.#tooltip, 'show');
-
-        waitForTransition(this.#tooltip, ['opacity'], {
-            toggle: this.node,
-        }).then(({ toggle }) => {
-            if (this.#transition !== transition) {
-                return;
-            }
-
-            this.#transition = null;
-
-            $.triggerEvent(toggle, 'shown.ui.tooltip');
-        });
-    }
-
-    /**
-     * Toggles the tooltip.
-     * @param {{force?: boolean}} [options] The toggle options. Force defaults to `true`.
-     */
-    toggle({ force = true } = {}) {
-        if (
-            $.isConnected(this.#tooltip) &&
-            this.#transition?.direction !== 'out'
-        ) {
-            this.hide({ force });
-        } else {
-            this.show();
-        }
-    }
-
-    /**
-     * Updates the tooltip position.
-     */
-    update() {
-        if (this.#popper) {
-            this.#popper.update();
-        }
-    }
-
-    /**
-     * Attaches tooltip interaction handlers.
-     */
-    #events() {
-        if (this.#triggers.includes('hover')) {
-            this.listen(this.node, 'mouseover.ui.tooltip', () => {
-                this.show();
-            });
-
-            this.listen(this.node, 'mouseout.ui.tooltip', () => {
-                this.hide({ force: false });
-            });
-        }
-
-        if (this.#triggers.includes('focus')) {
-            this.listen(this.node, 'focus.ui.tooltip', () => {
-                this.show();
-            });
-
-            this.listen(this.node, 'blur.ui.tooltip', () => {
-                this.hide({ force: false });
-            });
-        }
-
-        if (this.#triggers.includes('click')) {
-            this.listen(this.node, 'click.ui.tooltip', (event) => {
-                event.preventDefault();
-
-                this.toggle({ force: false });
-            });
-        }
-
-        if (this.#modal) {
-            this.listen(this.#modal, 'hide.ui.modal', () => {
-                this.hide();
-            });
-        }
-    }
-
-    /**
-     * Creates the tooltip element from its template.
-     */
-    #render() {
-        this.#tooltip = $.parseHtml(this.options.template).shift();
-        if (this.options.animation) {
-            $.addClass(this.#tooltip, 'fade');
-        }
-        if (this.options.customClass) {
-            $.addClass(this.#tooltip, this.options.customClass);
-        }
-        this.#arrow = $.findOne('.tooltip-arrow', this.#tooltip);
-        this.#tooltipInner = $.findOne('.tooltip-inner', this.#tooltip);
-    }
-
-    /**
-     * Appends and positions the tooltip element.
-     */
-    #show() {
-        if (this.options.appendTo) {
-            $.append(this.options.appendTo, this.#tooltip);
-        } else {
-            $.after(this.node, this.#tooltip);
-        }
-
-        this.#description = describeWith(this.node, this.#tooltip, this.constructor.DATA_KEY);
-
-        this.#popper = new Popper(
-            this.#tooltip,
-            {
-                reference: this.node,
-                topLayer: this.options.topLayer && !this.options.appendTo,
-                arrow: this.#arrow,
-                placement: this.options.placement,
-                position: this.options.position,
-                fixed: this.options.fixed,
-                spacing: this.options.spacing,
-                minContact: this.options.minContact,
-            },
-        );
-
-        window.requestAnimationFrame(() => {
-            this.update();
-        });
+    static renderContent(panel, trigger, title, options, setContent) {
+        setContent($.findOne('.tooltip-inner', panel), title);
     }
 }

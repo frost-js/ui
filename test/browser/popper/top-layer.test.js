@@ -10,6 +10,22 @@ test.describe('Native floating content', () => {
     });
 
     for (const component of ['Popover', 'Tooltip']) {
+        for (const action of ['show', 'hide']) {
+            test(`${component} stops when disposed during ${action}`, async ({ page }) => {
+                await page.evaluate(({ component, action }) => {
+                    const trigger = document.querySelector('#trigger');
+                    const instance = UI[component].init(trigger, { title: 'Hello', animation: false });
+                    if (action === 'hide') {
+                        instance.show();
+                    }
+                    $.addEvent(trigger, `${action}.ui.${component.toLowerCase()}`, () => instance.dispose());
+                    instance[action]();
+                }, { component, action });
+                await expect(page.locator('[role="tooltip"]')).toHaveCount(0);
+                await expect(page.locator('#trigger')).not.toHaveAttribute('aria-describedby');
+            });
+        }
+
         for (const action of ['reattach', 'close']) {
             test(`${component} restores the top layer after ${action}`, async ({ page }) => {
                 test.skip(!await page.evaluate(() => typeof HTMLElement.prototype.showPopover === 'function'));
@@ -74,6 +90,23 @@ test.describe('Native floating content', () => {
             expect(state.description).toBeNull();
         });
     }
+
+    test('keeps an open popover above its trigger when refreshed content grows', async ({ page }) => {
+        const gaps = await page.evaluate(() => {
+            const trigger = document.querySelector('#trigger');
+            const instance = UI.Popover.init(trigger, {
+                content: 'A', animation: false, placement: 'top', fixed: true,
+            });
+            instance.show();
+            const panel = trigger.nextElementSibling;
+            const gap = () => trigger.getBoundingClientRect().top - panel.getBoundingClientRect().bottom;
+            const before = gap();
+            trigger.dataset.uiContent = 'Longer content '.repeat(8);
+            instance.refresh();
+            return [before, gap()];
+        });
+        expect(Math.abs(gaps[1] - gaps[0])).toBeLessThanOrEqual(1);
+    });
 
     test('preserves unrelated descriptions when hiding or disposing a panel', async ({ page }) => {
         const descriptions = await page.evaluate(async () => {

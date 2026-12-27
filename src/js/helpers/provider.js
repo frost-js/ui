@@ -22,14 +22,6 @@ export class ProviderRequest {
     #pending = null;
 
     /**
-     * Gets the current request generation.
-     * @returns {number} The generation to compare after each asynchronous operation.
-     */
-    get generation() {
-        return this.#generation;
-    }
-
-    /**
      * Invalidates work before calling the provider's abort and cancellation hooks.
      * @returns {boolean} Whether no newer generation was started by a hook.
      */
@@ -43,31 +35,46 @@ export class ProviderRequest {
     }
 
     /**
-     * Releases a settled request without affecting newer work.
-     * @param {number} generation The generation that finished.
-     */
-    finish(generation) {
-        if (generation === this.#generation) {
-            this.#pending = null;
-        }
-    }
-
-    /**
-     * Starts the provider after the previous generation has been canceled.
+     * Delivers only the current result. Provider failures are separate from errors in the receiver.
      * @template T
-     * @param {(signal: AbortSignal) => T} provider The provider invocation.
-     * @returns {T} The original result, including any cancellation hook.
+     * @param {(signal: AbortSignal) => T|PromiseLike<T>} provider Starts the request.
+     * @param {(value: T|undefined, signal: AbortSignal, error?: *) => void} receive Handles a settled request.
+     * @returns {Promise<void>} Resolves after delivery or cancellation.
      */
-    start(provider) {
-        const pending = { controller: new window.AbortController(), result: null };
-        this.#pending = pending;
-        pending.result = provider(pending.controller.signal);
-
-        // The provider may invalidate itself before returning its cancellation hook.
-        if (pending.controller.signal.aborted) {
-            cancelResult(pending.result);
+    async run(provider, receive) {
+        if (this.#pending && !this.cancel()) {
+            return;
         }
 
-        return pending.result;
+        this.#generation++;
+        const pending = { controller: new window.AbortController(), result: null };
+        const { signal } = pending.controller;
+        this.#pending = pending;
+
+        let value;
+        let error;
+        try {
+            pending.result = provider(signal);
+            // Reentrant cancellation may precede the return of the provider's cancel hook.
+            if (signal.aborted) {
+                cancelResult(pending.result);
+            }
+            value = await pending.result;
+        } catch (reason) {
+            error = reason;
+        }
+
+        if (signal.aborted) {
+            return;
+        }
+
+        pending.result = null;
+        try {
+            receive(value, signal, error);
+        } finally {
+            if (this.#pending === pending) {
+                this.#pending = null;
+            }
+        }
     }
 }

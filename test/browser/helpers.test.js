@@ -2,10 +2,26 @@ import { expect, test } from '#test';
 import { advanceClock } from '../setup/browser.js';
 import { expectStyles } from '../support/assertions/styles.js';
 
+test('ranks local matches with one normalization per item and one for the query', async ({ page }) => {
+    const result = await page.evaluate(() => {
+        let count = 0;
+        const tracked = (text) => ({
+            toString() {
+                count++;
+                return text;
+            },
+        });
+        const items = ['unrelated', 'préfix', 'Éclair', 'Echo'].map((value) => ({ value, text: tracked(value) }));
+        const matches = UI.menuSearch.search(items, tracked('é')).map((item) => item.value);
+        return { matches, count };
+    });
+    expect(result).toEqual({ matches: ['Echo', 'Éclair', 'préfix', 'unrelated'], count: 5 });
+});
+
 test('aborts stale providers and observes rejecting cancellation hooks', async ({ page }) => {
     const result = await page.evaluate(async () => {
         const request = new UI.ProviderRequest();
-        const old = request.generation;
+        const delivered = [];
         const signals = [];
         let calls = 0;
         const start = (signal) => {
@@ -17,16 +33,48 @@ test('aborts stale providers and observes rejecting cancellation hooks', async (
                 },
             };
         };
-        request.start(start);
+        const old = request.run(start, () => delivered.push('first'));
+        const current = request.run(start, () => delivered.push('second'));
         request.cancel();
-        request.start(start);
-        request.finish(old);
-        request.cancel();
+        await Promise.all([old, current]);
         await new Promise((resolve) => setTimeout(resolve, 0));
 
-        return { calls, aborted: signals.map((signal) => signal.aborted) };
+        return { calls, delivered, aborted: signals.map((signal) => signal.aborted) };
     });
-    expect(result).toEqual({ calls: 2, aborted: [true, true] });
+    expect(result).toEqual({ calls: 2, delivered: [], aborted: [true, true] });
+});
+
+test('keeps the request started synchronously by an abort listener', async ({ page }) => {
+    const values = await page.evaluate(async () => {
+        const request = new UI.ProviderRequest();
+        const results = [];
+        const receive = (value) => results.push(value);
+        const original = request.run((signal) => {
+            signal.addEventListener('abort', () => request.run(() => 'newer', receive));
+            return 'original';
+        }, receive);
+        await request.run(() => 'superseded', receive);
+        await original;
+        return results;
+    });
+
+    expect(values).toEqual(['newer']);
+});
+
+test('keeps provider and rendering failures separate', async ({ page }) => {
+    const result = await page.evaluate(async () => {
+        const request = new UI.ProviderRequest();
+        const messages = [];
+        await request.run(() => Promise.reject(new Error('provider')), (value, signal, error) => {
+            messages.push(error.message);
+        });
+        await request.run(() => 'value', () => {
+            throw new Error('render');
+        }).catch((error) => messages.push(error.message));
+        return messages;
+    });
+
+    expect(result).toEqual(['provider', 'render']);
 });
 
 test.describe('initComponent', () => {

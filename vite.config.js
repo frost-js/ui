@@ -1,64 +1,10 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig(({ mode }) => {
-    const external = [];
-    const output = [];
-
-    switch (mode) {
-        case 'bundle':
-            output.push(
-                {
-                    entryFileNames: 'frost-ui-bundle.js',
-                    format: 'umd',
-                    minify: false,
-                    name: 'UI',
-                },
-                {
-                    entryFileNames: 'frost-ui-bundle.min.js',
-                    format: 'umd',
-                    minify: true,
-                    name: 'UI',
-                },
-            );
-            break;
-        case 'umd':
-            external.push('@fr0st/query');
-            output.push(
-                {
-                    entryFileNames: 'frost-ui.js',
-                    format: 'umd',
-                    globals: {
-                        '@fr0st/query': 'fQuery',
-                    },
-                    minify: false,
-                    name: 'UI',
-                },
-                {
-                    entryFileNames: 'frost-ui.min.js',
-                    format: 'umd',
-                    globals: {
-                        '@fr0st/query': 'fQuery',
-                    },
-                    minify: true,
-                    name: 'UI',
-                },
-            );
-            break;
-        default:
-            external.push('@fr0st/query');
-            output.push(
-                {
-                    entryFileNames: 'frost-ui.esm.js',
-                    format: 'es',
-                    minify: false,
-                },
-                {
-                    entryFileNames: 'frost-ui.esm.min.js',
-                    format: 'es',
-                    minify: true,
-                },
-            );
-    }
+    const bundle = mode === 'bundle';
+    const isUmd = bundle || mode === 'umd';
+    const prefix = bundle ? 'frost-ui-bundle' : 'frost-ui';
+    const filename = isUmd ? prefix : 'frost-ui.esm';
 
     return {
         build: {
@@ -68,10 +14,15 @@ export default defineConfig(({ mode }) => {
                 name: 'UI',
             },
             minify: false,
-            outDir: 'dist',
             rolldownOptions: {
-                external,
-                output,
+                external: bundle ? [] : ['@fr0st/query'],
+                output: [false, true].map((minify) => ({
+                    entryFileNames: `${filename}${minify ? '.min' : ''}.js`,
+                    format: isUmd ? 'umd' : 'es',
+                    minify,
+                    ...(isUmd && { name: 'UI' }),
+                    ...(mode === 'umd' && { globals: { '@fr0st/query': 'fQuery' } }),
+                })),
             },
             sourcemap: true,
             target: 'baseline-widely-available',

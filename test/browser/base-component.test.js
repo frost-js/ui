@@ -7,6 +7,26 @@ test.describe('BaseComponent', () => {
         });
     });
 
+    test('defers form synchronization and skips cancelled resets and disposed instances', async ({ page }) => {
+        const values = await page.evaluate(async () => {
+            const component = UI.Alert.init($.findOne('#alert1'));
+            const calls = [];
+            const accepted = new Event('reset');
+            const cancelled = new Event('reset', { cancelable: true });
+            component.afterFormReset(accepted, () => calls.push('reset'));
+            component.afterFormReset(cancelled, () => calls.push('cancelled'));
+            cancelled.preventDefault();
+            calls.push('listener');
+            await new Promise((resolve) => window.setTimeout(resolve, 0));
+            component.afterFormReset(accepted, () => calls.push('disposed'));
+            component.dispose();
+            await new Promise((resolve) => window.setTimeout(resolve, 0));
+            return calls;
+        });
+
+        expect(values).toEqual(['listener', 'reset']);
+    });
+
     test.describe('#init', () => {
         test('exposes the component node', async ({ page }) => {
             expect(await page.evaluate(() => {

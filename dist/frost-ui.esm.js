@@ -139,6 +139,7 @@ var BaseComponent = class {
 	#eventCleanups = [];
 	#node = null;
 	#options = null;
+	#resetTimers = null;
 	/**
 	* Initializes a BaseComponent.
 	* @param {HTMLElement} node The input node.
@@ -177,12 +178,29 @@ var BaseComponent = class {
 		return this.#options;
 	}
 	/**
+	* Reads native values after the browser completes a reset and all listeners can cancel it.
+	* @param {Event} event The form reset event.
+	* @param {() => void} callback Synchronizes the control after an accepted reset.
+	*/
+	afterFormReset(event, callback) {
+		this.#resetTimers ??= /* @__PURE__ */ new Set();
+		const timer = window.setTimeout(() => {
+			this.#resetTimers.delete(timer);
+			if (this.#node && !event.defaultPrevented) callback();
+		}, 0);
+		this.#resetTimers.add(timer);
+	}
+	/**
 	* Releases the resources owned by the component.
 	*/
 	dispose() {
 		if (!this.#node) return;
 		for (const cleanup of this.#eventCleanups) cleanup();
 		this.#eventCleanups = [];
+		if (this.#resetTimers) {
+			for (const timer of this.#resetTimers) window.clearTimeout(timer);
+			this.#resetTimers.clear();
+		}
 		$.removeData(this.#node, this.constructor.DATA_KEY);
 		this.#node = null;
 		this.#options = null;
@@ -1892,6 +1910,63 @@ var FocusTrap = class extends BaseComponent {
 initComponent("focustrap", FocusTrap);
 var focus_trap_default = FocusTrap;
 
+// src/js/helpers/menu-search.js
+/** @typedef {string|{text: string}} MenuItem */
+/**
+* @param {MenuItem} item A label or a select option.
+* @returns {string} The comparable label.
+*/
+function label(item) {
+	return $._normalizeText(typeof item === "string" ? item : item.text);
+}
+/**
+* Default search callbacks remain independently replaceable by each control.
+* The combined search computes the label and rank once per item.
+*/
+var menuSearch = Object.freeze({
+	/**
+	* @param {MenuItem} item The candidate.
+	* @param {string} term The search string.
+	* @returns {boolean} Whether the label contains the term.
+	*/
+	isMatch(item, term) {
+		return label(item).includes($._normalizeText(term));
+	},
+	/**
+	* @param {MenuItem} a The first item.
+	* @param {MenuItem} b The second item.
+	* @param {string} term The search string.
+	* @returns {number} The order by position of the match, then label.
+	*/
+	sortResults(a, b, term) {
+		const query = $._normalizeText(term);
+		const left = label(a);
+		const right = label(b);
+		return left.indexOf(query) - right.indexOf(query) || left.localeCompare(right);
+	},
+	/**
+	* @template {MenuItem} T
+	* @param {T[]} items The original items.
+	* @param {string} term The search string.
+	* @returns {T[]} Ranked matches retaining their original identities.
+	*/
+	search(items, term) {
+		const query = $._normalizeText(term);
+		const matches = [];
+		for (const item of items) {
+			const text = label(item);
+			const rank = text.indexOf(query);
+			if (rank !== -1) matches.push({
+				item,
+				text,
+				rank
+			});
+		}
+		matches.sort((a, b) => a.rank - b.rank || a.text.localeCompare(b.text));
+		return matches.map(({ item }) => item);
+	}
+});
+
 // src/js/popper/index.js
 initComponent("popper", Popper);
 var popper_default = Popper;
@@ -1987,13 +2062,6 @@ var ProviderRequest = class {
 	#generation = 0;
 	#pending = null;
 	/**
-	* Gets the current request generation.
-	* @returns {number} The generation to compare after each asynchronous operation.
-	*/
-	get generation() {
-		return this.#generation;
-	}
-	/**
 	* Invalidates work before calling the provider's abort and cancellation hooks.
 	* @returns {boolean} Whether no newer generation was started by a hook.
 	*/
@@ -2006,27 +2074,37 @@ var ProviderRequest = class {
 		return generation === this.#generation;
 	}
 	/**
-	* Releases a settled request without affecting newer work.
-	* @param {number} generation The generation that finished.
-	*/
-	finish(generation) {
-		if (generation === this.#generation) this.#pending = null;
-	}
-	/**
-	* Starts the provider after the previous generation has been canceled.
+	* Delivers only the current result. Provider failures are separate from errors in the receiver.
 	* @template T
-	* @param {(signal: AbortSignal) => T} provider The provider invocation.
-	* @returns {T} The original result, including any cancellation hook.
+	* @param {(signal: AbortSignal) => T|PromiseLike<T>} provider Starts the request.
+	* @param {(value: T|undefined, signal: AbortSignal, error?: *) => void} receive Handles a settled request.
+	* @returns {Promise<void>} Resolves after delivery or cancellation.
 	*/
-	start(provider) {
+	async run(provider, receive) {
+		if (this.#pending && !this.cancel()) return;
+		this.#generation++;
 		const pending = {
 			controller: new window.AbortController(),
 			result: null
 		};
+		const { signal } = pending.controller;
 		this.#pending = pending;
-		pending.result = provider(pending.controller.signal);
-		if (pending.controller.signal.aborted) cancelResult(pending.result);
-		return pending.result;
+		let value;
+		let error;
+		try {
+			pending.result = provider(signal);
+			if (signal.aborted) cancelResult(pending.result);
+			value = await pending.result;
+		} catch (reason) {
+			error = reason;
+		}
+		if (signal.aborted) return;
+		pending.result = null;
+		try {
+			receive(value, signal, error);
+		} finally {
+			if (this.#pending === pending) this.#pending = null;
+		}
 	}
 };
 
@@ -2479,6 +2557,209 @@ $.addEvent(document, "keydown.ui.offcanvas", (event) => {
 });
 var offcanvas_default = Offcanvas;
 
+// src/js/helpers/floating-panel.js
+/**
+* Shared trigger, transition, accessibility and placement lifecycle for floating descriptions.
+* @template {Record<string, *>} Options
+* @augments {BaseComponent<Options>}
+*/
+var FloatingPanel = class extends BaseComponent {
+	static defaults = {
+		customClass: null,
+		animation: true,
+		topLayer: true,
+		enable: true,
+		html: false,
+		appendTo: null,
+		sanitize: (input) => $.sanitize(input),
+		placement: "auto",
+		position: "center",
+		fixed: false,
+		minContact: false
+	};
+	#arrow = null;
+	#description = null;
+	#enabled;
+	#panel = null;
+	#popper = null;
+	#transition = null;
+	/**
+	* @param {HTMLElement} node The trigger.
+	* @param {Options} [options] The component settings.
+	*/
+	constructor(node, options) {
+		super(node, options);
+		try {
+			this.#enabled = this.options.enable;
+			this.#panel = $.parseHtml(this.options.template).shift();
+			if (this.options.animation) $.addClass(this.#panel, "fade");
+			if (this.options.customClass) $.addClass(this.#panel, this.options.customClass);
+			this.#arrow = $.findOne(`.${this.constructor.DATA_KEY}-arrow`, this.#panel);
+			this.#events();
+			this.refresh();
+		} catch (error) {
+			this.dispose();
+			throw error;
+		}
+	}
+	/**
+	* Ignores trigger events without dismissing an open panel.
+	*/
+	disable() {
+		this.#enabled = false;
+	}
+	/** @inheritdoc */
+	dispose() {
+		if (!this.node) return;
+		if ($.hasDataset(this.node, "uiOriginalTitle")) {
+			const title = $.getDataset(this.node, "uiOriginalTitle");
+			$.setAttribute(this.node, { title });
+			$.removeDataset(this.node, "uiOriginalTitle");
+		}
+		this.#popper?.dispose();
+		this.#popper = null;
+		this.#description?.release();
+		this.#description = null;
+		$.remove(this.#panel);
+		this.#transition = null;
+		this.#panel = null;
+		this.#arrow = null;
+		super.dispose();
+	}
+	/**
+	* Resumes the triggers configured at construction.
+	*/
+	enable() {
+		this.#enabled = true;
+	}
+	/**
+	* Hides the panel.
+	* @param {{force?: boolean}} [options] The hide options. Force defaults to `true`.
+	*/
+	hide({ force = true } = {}) {
+		if (!this.node || !force && !this.#enabled || this.#transition?.direction === "out" || !$.isConnected(this.#panel) || !$.triggerOne(this.node, `hide.ui.${this.constructor.DATA_KEY}`) || !this.node) return;
+		const transition = { direction: "out" };
+		this.#transition = transition;
+		$.removeClass(this.#panel, "show");
+		waitForTransition(this.#panel, ["opacity"], { toggle: this.node }).then(({ node, toggle }) => {
+			if (this.#transition !== transition) return;
+			this.#transition = null;
+			this.#popper?.dispose();
+			this.#popper = null;
+			$.detach(node);
+			this.#description?.release();
+			this.#description = null;
+			$.triggerEvent(toggle, `hidden.ui.${this.constructor.DATA_KEY}`);
+		});
+	}
+	/**
+	* Refreshes content and repositions the panel after size changes.
+	*/
+	refresh() {
+		if ($.hasAttribute(this.node, "title")) {
+			const originalTitle = $.getAttribute(this.node, "title");
+			$.setDataset(this.node, { uiOriginalTitle: originalTitle });
+			$.removeAttribute(this.node, "title");
+		}
+		let title = "";
+		if ($.hasDataset(this.node, "uiTitle")) title = $.getDataset(this.node, "uiTitle");
+		else if (this.options.title) title = this.options.title;
+		else if ($.hasDataset(this.node, "uiOriginalTitle")) title = $.getDataset(this.node, "uiOriginalTitle", title);
+		const { html, sanitize } = this.options;
+		const setContent = (target, value) => {
+			if (html) $.setHtml(target, sanitize ? sanitize(value) : value);
+			else $.setText(target, value);
+		};
+		this.constructor.renderContent(this.#panel, this.node, title, this.options, setContent);
+		this.update();
+	}
+	/**
+	* Shows the panel.
+	*/
+	show() {
+		if (!this.node || !this.#enabled) return;
+		const connected = $.isConnected(this.#panel);
+		if (connected) this.#description?.refresh();
+		if (connected && this.#transition?.direction !== "out") {
+			this.update();
+			return;
+		}
+		if (!$.triggerOne(this.node, `show.ui.${this.constructor.DATA_KEY}`) || !this.node) return;
+		this.refresh();
+		if (!this.node) return;
+		if (!connected) {
+			this.#show();
+			if (!supportsStartingStyle) $.css(this.#panel, "opacity");
+		}
+		const transition = { direction: "in" };
+		this.#transition = transition;
+		$.addClass(this.#panel, "show");
+		waitForTransition(this.#panel, ["opacity"], { toggle: this.node }).then(({ toggle }) => {
+			if (this.#transition !== transition) return;
+			this.#transition = null;
+			$.triggerEvent(toggle, `shown.ui.${this.constructor.DATA_KEY}`);
+		});
+	}
+	/**
+	* Toggles the panel.
+	* @param {{force?: boolean}} [options] The toggle options. Force defaults to `true`.
+	*/
+	toggle({ force = true } = {}) {
+		if ($.isConnected(this.#panel) && this.#transition?.direction !== "out") this.hide({ force });
+		else this.show();
+	}
+	/**
+	* Updates the panel position.
+	*/
+	update() {
+		this.#popper?.update();
+	}
+	/**
+	* A modal must close its panel even when interaction triggers are disabled.
+	*/
+	#events() {
+		const triggers = this.options.trigger.split(" ");
+		const key = this.constructor.DATA_KEY;
+		const show = () => this.show();
+		const hide = () => this.hide({ force: false });
+		if (triggers.includes("hover")) {
+			this.listen(this.node, `mouseover.ui.${key}`, show);
+			this.listen(this.node, `mouseout.ui.${key}`, hide);
+		}
+		if (triggers.includes("focus")) {
+			this.listen(this.node, `focus.ui.${key}`, show);
+			this.listen(this.node, `blur.ui.${key}`, hide);
+		}
+		if (triggers.includes("click")) this.listen(this.node, `click.ui.${key}`, (event) => {
+			event.preventDefault();
+			this.toggle({ force: false });
+		});
+		const modal = $.closest(this.node, ".modal").shift();
+		if (modal) this.listen(modal, "hide.ui.modal", () => this.hide());
+	}
+	/**
+	* Appends and positions the panel element.
+	*/
+	#show() {
+		if (this.options.appendTo) $.append(this.options.appendTo, this.#panel);
+		else $.after(this.node, this.#panel);
+		this.#description = describeWith(this.node, this.#panel, this.constructor.DATA_KEY);
+		this.#popper = new popper_default(this.#panel, {
+			reference: this.node,
+			topLayer: this.options.topLayer && !this.options.appendTo,
+			arrow: this.#arrow,
+			placement: this.options.placement,
+			position: this.options.position,
+			fixed: this.options.fixed,
+			spacing: this.options.spacing,
+			minContact: this.options.minContact
+		});
+		window.requestAnimationFrame(() => {
+			this.update();
+		});
+	}
+};
+
 // src/js/popover/popover.js
 /** @import { Placement, Position } from '../popper/popper.js'; */
 /**
@@ -2502,234 +2783,30 @@ var offcanvas_default = Offcanvas;
 */
 /**
 * Controls a popover anchored to a reference element.
-* @augments {BaseComponent<PopoverOptions>}
+* @augments {FloatingPanel<PopoverOptions>}
 */
-var Popover = class extends BaseComponent {
+var Popover = class extends FloatingPanel {
 	/** @type {PopoverOptions} */
 	static defaults = {
+		...FloatingPanel.defaults,
 		template: "<div class=\"popover\" role=\"tooltip\"><div class=\"popover-arrow\"></div><h3 class=\"popover-header\"></h3><div class=\"popover-body\"></div></div>",
-		customClass: null,
-		animation: true,
-		topLayer: true,
-		enable: true,
-		html: false,
-		appendTo: null,
-		sanitize: (input) => $.sanitize(input),
 		trigger: "click",
-		placement: "auto",
-		position: "center",
-		fixed: false,
-		spacing: 3,
-		minContact: false
+		spacing: 3
 	};
-	#arrow = null;
-	#description = null;
-	#enabled;
-	#modal = null;
-	#popover = null;
-	#popoverBody = null;
-	#popoverHeader = null;
-	#popper = null;
-	#transition = null;
-	#triggers = [];
 	/**
-	* Creates a Popover.
-	* @param {HTMLElement} node The input node.
-	* @param {PopoverOptions} [options] The popover options.
+	* @param {HTMLElement} panel The rendered template.
+	* @param {HTMLElement} trigger The trigger.
+	* @param {string} title The resolved title.
+	* @param {PopoverOptions} options The panel settings.
+	* @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
 	*/
-	constructor(node, options) {
-		super(node, options);
-		try {
-			this.#modal = $.closest(this.node, ".modal").shift();
-			this.#triggers = this.options.trigger.split(" ");
-			this.#render();
-			this.#events();
-			if (this.options.enable) this.enable();
-			this.refresh();
-		} catch (error) {
-			this.dispose();
-			throw error;
-		}
-	}
-	/**
-	* Disables interaction-triggered popover changes.
-	*/
-	disable() {
-		this.#enabled = false;
-	}
-	/** @inheritdoc */
-	dispose() {
-		if (!this.node) return;
-		if ($.hasDataset(this.node, "uiOriginalTitle")) {
-			const title = $.getDataset(this.node, "uiOriginalTitle");
-			$.setAttribute(this.node, { title });
-			$.removeDataset(this.node, "uiOriginalTitle");
-		}
-		if (this.#popper) {
-			this.#popper.dispose();
-			this.#popper = null;
-		}
-		this.#description?.release();
-		this.#description = null;
-		$.remove(this.#popover);
-		this.#modal = null;
-		this.#transition = null;
-		this.#triggers = null;
-		this.#popover = null;
-		this.#popoverHeader = null;
-		this.#popoverBody = null;
-		this.#arrow = null;
-		super.dispose();
-	}
-	/**
-	* Enables interaction-triggered popover changes.
-	*/
-	enable() {
-		this.#enabled = true;
-	}
-	/**
-	* Hides the popover.
-	* @param {{force?: boolean}} [options] The hide options. Force defaults to `true`.
-	*/
-	hide({ force = true } = {}) {
-		if (!force && !this.#enabled || this.#transition?.direction === "out" || !$.isConnected(this.#popover) || !$.triggerOne(this.node, "hide.ui.popover")) return;
-		const transition = { direction: "out" };
-		this.#transition = transition;
-		$.removeClass(this.#popover, "show");
-		waitForTransition(this.#popover, ["opacity"], { toggle: this.node }).then(({ node, toggle }) => {
-			if (this.#transition !== transition) return;
-			this.#transition = null;
-			if (this.#popper) {
-				this.#popper.dispose();
-				this.#popper = null;
-			}
-			$.detach(node);
-			this.#description?.release();
-			this.#description = null;
-			$.triggerEvent(toggle, "hidden.ui.popover");
-		});
-	}
-	/**
-	* Refreshes the popover title and body content.
-	*/
-	refresh() {
-		if ($.hasAttribute(this.node, "title")) {
-			const originalTitle = $.getAttribute(this.node, "title");
-			$.setDataset(this.node, { uiOriginalTitle: originalTitle });
-			$.removeAttribute(this.node, "title");
-		}
-		let title = "";
-		if ($.hasDataset(this.node, "uiTitle")) title = $.getDataset(this.node, "uiTitle");
-		else if (this.options.title) title = this.options.title;
-		else if ($.hasDataset(this.node, "uiOriginalTitle")) title = $.getDataset(this.node, "uiOriginalTitle", title);
-		let content = "";
-		if ($.hasDataset(this.node, "uiContent")) content = $.getDataset(this.node, "uiContent");
-		else if (this.options.content) content = this.options.content;
-		const method = this.options.html ? "setHtml" : "setText";
-		$[method](this.#popoverHeader, this.options.html && this.options.sanitize ? this.options.sanitize(title) : title);
-		if (!title) $.hide(this.#popoverHeader);
-		else $.show(this.#popoverHeader);
-		$[method](this.#popoverBody, this.options.html && this.options.sanitize ? this.options.sanitize(content) : content);
-	}
-	/**
-	* Shows the popover.
-	*/
-	show() {
-		const connected = $.isConnected(this.#popover);
-		if (!this.#enabled) return;
-		if (connected) this.#description?.refresh();
-		if (connected && this.#transition?.direction !== "out") {
-			this.update();
-			return;
-		}
-		if (!$.triggerOne(this.node, "show.ui.popover")) return;
-		this.refresh();
-		if (!connected) {
-			this.#show();
-			if (!supportsStartingStyle) $.css(this.#popover, "opacity");
-		}
-		const transition = { direction: "in" };
-		this.#transition = transition;
-		$.addClass(this.#popover, "show");
-		waitForTransition(this.#popover, ["opacity"], { toggle: this.node }).then(({ toggle }) => {
-			if (this.#transition !== transition) return;
-			this.#transition = null;
-			$.triggerEvent(toggle, "shown.ui.popover");
-		});
-	}
-	/**
-	* Toggles the popover.
-	* @param {{force?: boolean}} [options] The toggle options. Force defaults to `true`.
-	*/
-	toggle({ force = true } = {}) {
-		if ($.isConnected(this.#popover) && this.#transition?.direction !== "out") this.hide({ force });
-		else this.show();
-	}
-	/**
-	* Updates the popover position.
-	*/
-	update() {
-		if (this.#popper) this.#popper.update();
-	}
-	/**
-	* Attaches popover interaction handlers.
-	*/
-	#events() {
-		if (this.#triggers.includes("hover")) {
-			this.listen(this.node, "mouseover.ui.popover", () => {
-				this.show();
-			});
-			this.listen(this.node, "mouseout.ui.popover", () => {
-				this.hide({ force: false });
-			});
-		}
-		if (this.#triggers.includes("focus")) {
-			this.listen(this.node, "focus.ui.popover", () => {
-				this.show();
-			});
-			this.listen(this.node, "blur.ui.popover", () => {
-				this.hide({ force: false });
-			});
-		}
-		if (this.#triggers.includes("click")) this.listen(this.node, "click.ui.popover", (event) => {
-			event.preventDefault();
-			this.toggle({ force: false });
-		});
-		if (this.#modal) this.listen(this.#modal, "hide.ui.modal", () => {
-			this.hide();
-		});
-	}
-	/**
-	* Creates the popover element from its template.
-	*/
-	#render() {
-		this.#popover = $.parseHtml(this.options.template).shift();
-		if (this.options.animation) $.addClass(this.#popover, "fade");
-		if (this.options.customClass) $.addClass(this.#popover, this.options.customClass);
-		this.#arrow = $.findOne(".popover-arrow", this.#popover);
-		this.#popoverHeader = $.findOne(".popover-header", this.#popover);
-		this.#popoverBody = $.findOne(".popover-body", this.#popover);
-	}
-	/**
-	* Appends and positions the popover element.
-	*/
-	#show() {
-		if (this.options.appendTo) $.append(this.options.appendTo, this.#popover);
-		else $.after(this.node, this.#popover);
-		this.#description = describeWith(this.node, this.#popover, this.constructor.DATA_KEY);
-		this.#popper = new popper_default(this.#popover, {
-			reference: this.node,
-			topLayer: this.options.topLayer && !this.options.appendTo,
-			arrow: this.#arrow,
-			placement: this.options.placement,
-			position: this.options.position,
-			fixed: this.options.fixed,
-			spacing: this.options.spacing,
-			minContact: this.options.minContact
-		});
-		window.requestAnimationFrame(() => {
-			this.update();
-		});
+	static renderContent(panel, trigger, title, options, setContent) {
+		const header = $.findOne(".popover-header", panel);
+		const content = $.hasDataset(trigger, "uiContent") ? $.getDataset(trigger, "uiContent") : options.content || "";
+		setContent(header, title);
+		if (title) $.show(header);
+		else $.hide(header);
+		setContent($.findOne(".popover-body", panel), content);
 	}
 };
 
@@ -2969,226 +3046,25 @@ var toast_default = Toast;
 */
 /**
 * Controls a tooltip anchored to a reference element.
-* @augments {BaseComponent<TooltipOptions>}
+* @augments {FloatingPanel<TooltipOptions>}
 */
-var Tooltip = class extends BaseComponent {
+var Tooltip = class extends FloatingPanel {
 	/** @type {TooltipOptions} */
 	static defaults = {
+		...FloatingPanel.defaults,
 		template: "<div class=\"tooltip\" role=\"tooltip\"><div class=\"tooltip-arrow\"></div><div class=\"tooltip-inner\"></div></div>",
-		customClass: null,
-		animation: true,
-		topLayer: true,
-		enable: true,
-		html: false,
 		trigger: "hover focus",
-		appendTo: null,
-		sanitize: (input) => $.sanitize(input),
-		placement: "auto",
-		position: "center",
-		fixed: false,
-		spacing: 2,
-		minContact: false
+		spacing: 2
 	};
-	#arrow = null;
-	#description = null;
-	#enabled;
-	#modal = null;
-	#popper = null;
-	#tooltip = null;
-	#tooltipInner = null;
-	#transition = null;
-	#triggers = [];
 	/**
-	* Creates a Tooltip.
-	* @param {HTMLElement} node The input node.
-	* @param {TooltipOptions} [options] The tooltip options.
+	* @param {HTMLElement} panel The rendered template.
+	* @param {HTMLElement} trigger The trigger.
+	* @param {string} title The resolved title.
+	* @param {TooltipOptions} options The panel settings.
+	* @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
 	*/
-	constructor(node, options) {
-		super(node, options);
-		try {
-			this.#modal = $.closest(this.node, ".modal").shift();
-			this.#triggers = this.options.trigger.split(" ");
-			this.#render();
-			this.#events();
-			if (this.options.enable) this.enable();
-			this.refresh();
-		} catch (error) {
-			this.dispose();
-			throw error;
-		}
-	}
-	/**
-	* Disables interaction-triggered tooltip changes.
-	*/
-	disable() {
-		this.#enabled = false;
-	}
-	/** @inheritdoc */
-	dispose() {
-		if (!this.node) return;
-		if ($.hasDataset(this.node, "uiOriginalTitle")) {
-			const title = $.getDataset(this.node, "uiOriginalTitle");
-			$.setAttribute(this.node, { title });
-			$.removeDataset(this.node, "uiOriginalTitle");
-		}
-		if (this.#popper) {
-			this.#popper.dispose();
-			this.#popper = null;
-		}
-		this.#description?.release();
-		this.#description = null;
-		$.remove(this.#tooltip);
-		this.#modal = null;
-		this.#transition = null;
-		this.#triggers = null;
-		this.#tooltip = null;
-		this.#tooltipInner = null;
-		this.#arrow = null;
-		super.dispose();
-	}
-	/**
-	* Enables interaction-triggered tooltip changes.
-	*/
-	enable() {
-		this.#enabled = true;
-	}
-	/**
-	* Hides the tooltip.
-	* @param {{force?: boolean}} [options] The hide options. Force defaults to `true`.
-	*/
-	hide({ force = true } = {}) {
-		if (!force && !this.#enabled || this.#transition?.direction === "out" || !$.isConnected(this.#tooltip) || !$.triggerOne(this.node, "hide.ui.tooltip")) return;
-		const transition = { direction: "out" };
-		this.#transition = transition;
-		$.removeClass(this.#tooltip, "show");
-		waitForTransition(this.#tooltip, ["opacity"], { toggle: this.node }).then(({ node, toggle }) => {
-			if (this.#transition !== transition) return;
-			this.#transition = null;
-			if (this.#popper) {
-				this.#popper.dispose();
-				this.#popper = null;
-			}
-			$.detach(node);
-			this.#description?.release();
-			this.#description = null;
-			$.triggerEvent(toggle, "hidden.ui.tooltip");
-		});
-	}
-	/**
-	* Refreshes the tooltip title.
-	*/
-	refresh() {
-		if ($.hasAttribute(this.node, "title")) {
-			const originalTitle = $.getAttribute(this.node, "title");
-			$.setDataset(this.node, { uiOriginalTitle: originalTitle });
-			$.removeAttribute(this.node, "title");
-		}
-		let title = "";
-		if ($.hasDataset(this.node, "uiTitle")) title = $.getDataset(this.node, "uiTitle");
-		else if (this.options.title) title = this.options.title;
-		else if ($.hasDataset(this.node, "uiOriginalTitle")) title = $.getDataset(this.node, "uiOriginalTitle", title);
-		const method = this.options.html ? "setHtml" : "setText";
-		$[method](this.#tooltipInner, this.options.html && this.options.sanitize ? this.options.sanitize(title) : title);
-		this.update();
-	}
-	/**
-	* Shows the tooltip.
-	*/
-	show() {
-		const connected = $.isConnected(this.#tooltip);
-		if (!this.#enabled) return;
-		if (connected) this.#description?.refresh();
-		if (connected && this.#transition?.direction !== "out") {
-			this.update();
-			return;
-		}
-		if (!$.triggerOne(this.node, "show.ui.tooltip")) return;
-		this.refresh();
-		if (!connected) {
-			this.#show();
-			if (!supportsStartingStyle) $.css(this.#tooltip, "opacity");
-		}
-		const transition = { direction: "in" };
-		this.#transition = transition;
-		$.addClass(this.#tooltip, "show");
-		waitForTransition(this.#tooltip, ["opacity"], { toggle: this.node }).then(({ toggle }) => {
-			if (this.#transition !== transition) return;
-			this.#transition = null;
-			$.triggerEvent(toggle, "shown.ui.tooltip");
-		});
-	}
-	/**
-	* Toggles the tooltip.
-	* @param {{force?: boolean}} [options] The toggle options. Force defaults to `true`.
-	*/
-	toggle({ force = true } = {}) {
-		if ($.isConnected(this.#tooltip) && this.#transition?.direction !== "out") this.hide({ force });
-		else this.show();
-	}
-	/**
-	* Updates the tooltip position.
-	*/
-	update() {
-		if (this.#popper) this.#popper.update();
-	}
-	/**
-	* Attaches tooltip interaction handlers.
-	*/
-	#events() {
-		if (this.#triggers.includes("hover")) {
-			this.listen(this.node, "mouseover.ui.tooltip", () => {
-				this.show();
-			});
-			this.listen(this.node, "mouseout.ui.tooltip", () => {
-				this.hide({ force: false });
-			});
-		}
-		if (this.#triggers.includes("focus")) {
-			this.listen(this.node, "focus.ui.tooltip", () => {
-				this.show();
-			});
-			this.listen(this.node, "blur.ui.tooltip", () => {
-				this.hide({ force: false });
-			});
-		}
-		if (this.#triggers.includes("click")) this.listen(this.node, "click.ui.tooltip", (event) => {
-			event.preventDefault();
-			this.toggle({ force: false });
-		});
-		if (this.#modal) this.listen(this.#modal, "hide.ui.modal", () => {
-			this.hide();
-		});
-	}
-	/**
-	* Creates the tooltip element from its template.
-	*/
-	#render() {
-		this.#tooltip = $.parseHtml(this.options.template).shift();
-		if (this.options.animation) $.addClass(this.#tooltip, "fade");
-		if (this.options.customClass) $.addClass(this.#tooltip, this.options.customClass);
-		this.#arrow = $.findOne(".tooltip-arrow", this.#tooltip);
-		this.#tooltipInner = $.findOne(".tooltip-inner", this.#tooltip);
-	}
-	/**
-	* Appends and positions the tooltip element.
-	*/
-	#show() {
-		if (this.options.appendTo) $.append(this.options.appendTo, this.#tooltip);
-		else $.after(this.node, this.#tooltip);
-		this.#description = describeWith(this.node, this.#tooltip, this.constructor.DATA_KEY);
-		this.#popper = new popper_default(this.#tooltip, {
-			reference: this.node,
-			topLayer: this.options.topLayer && !this.options.appendTo,
-			arrow: this.#arrow,
-			placement: this.options.placement,
-			position: this.options.position,
-			fixed: this.options.fixed,
-			spacing: this.options.spacing,
-			minContact: this.options.minContact
-		});
-		window.requestAnimationFrame(() => {
-			this.update();
-		});
+	static renderContent(panel, trigger, title, options, setContent) {
+		setContent($.findOne(".tooltip-inner", panel), title);
 	}
 };
 
@@ -3266,5 +3142,5 @@ $.addEventDelegate(document, "change.ui.expand input.ui.expand", ".text-expand",
 	$.setStyle(textArea, { height: `${newHeight}px` });
 });
 
-export { alert_default as Alert, BaseComponent, button_default as Button, carousel_default as Carousel, collapse_default as Collapse, dropdown_default as Dropdown, focus_trap_default as FocusTrap, modal_default as Modal, offcanvas_default as Offcanvas, popover_default as Popover, popper_default as Popper, ProviderRequest, tab_default as Tab, toast_default as Toast, tooltip_default as Tooltip, cancelResult, createMenuPopper, generateId, getClickTarget, getDataset, getPosition, getScrollContainer, getScrollbarSize, getTarget, getTargetSelector, getTouchPositions, initComponent, lockScrollPadding, lockStyles, lockStylesCounterFactory, restoreMenuFocus, sizeInputToContent, supportsStartingStyle, syncMenuFocus, waitForTransition };
+export { alert_default as Alert, BaseComponent, button_default as Button, carousel_default as Carousel, collapse_default as Collapse, dropdown_default as Dropdown, focus_trap_default as FocusTrap, modal_default as Modal, offcanvas_default as Offcanvas, popover_default as Popover, popper_default as Popper, ProviderRequest, tab_default as Tab, toast_default as Toast, tooltip_default as Tooltip, cancelResult, createMenuPopper, generateId, getClickTarget, getDataset, getPosition, getScrollContainer, getScrollbarSize, getTarget, getTargetSelector, getTouchPositions, initComponent, lockScrollPadding, lockStyles, lockStylesCounterFactory, menuSearch, restoreMenuFocus, sizeInputToContent, supportsStartingStyle, syncMenuFocus, waitForTransition };
 //# sourceMappingURL=frost-ui.esm.js.map

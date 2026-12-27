@@ -1,6 +1,6 @@
 /** @import { EventCallback, EventOptions, EventTargetInput } from '@fr0st/query/src/events/event-handlers.js'; */
 
-import { $ } from './globals.js';
+import { $, window } from './globals.js';
 import { getDataset } from './helpers/component.js';
 
 /** @typedef {Record<string, *>} ComponentOptions */
@@ -43,6 +43,7 @@ export default class BaseComponent {
     #eventCleanups = [];
     #node = null;
     #options = null;
+    #resetTimers = null;
 
     /**
      * Initializes a BaseComponent.
@@ -98,6 +99,22 @@ export default class BaseComponent {
     }
 
     /**
+     * Reads native values after the browser completes a reset and all listeners can cancel it.
+     * @param {Event} event The form reset event.
+     * @param {() => void} callback Synchronizes the control after an accepted reset.
+     */
+    afterFormReset(event, callback) {
+        this.#resetTimers ??= new Set();
+        const timer = window.setTimeout(() => {
+            this.#resetTimers.delete(timer);
+            if (this.#node && !event.defaultPrevented) {
+                callback();
+            }
+        }, 0);
+        this.#resetTimers.add(timer);
+    }
+
+    /**
      * Releases the resources owned by the component.
      */
     dispose() {
@@ -110,6 +127,13 @@ export default class BaseComponent {
         }
 
         this.#eventCleanups = [];
+
+        if (this.#resetTimers) {
+            for (const timer of this.#resetTimers) {
+                window.clearTimeout(timer);
+            }
+            this.#resetTimers.clear();
+        }
 
         $.removeData(this.#node, this.constructor.DATA_KEY);
 

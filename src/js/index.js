@@ -7,6 +7,7 @@ import Dropdown from './dropdown/index.js';
 import FocusTrap from './focus-trap/index.js';
 import { getClickTarget } from './helpers/click-target.js';
 import { generateId, getDataset, initComponent } from './helpers/component.js';
+import { menuSearch } from './helpers/menu-search.js';
 import { createMenuPopper, restoreMenuFocus, sizeInputToContent, syncMenuFocus } from './helpers/menu.js';
 import { getPosition, getTouchPositions } from './helpers/pointer.js';
 import { cancelResult, ProviderRequest } from './helpers/provider.js';
@@ -56,6 +57,7 @@ export {
     lockScrollPadding,
     lockStyles,
     lockStylesCounterFactory,
+    menuSearch,
     restoreMenuFocus,
     sizeInputToContent,
     supportsStartingStyle,

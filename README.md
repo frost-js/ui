@@ -269,12 +269,14 @@ Ride-enabled carousels marked with `data-ui-ride="carousel"` initialize when the
 
 ### Shared control helpers
 
+- `menuSearch.search(items, term)` ranks strings and select options by match position and then label. `menuSearch.isMatch` and `menuSearch.sortResults` are the individually replaceable defaults.
+- `BaseComponent.afterFormReset(event, callback)` runs after an accepted native reset and cancels pending callbacks on disposal.
 - `createMenuPopper(menu, reference, options)` creates a Popper and can match the control width with `fullWidth`.
 - `syncMenuFocus(node, container, toggle, open, focusClass)` updates focus styling. `restoreMenuFocus(items, value, focus)` restores an option after rendering.
 - `sizeInputToContent(input)` measures text only when CSS content sizing is inactive.
 - `supportsStartingStyle` reports native entry-transition support.
 - `cancelResult(result)` handles synchronous and asynchronous errors from optional provider cancellation hooks.
-- Use one `ProviderRequest` per independent search or value lookup. Call `cancel()` before scheduling work, keep the new `generation`, and invoke `start(signal => provider({ signal }))`. Ignore stale generations and call `finish(generation)` on completion. A false return from `cancel()` means a cancellation hook already started another generation.
+- Use one `ProviderRequest` per independent search or lookup. `run(provider, receive)` calls the provider with an abort signal and delivers only the current result to `receive(value, signal, error)`. Receiver exceptions reject the returned promise. Call `cancel()` when scheduling a delayed replacement or disposing the control. A false return means a cancellation hook superseded the request.
 
 ### Floating content and the top layer
 
