@@ -40,7 +40,7 @@ function mergeOptions(...sources) {
  * @template {ComponentOptions} [Options=ComponentOptions]
  */
 export default class BaseComponent {
-    #eventCleanups = [];
+    #cleanups = [];
     #node = null;
     #options = null;
     #resetTimers = null;
@@ -122,11 +122,11 @@ export default class BaseComponent {
             return;
         }
 
-        for (const cleanup of this.#eventCleanups) {
+        for (const cleanup of this.#cleanups) {
             cleanup();
         }
 
-        this.#eventCleanups = [];
+        this.#cleanups = [];
 
         if (this.#resetTimers) {
             for (const timer of this.#resetTimers) {
@@ -139,6 +139,37 @@ export default class BaseComponent {
 
         this.#node = null;
         this.#options = null;
+    }
+
+    /**
+     * Hides the native field while a control supplies its own focus target.
+     * @param {string} hideClass The control's visually hidden class.
+     * @returns {string|null} The original tabindex to transfer to the replacement control.
+     */
+    hideNativeControl(hideClass) {
+        const node = this.node;
+        const hidden = $.hasClass(node, hideClass);
+        const tabIndex = $.getAttribute(node, 'tabindex');
+        const ariaHidden = $.getAttribute(node, 'aria-hidden');
+
+        this.#cleanups.push(() => {
+            if (hidden) {
+                $.addClass(node, hideClass);
+            } else {
+                $.removeClass(node, hideClass);
+            }
+            for (const [name, value] of [['tabindex', tabIndex], ['aria-hidden', ariaHidden]]) {
+                if (value === null) {
+                    $.removeAttribute(node, name);
+                } else {
+                    $.setAttribute(node, { [name]: value });
+                }
+            }
+        });
+
+        $.addClass(node, hideClass);
+        $.setAttribute(node, { 'tabindex': -1, 'aria-hidden': true });
+        return tabIndex;
     }
 
     /**
@@ -158,10 +189,30 @@ export default class BaseComponent {
         const listener = (event) => callback(event);
         const { capture = false, delegate = null } = options;
 
-        this.#eventCleanups.push(() => {
+        this.#cleanups.push(() => {
             $.removeEvent(nodes, events, listener, { capture, delegate });
         });
 
         $.addEvent(nodes, events, listener, options);
+    }
+
+    /**
+     * Follows the control's current form, including explicit form associations.
+     * @param {(event: Event) => void} callback Handles the reset before the native values change.
+     */
+    listenFormReset(callback) {
+        const root = $._callDomMethod(this.node, 'getRootNode');
+        const owner = this.node.ownerDocument;
+        const targets = root === owner ? owner : [owner, root];
+
+        // Only the current root handles the event, even if a detached form has since been mounted.
+        this.listen(targets, `reset.ui.${this.constructor.DATA_KEY}`, (event) => {
+            if (
+                event.target === $.getProperty(this.node, 'form') &&
+                event.currentTarget === $._callDomMethod(event.target, 'getRootNode')
+            ) {
+                callback(event);
+            }
+        }, { capture: true });
     }
 }

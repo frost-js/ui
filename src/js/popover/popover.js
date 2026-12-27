@@ -42,16 +42,14 @@ export default class Popover extends FloatingPanel {
 
     /**
      * @param {HTMLElement} panel The rendered template.
-     * @param {HTMLElement} trigger The trigger.
      * @param {string} title The resolved title.
-     * @param {PopoverOptions} options The panel settings.
      * @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
      */
-    static renderContent(panel, trigger, title, options, setContent) {
+    renderContent(panel, title, setContent) {
         const header = $.findOne('.popover-header', panel);
-        const content = $.hasDataset(trigger, 'uiContent') ?
-            $.getDataset(trigger, 'uiContent') :
-            options.content || '';
+        const content = $.hasDataset(this.node, 'uiContent') ?
+            $.getDataset(this.node, 'uiContent') :
+            this.options.content || '';
 
         setContent(header, title);
         if (title) {

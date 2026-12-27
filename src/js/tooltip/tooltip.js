@@ -40,12 +40,10 @@ export default class Tooltip extends FloatingPanel {
 
     /**
      * @param {HTMLElement} panel The rendered template.
-     * @param {HTMLElement} trigger The trigger.
      * @param {string} title The resolved title.
-     * @param {TooltipOptions} options The panel settings.
      * @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
      */
-    static renderContent(panel, trigger, title, options, setContent) {
+    renderContent(panel, title, setContent) {
         setContent($.findOne('.tooltip-inner', panel), title);
     }
 }

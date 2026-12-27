@@ -27,6 +27,46 @@ test.describe('BaseComponent', () => {
         expect(values).toEqual(['listener', 'reset']);
     });
 
+    test('follows the current form through reassignment, attachment and disposal', async ({ page }) => {
+        const calls = await page.evaluate(() => {
+            const form = document.createElement('form');
+            form.id = 'first';
+            const input = form.appendChild(document.createElement('input'));
+            const instance = UI.Alert.init(input);
+            const seen = [];
+            instance.listenFormReset((event) => seen.push(event.target.id));
+            form.reset();
+            document.body.append(form);
+            form.reset();
+            const second = document.body.appendChild(document.createElement('form'));
+            second.id = 'second';
+            input.setAttribute('form', 'second');
+            form.reset();
+            second.reset();
+            instance.dispose();
+            second.reset();
+            return seen;
+        });
+
+        expect(calls).toEqual(['first', 'first', 'second']);
+    });
+
+    test('observes resets inside a shadow root', async ({ page }) => {
+        const calls = await page.evaluate(() => {
+            const root = document.body.attachShadow({ mode: 'open' });
+            const form = root.appendChild(document.createElement('form'));
+            const instance = UI.Alert.init(form.appendChild(document.createElement('input')));
+            let count = 0;
+            instance.listenFormReset(() => count++);
+            form.reset();
+            instance.dispose();
+            form.reset();
+            return count;
+        });
+
+        expect(calls).toBe(1);
+    });
+
     test.describe('#init', () => {
         test('exposes the component node', async ({ page }) => {
             expect(await page.evaluate(() => {

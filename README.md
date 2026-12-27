@@ -270,6 +270,8 @@ Ride-enabled carousels marked with `data-ui-ride="carousel"` initialize when the
 ### Shared control helpers
 
 - `menuSearch.search(items, term)` ranks strings and select options by match position and then label. `menuSearch.isMatch` and `menuSearch.sortResults` are the individually replaceable defaults.
+- `BaseComponent.hideNativeControl(hideClass)` hides the original form control, returns its original tabindex and restores its class and accessibility attributes on disposal.
+- `BaseComponent.listenFormReset(callback)` handles the current owner’s reset event, including controls with a reassigned `form` attribute. Read values through `afterFormReset` to respect cancellation.
 - `BaseComponent.afterFormReset(event, callback)` runs after an accepted native reset and cancels pending callbacks on disposal.
 - `createMenuPopper(menu, reference, options)` creates a Popper and can match the control width with `fullWidth`.
 - `syncMenuFocus(node, container, toggle, open, focusClass)` updates focus styling. `restoreMenuFocus(items, value, focus)` restores an option after rendering.

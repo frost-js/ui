@@ -3421,6 +3421,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return node[property];
 	}
 	/**
+	* Reads selected values in document order, including disabled options.
+	* @param {ElementInput} selector The select element(s) or a query selector.
+	* @returns {string[]|undefined} The first select's values, or undefined for a missing or non-select node.
+	*/
+	function getSelectedValues$1(selector) {
+		const node = parseNode(selector);
+		if (!node || getDomProperty(node, "localName") !== "select") return;
+		const options = getDomProperty(node, "selectedOptions");
+		return Array.from(options, (option) => getDomProperty(option, "value"));
+	}
+	/**
 	* Gets the text contents of the first node.
 	* @param {ElementInput} selector The input node(s), or a query selector string.
 	* @returns {string|null|undefined} The text contents, or `undefined` if no element matches.
@@ -3518,6 +3529,23 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		const nodes = parseNodes(selector);
 		const properties = parseData(property, value);
 		for (const [key, value] of Object.entries(properties)) for (const node of nodes) node[key] = value;
+	}
+	/**
+	* Selects matching options without dispatching events. An empty selection clears the control.
+	* @param {ElementInput} selector The select element(s) or a query selector.
+	* @param {Array<string|number>} values The selected values.
+	*/
+	function setSelectedValues$1(selector, values) {
+		const selected = new Set(values.map(String));
+		for (const node of parseNodes(selector)) {
+			if (getDomProperty(node, "localName") !== "select") continue;
+			const multiple = getDomProperty(node, "multiple");
+			node.selectedIndex = -1;
+			for (const option of getDomProperty(node, "options")) if (selected.has(getDomProperty(option, "value"))) {
+				option.selected = true;
+				if (!multiple) break;
+			}
+		}
 	}
 	/**
 	* Sets the text contents of each node.
@@ -4538,6 +4566,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return getProperty$1(this, property);
 	}
 	/**
+	* @returns {string[]|undefined} The first select's values in document order.
+	*/
+	function getSelectedValues() {
+		return getSelectedValues$1(this);
+	}
+	/**
 	* Gets the text contents of the first node.
 	* @returns {string|null|undefined} The text contents, or `undefined` if no element matches.
 	*/
@@ -4615,6 +4649,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function setProperty(property, value) {
 		setProperty$1(this, property, value);
+		return this;
+	}
+	/**
+	* @param {Array<string|number>} values The selected option values.
+	* @returns {QuerySet} The QuerySet object.
+	*/
+	function setSelectedValues(values) {
+		setSelectedValues$1(this, values);
 		return this;
 	}
 	/**
@@ -7057,6 +7099,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		getScrollX,
 		getScrollY,
 		getStyle,
+		getSelectedValues,
 		getText,
 		getValue,
 		hasAnimation,
@@ -7133,6 +7176,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		setScrollY,
 		setStyle,
 		setStyleLock,
+		setSelectedValues,
 		setText,
 		setValue,
 		shadow,
@@ -7454,6 +7498,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		getScrollY: getScrollY$1,
 		getSelection,
 		getStyle: getStyle$1,
+		getSelectedValues: getSelectedValues$1,
 		getText: getText$1,
 		getValue: getValue$1,
 		getWindow,
@@ -7552,6 +7597,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		setScrollY: setScrollY$1,
 		setStyle: setStyle$1,
 		setStyleLock: setStyleLock$1,
+		setSelectedValues: setSelectedValues$1,
 		setText: setText$1,
 		setValue: setValue$1,
 		setWindow,
@@ -7728,7 +7774,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @template {ComponentOptions} [Options=ComponentOptions]
 	*/
 	var BaseComponent = class {
-		#eventCleanups = [];
+		#cleanups = [];
 		#node = null;
 		#options = null;
 		#resetTimers = null;
@@ -7787,8 +7833,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		*/
 		dispose() {
 			if (!this.#node) return;
-			for (const cleanup of this.#eventCleanups) cleanup();
-			this.#eventCleanups = [];
+			for (const cleanup of this.#cleanups) cleanup();
+			this.#cleanups = [];
 			if (this.#resetTimers) {
 				for (const timer of this.#resetTimers) window$1.clearTimeout(timer);
 				this.#resetTimers.clear();
@@ -7796,6 +7842,29 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			$.removeData(this.#node, this.constructor.DATA_KEY);
 			this.#node = null;
 			this.#options = null;
+		}
+		/**
+		* Hides the native field while a control supplies its own focus target.
+		* @param {string} hideClass The control's visually hidden class.
+		* @returns {string|null} The original tabindex to transfer to the replacement control.
+		*/
+		hideNativeControl(hideClass) {
+			const node = this.node;
+			const hidden = $.hasClass(node, hideClass);
+			const tabIndex = $.getAttribute(node, "tabindex");
+			const ariaHidden = $.getAttribute(node, "aria-hidden");
+			this.#cleanups.push(() => {
+				if (hidden) $.addClass(node, hideClass);
+				else $.removeClass(node, hideClass);
+				for (const [name, value] of [["tabindex", tabIndex], ["aria-hidden", ariaHidden]]) if (value === null) $.removeAttribute(node, name);
+				else $.setAttribute(node, { [name]: value });
+			});
+			$.addClass(node, hideClass);
+			$.setAttribute(node, {
+				"tabindex": -1,
+				"aria-hidden": true
+			});
+			return tabIndex;
 		}
 		/**
 		* Adds listeners owned by the component and removed during disposal.
@@ -7809,13 +7878,25 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			const nodes = [...$(selector).get()];
 			const listener = (event) => callback(event);
 			const { capture = false, delegate = null } = options;
-			this.#eventCleanups.push(() => {
+			this.#cleanups.push(() => {
 				$.removeEvent(nodes, events, listener, {
 					capture,
 					delegate
 				});
 			});
 			$.addEvent(nodes, events, listener, options);
+		}
+		/**
+		* Follows the control's current form, including explicit form associations.
+		* @param {(event: Event) => void} callback Handles the reset before the native values change.
+		*/
+		listenFormReset(callback) {
+			const root = $._callDomMethod(this.node, "getRootNode");
+			const owner = this.node.ownerDocument;
+			const targets = root === owner ? owner : [owner, root];
+			this.listen(targets, `reset.ui.${this.constructor.DATA_KEY}`, (event) => {
+				if (event.target === $.getProperty(this.node, "form") && event.currentTarget === $._callDomMethod(event.target, "getRootNode")) callback(event);
+			}, { capture: true });
 		}
 	};
 
@@ -9537,6 +9618,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			return left.indexOf(query) - right.indexOf(query) || left.localeCompare(right);
 		},
 		/**
+		* @param {object} options The control's search callbacks.
+		* @returns {boolean} Whether combined ranking preserves both callbacks.
+		*/
+		usesDefaults(options) {
+			return options.isMatch === menuSearch.isMatch && options.sortResults === menuSearch.sortResults;
+		},
+		/**
 		* @template {MenuItem} T
 		* @param {T[]} items The original items.
 		* @param {string} term The search string.
@@ -10262,7 +10350,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				if (html) $.setHtml(target, sanitize ? sanitize(value) : value);
 				else $.setText(target, value);
 			};
-			this.constructor.renderContent(this.#panel, this.node, title, this.options, setContent);
+			this.renderContent(this.#panel, title, setContent);
 			this.update();
 		}
 		/**
@@ -10387,14 +10475,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		};
 		/**
 		* @param {HTMLElement} panel The rendered template.
-		* @param {HTMLElement} trigger The trigger.
 		* @param {string} title The resolved title.
-		* @param {PopoverOptions} options The panel settings.
 		* @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
 		*/
-		static renderContent(panel, trigger, title, options, setContent) {
+		renderContent(panel, title, setContent) {
 			const header = $.findOne(".popover-header", panel);
-			const content = $.hasDataset(trigger, "uiContent") ? $.getDataset(trigger, "uiContent") : options.content || "";
+			const content = $.hasDataset(this.node, "uiContent") ? $.getDataset(this.node, "uiContent") : this.options.content || "";
 			setContent(header, title);
 			if (title) $.show(header);
 			else $.hide(header);
@@ -10650,12 +10736,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		};
 		/**
 		* @param {HTMLElement} panel The rendered template.
-		* @param {HTMLElement} trigger The trigger.
 		* @param {string} title The resolved title.
-		* @param {TooltipOptions} options The panel settings.
 		* @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
 		*/
-		static renderContent(panel, trigger, title, options, setContent) {
+		renderContent(panel, title, setContent) {
 			setContent($.findOne(".tooltip-inner", panel), title);
 		}
 	};

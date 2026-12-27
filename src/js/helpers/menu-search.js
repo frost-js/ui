@@ -38,6 +38,14 @@ export const menuSearch = Object.freeze({
     },
 
     /**
+     * @param {object} options The control's search callbacks.
+     * @returns {boolean} Whether combined ranking preserves both callbacks.
+     */
+    usesDefaults(options) {
+        return options.isMatch === menuSearch.isMatch && options.sortResults === menuSearch.sortResults;
+    },
+
+    /**
      * @template {MenuItem} T
      * @param {T[]} items The original items.
      * @param {string} term The search string.

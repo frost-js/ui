@@ -165,7 +165,7 @@ export default class FloatingPanel extends BaseComponent {
             }
         };
 
-        this.constructor.renderContent(this.#panel, this.node, title, this.options, setContent);
+        this.renderContent(this.#panel, title, setContent);
         this.update();
     }
 

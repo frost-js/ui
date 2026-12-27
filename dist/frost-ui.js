@@ -168,7 +168,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @template {ComponentOptions} [Options=ComponentOptions]
 	*/
 	var BaseComponent = class {
-		#eventCleanups = [];
+		#cleanups = [];
 		#node = null;
 		#options = null;
 		#resetTimers = null;
@@ -227,8 +227,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		*/
 		dispose() {
 			if (!this.#node) return;
-			for (const cleanup of this.#eventCleanups) cleanup();
-			this.#eventCleanups = [];
+			for (const cleanup of this.#cleanups) cleanup();
+			this.#cleanups = [];
 			if (this.#resetTimers) {
 				for (const timer of this.#resetTimers) window.clearTimeout(timer);
 				this.#resetTimers.clear();
@@ -236,6 +236,29 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			$.removeData(this.#node, this.constructor.DATA_KEY);
 			this.#node = null;
 			this.#options = null;
+		}
+		/**
+		* Hides the native field while a control supplies its own focus target.
+		* @param {string} hideClass The control's visually hidden class.
+		* @returns {string|null} The original tabindex to transfer to the replacement control.
+		*/
+		hideNativeControl(hideClass) {
+			const node = this.node;
+			const hidden = $.hasClass(node, hideClass);
+			const tabIndex = $.getAttribute(node, "tabindex");
+			const ariaHidden = $.getAttribute(node, "aria-hidden");
+			this.#cleanups.push(() => {
+				if (hidden) $.addClass(node, hideClass);
+				else $.removeClass(node, hideClass);
+				for (const [name, value] of [["tabindex", tabIndex], ["aria-hidden", ariaHidden]]) if (value === null) $.removeAttribute(node, name);
+				else $.setAttribute(node, { [name]: value });
+			});
+			$.addClass(node, hideClass);
+			$.setAttribute(node, {
+				"tabindex": -1,
+				"aria-hidden": true
+			});
+			return tabIndex;
 		}
 		/**
 		* Adds listeners owned by the component and removed during disposal.
@@ -249,13 +272,25 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			const nodes = [...$(selector).get()];
 			const listener = (event) => callback(event);
 			const { capture = false, delegate = null } = options;
-			this.#eventCleanups.push(() => {
+			this.#cleanups.push(() => {
 				$.removeEvent(nodes, events, listener, {
 					capture,
 					delegate
 				});
 			});
 			$.addEvent(nodes, events, listener, options);
+		}
+		/**
+		* Follows the control's current form, including explicit form associations.
+		* @param {(event: Event) => void} callback Handles the reset before the native values change.
+		*/
+		listenFormReset(callback) {
+			const root = $._callDomMethod(this.node, "getRootNode");
+			const owner = this.node.ownerDocument;
+			const targets = root === owner ? owner : [owner, root];
+			this.listen(targets, `reset.ui.${this.constructor.DATA_KEY}`, (event) => {
+				if (event.target === $.getProperty(this.node, "form") && event.currentTarget === $._callDomMethod(event.target, "getRootNode")) callback(event);
+			}, { capture: true });
 		}
 	};
 
@@ -1977,6 +2012,13 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			return left.indexOf(query) - right.indexOf(query) || left.localeCompare(right);
 		},
 		/**
+		* @param {object} options The control's search callbacks.
+		* @returns {boolean} Whether combined ranking preserves both callbacks.
+		*/
+		usesDefaults(options) {
+			return options.isMatch === menuSearch.isMatch && options.sortResults === menuSearch.sortResults;
+		},
+		/**
 		* @template {MenuItem} T
 		* @param {T[]} items The original items.
 		* @param {string} term The search string.
@@ -2702,7 +2744,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				if (html) $.setHtml(target, sanitize ? sanitize(value) : value);
 				else $.setText(target, value);
 			};
-			this.constructor.renderContent(this.#panel, this.node, title, this.options, setContent);
+			this.renderContent(this.#panel, title, setContent);
 			this.update();
 		}
 		/**
@@ -2827,14 +2869,12 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		};
 		/**
 		* @param {HTMLElement} panel The rendered template.
-		* @param {HTMLElement} trigger The trigger.
 		* @param {string} title The resolved title.
-		* @param {PopoverOptions} options The panel settings.
 		* @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
 		*/
-		static renderContent(panel, trigger, title, options, setContent) {
+		renderContent(panel, title, setContent) {
 			const header = $.findOne(".popover-header", panel);
-			const content = $.hasDataset(trigger, "uiContent") ? $.getDataset(trigger, "uiContent") : options.content || "";
+			const content = $.hasDataset(this.node, "uiContent") ? $.getDataset(this.node, "uiContent") : this.options.content || "";
 			setContent(header, title);
 			if (title) $.show(header);
 			else $.hide(header);
@@ -3090,12 +3130,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		};
 		/**
 		* @param {HTMLElement} panel The rendered template.
-		* @param {HTMLElement} trigger The trigger.
 		* @param {string} title The resolved title.
-		* @param {TooltipOptions} options The panel settings.
 		* @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
 		*/
-		static renderContent(panel, trigger, title, options, setContent) {
+		renderContent(panel, title, setContent) {
 			setContent($.findOne(".tooltip-inner", panel), title);
 		}
 	};
