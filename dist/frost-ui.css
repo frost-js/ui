@@ -51,14 +51,14 @@
   --ui-body-bg: light-dark(#fff, color-mix(in srgb, var(--ui-gray) 20%, var(--ui-black)));
   --ui-body-color: light-dark(color-mix(in srgb, var(--ui-gray) 20%, var(--ui-black)), color-mix(in srgb, var(--ui-gray) 40%, var(--ui-white)));
   --ui-secondary-bg: light-dark(color-mix(in srgb, var(--ui-gray) 20%, var(--ui-white)), color-mix(in srgb, var(--ui-gray) 40%, var(--ui-black)));
-  --ui-secondary-color: light-dark(rgb(from var(--ui-body-color) r g b/0.7), rgb(from var(--ui-body-color) r g b/0.7));
+  --ui-secondary-color: light-dark(rgb(from var(--ui-body-color) r g b / 0.7), rgb(from var(--ui-body-color) r g b / 0.7));
   --ui-tertiary-bg: light-dark(color-mix(in srgb, var(--ui-gray) 12.5%, var(--ui-white)), color-mix(in srgb, var(--ui-gray) 32.5%, var(--ui-black)));
-  --ui-tertiary-color: light-dark(rgb(from var(--ui-body-color) r g b/0.5), rgb(from var(--ui-body-color) r g b/0.5));
+  --ui-tertiary-color: light-dark(rgb(from var(--ui-body-color) r g b / 0.5), rgb(from var(--ui-body-color) r g b / 0.5));
   --ui-emphasis-color: light-dark(#000, var(--ui-white));
   --ui-link-color: light-dark(var(--ui-primary), color-mix(in oklch, var(--ui-primary) 70%, var(--ui-white)));
   --ui-link-hover-color: light-dark(color-mix(in oklch, var(--ui-primary) 60%, var(--ui-black)), color-mix(in oklch, var(--ui-primary) 30%, var(--ui-white)));
   --ui-border-color: light-dark(color-mix(in srgb, var(--ui-gray) 40%, var(--ui-white)), color-mix(in srgb, var(--ui-gray) 60%, var(--ui-black)));
-  --ui-border-color-translucent: light-dark(rgb(from var(--ui-black) r g b/0.15), rgb(from var(--ui-white) r g b/0.15));
+  --ui-border-color-translucent: light-dark(rgb(from var(--ui-black) r g b / 0.15), rgb(from var(--ui-white) r g b / 0.15));
   --ui-primary: #315efb;
   --ui-primary-contrast: contrast-color(var(--ui-primary));
   --ui-primary-interaction-mix: contrast-color(var(--ui-primary-contrast));
@@ -206,15 +206,15 @@
   --ui-gradient: linear-gradient(135deg, var(--ui-primary), var(--ui-accent));
   --ui-code-color: color-mix(in oklch, var(--ui-danger) 80%, var(--ui-white));
   --ui-mark-bg: color-mix(in srgb, #ffdd30 20%, var(--ui-white));
-  --ui-focus-ring-color: rgb(from var(--ui-primary) r g b/var(--ui-focus-ring-opacity));
-  --ui-ripple-bg: rgb(from var(--ui-white) r g b/var(--ui-ripple-opacity));
+  --ui-focus-ring-color: rgb(from var(--ui-primary) r g b / var(--ui-focus-ring-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-white) r g b / var(--ui-ripple-opacity));
 }
 
 :root,
 [data-ui-theme=light] {
-  --ui-shadow: 0 2px 4px rgb(from var(--ui-black) r g b/0.1), 0 8px 24px rgb(from var(--ui-black) r g b/0.14);
-  --ui-shadow-sm: 0 1px 2px rgb(from var(--ui-black) r g b/0.08), 0 2px 6px rgb(from var(--ui-black) r g b/0.1);
-  --ui-shadow-lg: 0 4px 12px rgb(from var(--ui-black) r g b/0.12), 0 16px 48px rgb(from var(--ui-black) r g b/0.2);
+  --ui-shadow: 0 2px 4px rgb(from var(--ui-black) r g b / 0.1), 0 8px 24px rgb(from var(--ui-black) r g b / 0.14);
+  --ui-shadow-sm: 0 1px 2px rgb(from var(--ui-black) r g b / 0.08), 0 2px 6px rgb(from var(--ui-black) r g b / 0.1);
+  --ui-shadow-lg: 0 4px 12px rgb(from var(--ui-black) r g b / 0.12), 0 16px 48px rgb(from var(--ui-black) r g b / 0.2);
   --ui-select-arrow-background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%230008' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
 }
 
@@ -224,17 +224,17 @@
 
 [data-ui-theme=dark] {
   color-scheme: dark;
-  --ui-shadow: 0 0 0 1px rgb(from var(--ui-white) r g b/0.08), 0 2px 4px rgb(from var(--ui-black) r g b/0.25), 0 8px 24px rgb(from var(--ui-black) r g b/0.45);
-  --ui-shadow-sm: 0 0 0 1px rgb(from var(--ui-white) r g b/0.06), 0 1px 2px rgb(from var(--ui-black) r g b/0.2), 0 2px 6px rgb(from var(--ui-black) r g b/0.3);
-  --ui-shadow-lg: 0 0 0 1px rgb(from var(--ui-white) r g b/0.1), 0 4px 12px rgb(from var(--ui-black) r g b/0.35), 0 16px 48px rgb(from var(--ui-black) r g b/0.6);
+  --ui-shadow: 0 0 0 1px rgb(from var(--ui-white) r g b / 0.08), 0 2px 4px rgb(from var(--ui-black) r g b / 0.25), 0 8px 24px rgb(from var(--ui-black) r g b / 0.45);
+  --ui-shadow-sm: 0 0 0 1px rgb(from var(--ui-white) r g b / 0.06), 0 1px 2px rgb(from var(--ui-black) r g b / 0.2), 0 2px 6px rgb(from var(--ui-black) r g b / 0.3);
+  --ui-shadow-lg: 0 0 0 1px rgb(from var(--ui-white) r g b / 0.1), 0 4px 12px rgb(from var(--ui-black) r g b / 0.35), 0 16px 48px rgb(from var(--ui-black) r g b / 0.6);
   --ui-select-arrow-background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23FFF8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-ui-theme]) {
-    --ui-shadow: 0 0 0 1px rgb(from var(--ui-white) r g b/0.08), 0 2px 4px rgb(from var(--ui-black) r g b/0.25), 0 8px 24px rgb(from var(--ui-black) r g b/0.45);
-    --ui-shadow-sm: 0 0 0 1px rgb(from var(--ui-white) r g b/0.06), 0 1px 2px rgb(from var(--ui-black) r g b/0.2), 0 2px 6px rgb(from var(--ui-black) r g b/0.3);
-    --ui-shadow-lg: 0 0 0 1px rgb(from var(--ui-white) r g b/0.1), 0 4px 12px rgb(from var(--ui-black) r g b/0.35), 0 16px 48px rgb(from var(--ui-black) r g b/0.6);
+    --ui-shadow: 0 0 0 1px rgb(from var(--ui-white) r g b / 0.08), 0 2px 4px rgb(from var(--ui-black) r g b / 0.25), 0 8px 24px rgb(from var(--ui-black) r g b / 0.45);
+    --ui-shadow-sm: 0 0 0 1px rgb(from var(--ui-white) r g b / 0.06), 0 1px 2px rgb(from var(--ui-black) r g b / 0.2), 0 2px 6px rgb(from var(--ui-black) r g b / 0.3);
+    --ui-shadow-lg: 0 0 0 1px rgb(from var(--ui-white) r g b / 0.1), 0 4px 12px rgb(from var(--ui-black) r g b / 0.35), 0 16px 48px rgb(from var(--ui-black) r g b / 0.6);
     --ui-select-arrow-background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23FFF8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
   }
 }
@@ -395,12 +395,12 @@ sup {
 }
 
 a {
-  color: rgb(from var(--ui-link-color) r g b/var(--ui-link-opacity, 1));
+  color: rgb(from var(--ui-link-color) r g b / var(--ui-link-opacity, 1));
   text-decoration: var(--ui-link-decoration);
 }
 a:hover {
   --ui-link-decoration: var(--ui-link-hover-decoration);
-  color: rgb(from var(--ui-link-hover-color) r g b/var(--ui-link-opacity, 1));
+  color: rgb(from var(--ui-link-hover-color) r g b / var(--ui-link-opacity, 1));
 }
 
 a:not([href]):not([class]), a:not([href]):not([class]):hover {
@@ -672,8 +672,8 @@ progress {
   --ui-table-color: var(--ui-body-color);
   --ui-table-border-color: var(--ui-border-color);
   --ui-table-border-width: var(--ui-border-width);
-  --ui-table-striped-bg: rgb(from var(--ui-body-color) r g b/0.05);
-  --ui-table-hover-bg: rgb(from var(--ui-body-color) r g b/0.1);
+  --ui-table-striped-bg: rgb(from var(--ui-body-color) r g b / 0.05);
+  --ui-table-hover-bg: rgb(from var(--ui-body-color) r g b / 0.1);
   --ui-table-cell-padding-y: 0.5rem;
   --ui-table-cell-padding-x: 1rem;
   width: 100%;
@@ -776,7 +776,7 @@ progress {
 
 .table-active {
   --ui-table-color: var(--ui-body-color);
-  --ui-table-bg: rgb(from var(--ui-body-color) r g b/0.1);
+  --ui-table-bg: rgb(from var(--ui-body-color) r g b / 0.1);
   --ui-table-border-color: var(--ui-border-color);
 }
 
@@ -790,8 +790,8 @@ progress {
   --ui-table-color: var(--ui-dark-contrast);
   --ui-table-bg: var(--ui-dark);
   --ui-table-border-color: var(--ui-dark-emphasis);
-  --ui-table-striped-bg: rgb(from var(--ui-body-bg) r g b/0.1);
-  --ui-table-hover-bg: rgb(from var(--ui-body-bg) r g b/0.05);
+  --ui-table-striped-bg: rgb(from var(--ui-body-bg) r g b / 0.1);
+  --ui-table-hover-bg: rgb(from var(--ui-body-bg) r g b / 0.05);
 }
 
 .table-responsive {
@@ -2219,7 +2219,7 @@ progress {
   --ui-breadcrumb-item-padding-x: 0.5rem;
   --ui-breadcrumb-margin-bottom: 1rem;
   --ui-breadcrumb-active-color: var(--ui-gray);
-  --ui-breadcrumb-divider-color: rgb(from var(--ui-body-color) r g b/0.5);
+  --ui-breadcrumb-divider-color: rgb(from var(--ui-body-color) r g b / 0.5);
   --ui-breadcrumb-divider: "/";
   display: flex;
   flex-wrap: wrap;
@@ -2261,12 +2261,12 @@ progress {
   --ui-btn-active-border-color: var(--ui-border-color);
   --ui-btn-disabled-opacity: var(--ui-disabled-opacity);
   --ui-btn-focus-shadow-color: var(--ui-primary);
-  --ui-btn-focus-box-shadow: 0 0 0 var(--ui-focus-ring-width) rgb(from var(--ui-btn-focus-shadow-color) r g b/var(--ui-focus-ring-opacity));
+  --ui-btn-focus-box-shadow: 0 0 0 var(--ui-focus-ring-width) rgb(from var(--ui-btn-focus-shadow-color) r g b / var(--ui-focus-ring-opacity));
   --ui-btn-shadow-color: transparent;
   --ui-btn-highlight-box-shadow: inset 0 1px 0 transparent;
-  --ui-btn-box-shadow: var(--ui-btn-highlight-box-shadow), var(--ui-shadow-sm), 0 0.125rem 0.375rem rgb(from var(--ui-btn-shadow-color) r g b/0.16);
-  --ui-btn-hover-box-shadow: var(--ui-btn-highlight-box-shadow), var(--ui-shadow), 0 0.25rem 0.75rem rgb(from var(--ui-btn-shadow-color) r g b/0.24);
-  --ui-btn-active-box-shadow: var(--ui-btn-highlight-box-shadow), var(--ui-shadow-sm), 0 0.125rem 0.25rem rgb(from var(--ui-btn-shadow-color) r g b/0.2);
+  --ui-btn-box-shadow: var(--ui-btn-highlight-box-shadow), var(--ui-shadow-sm), 0 0.125rem 0.375rem rgb(from var(--ui-btn-shadow-color) r g b / 0.16);
+  --ui-btn-hover-box-shadow: var(--ui-btn-highlight-box-shadow), var(--ui-shadow), 0 0.25rem 0.75rem rgb(from var(--ui-btn-shadow-color) r g b / 0.24);
+  --ui-btn-active-box-shadow: var(--ui-btn-highlight-box-shadow), var(--ui-shadow-sm), 0 0.125rem 0.25rem rgb(from var(--ui-btn-shadow-color) r g b / 0.2);
   --ui-btn-active-state-bg: var(--ui-btn-hover-bg);
   --ui-btn-active-state-border-color: var(--ui-btn-active-border-color);
   --ui-ripple-active-state-bg: var(--ui-ripple-bg);
@@ -2343,7 +2343,7 @@ fieldset:disabled .btn {
 }
 
 .btn-gradient {
-  --ui-btn-background-image: linear-gradient(135deg, rgb(from var(--ui-white) r g b/0.24), rgb(from var(--ui-btn-bg) r g b/0.1) 45%, rgb(from var(--ui-btn-active-bg) r g b/0.45));
+  --ui-btn-background-image: linear-gradient(135deg, rgb(from var(--ui-white) r g b / 0.24), rgb(from var(--ui-btn-bg) r g b / 0.1) 45%, rgb(from var(--ui-btn-active-bg) r g b / 0.45));
 }
 
 .btn-lg, .btn-group-lg > .btn {
@@ -2390,11 +2390,11 @@ fieldset:disabled .btn {
   --ui-btn-hover-border-color: var(--ui-primary-highlight);
   --ui-btn-active-bg: var(--ui-primary-active);
   --ui-btn-active-border-color: var(--ui-primary-active);
-  --ui-ripple-bg: rgb(from var(--ui-primary-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-primary-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-primary);
   --ui-btn-active-state-bg: var(--ui-btn-active-bg);
   --ui-btn-shadow-color: var(--ui-primary);
-  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.2);
+  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.2);
 }
 
 .btn-outline-primary {
@@ -2403,13 +2403,13 @@ fieldset:disabled .btn {
   --ui-btn-box-shadow: 0 0 transparent;
   --ui-btn-hover-box-shadow: var(--ui-shadow-sm);
   --ui-btn-active-box-shadow: 0 0 transparent;
-  --ui-btn-hover-bg: rgb(from var(--ui-primary-emphasis) r g b/0.2);
+  --ui-btn-hover-bg: rgb(from var(--ui-primary-emphasis) r g b / 0.2);
   --ui-btn-hover-border-color: var(--ui-primary-emphasis);
   --ui-btn-active-bg: var(--ui-primary);
   --ui-btn-active-color: var(--ui-primary-contrast);
   --ui-btn-active-border-color: var(--ui-primary);
-  --ui-ripple-bg: rgb(from var(--ui-primary) r g b/var(--ui-ripple-opacity));
-  --ui-ripple-active-bg: rgb(from var(--ui-primary-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-primary) r g b / var(--ui-ripple-opacity));
+  --ui-ripple-active-bg: rgb(from var(--ui-primary-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-primary);
   --ui-btn-active-state-bg: var(--ui-btn-hover-bg);
   --ui-btn-active-state-border-color: var(--ui-btn-hover-border-color);
@@ -2423,11 +2423,11 @@ fieldset:disabled .btn {
   --ui-btn-hover-border-color: var(--ui-accent-highlight);
   --ui-btn-active-bg: var(--ui-accent-active);
   --ui-btn-active-border-color: var(--ui-accent-active);
-  --ui-ripple-bg: rgb(from var(--ui-accent-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-accent-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-accent);
   --ui-btn-active-state-bg: var(--ui-btn-active-bg);
   --ui-btn-shadow-color: var(--ui-accent);
-  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.2);
+  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.2);
 }
 
 .btn-outline-accent {
@@ -2436,13 +2436,13 @@ fieldset:disabled .btn {
   --ui-btn-box-shadow: 0 0 transparent;
   --ui-btn-hover-box-shadow: var(--ui-shadow-sm);
   --ui-btn-active-box-shadow: 0 0 transparent;
-  --ui-btn-hover-bg: rgb(from var(--ui-accent-emphasis) r g b/0.2);
+  --ui-btn-hover-bg: rgb(from var(--ui-accent-emphasis) r g b / 0.2);
   --ui-btn-hover-border-color: var(--ui-accent-emphasis);
   --ui-btn-active-bg: var(--ui-accent);
   --ui-btn-active-color: var(--ui-accent-contrast);
   --ui-btn-active-border-color: var(--ui-accent);
-  --ui-ripple-bg: rgb(from var(--ui-accent) r g b/var(--ui-ripple-opacity));
-  --ui-ripple-active-bg: rgb(from var(--ui-accent-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-accent) r g b / var(--ui-ripple-opacity));
+  --ui-ripple-active-bg: rgb(from var(--ui-accent-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-accent);
   --ui-btn-active-state-bg: var(--ui-btn-hover-bg);
   --ui-btn-active-state-border-color: var(--ui-btn-hover-border-color);
@@ -2456,11 +2456,11 @@ fieldset:disabled .btn {
   --ui-btn-hover-border-color: var(--ui-secondary-highlight);
   --ui-btn-active-bg: var(--ui-secondary-active);
   --ui-btn-active-border-color: var(--ui-secondary-active);
-  --ui-ripple-bg: rgb(from var(--ui-secondary-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-secondary-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-secondary);
   --ui-btn-active-state-bg: var(--ui-btn-active-bg);
   --ui-btn-shadow-color: var(--ui-secondary);
-  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.2);
+  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.2);
 }
 
 .btn-outline-secondary {
@@ -2469,13 +2469,13 @@ fieldset:disabled .btn {
   --ui-btn-box-shadow: 0 0 transparent;
   --ui-btn-hover-box-shadow: var(--ui-shadow-sm);
   --ui-btn-active-box-shadow: 0 0 transparent;
-  --ui-btn-hover-bg: rgb(from var(--ui-secondary-emphasis) r g b/0.2);
+  --ui-btn-hover-bg: rgb(from var(--ui-secondary-emphasis) r g b / 0.2);
   --ui-btn-hover-border-color: var(--ui-secondary-emphasis);
   --ui-btn-active-bg: var(--ui-secondary);
   --ui-btn-active-color: var(--ui-secondary-contrast);
   --ui-btn-active-border-color: var(--ui-secondary);
-  --ui-ripple-bg: rgb(from var(--ui-secondary) r g b/var(--ui-ripple-opacity));
-  --ui-ripple-active-bg: rgb(from var(--ui-secondary-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-secondary) r g b / var(--ui-ripple-opacity));
+  --ui-ripple-active-bg: rgb(from var(--ui-secondary-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-secondary);
   --ui-btn-active-state-bg: var(--ui-btn-hover-bg);
   --ui-btn-active-state-border-color: var(--ui-btn-hover-border-color);
@@ -2489,11 +2489,11 @@ fieldset:disabled .btn {
   --ui-btn-hover-border-color: var(--ui-success-highlight);
   --ui-btn-active-bg: var(--ui-success-active);
   --ui-btn-active-border-color: var(--ui-success-active);
-  --ui-ripple-bg: rgb(from var(--ui-success-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-success-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-success);
   --ui-btn-active-state-bg: var(--ui-btn-active-bg);
   --ui-btn-shadow-color: var(--ui-success);
-  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.2);
+  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.2);
 }
 
 .btn-outline-success {
@@ -2502,13 +2502,13 @@ fieldset:disabled .btn {
   --ui-btn-box-shadow: 0 0 transparent;
   --ui-btn-hover-box-shadow: var(--ui-shadow-sm);
   --ui-btn-active-box-shadow: 0 0 transparent;
-  --ui-btn-hover-bg: rgb(from var(--ui-success-emphasis) r g b/0.2);
+  --ui-btn-hover-bg: rgb(from var(--ui-success-emphasis) r g b / 0.2);
   --ui-btn-hover-border-color: var(--ui-success-emphasis);
   --ui-btn-active-bg: var(--ui-success);
   --ui-btn-active-color: var(--ui-success-contrast);
   --ui-btn-active-border-color: var(--ui-success);
-  --ui-ripple-bg: rgb(from var(--ui-success) r g b/var(--ui-ripple-opacity));
-  --ui-ripple-active-bg: rgb(from var(--ui-success-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-success) r g b / var(--ui-ripple-opacity));
+  --ui-ripple-active-bg: rgb(from var(--ui-success-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-success);
   --ui-btn-active-state-bg: var(--ui-btn-hover-bg);
   --ui-btn-active-state-border-color: var(--ui-btn-hover-border-color);
@@ -2522,11 +2522,11 @@ fieldset:disabled .btn {
   --ui-btn-hover-border-color: var(--ui-info-highlight);
   --ui-btn-active-bg: var(--ui-info-active);
   --ui-btn-active-border-color: var(--ui-info-active);
-  --ui-ripple-bg: rgb(from var(--ui-info-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-info-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-info);
   --ui-btn-active-state-bg: var(--ui-btn-active-bg);
   --ui-btn-shadow-color: var(--ui-info);
-  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.2);
+  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.2);
 }
 
 .btn-outline-info {
@@ -2535,13 +2535,13 @@ fieldset:disabled .btn {
   --ui-btn-box-shadow: 0 0 transparent;
   --ui-btn-hover-box-shadow: var(--ui-shadow-sm);
   --ui-btn-active-box-shadow: 0 0 transparent;
-  --ui-btn-hover-bg: rgb(from var(--ui-info-emphasis) r g b/0.2);
+  --ui-btn-hover-bg: rgb(from var(--ui-info-emphasis) r g b / 0.2);
   --ui-btn-hover-border-color: var(--ui-info-emphasis);
   --ui-btn-active-bg: var(--ui-info);
   --ui-btn-active-color: var(--ui-info-contrast);
   --ui-btn-active-border-color: var(--ui-info);
-  --ui-ripple-bg: rgb(from var(--ui-info) r g b/var(--ui-ripple-opacity));
-  --ui-ripple-active-bg: rgb(from var(--ui-info-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-info) r g b / var(--ui-ripple-opacity));
+  --ui-ripple-active-bg: rgb(from var(--ui-info-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-info);
   --ui-btn-active-state-bg: var(--ui-btn-hover-bg);
   --ui-btn-active-state-border-color: var(--ui-btn-hover-border-color);
@@ -2555,11 +2555,11 @@ fieldset:disabled .btn {
   --ui-btn-hover-border-color: var(--ui-warning-highlight);
   --ui-btn-active-bg: var(--ui-warning-active);
   --ui-btn-active-border-color: var(--ui-warning-active);
-  --ui-ripple-bg: rgb(from var(--ui-warning-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-warning-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-warning);
   --ui-btn-active-state-bg: var(--ui-btn-active-bg);
   --ui-btn-shadow-color: var(--ui-warning);
-  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.2);
+  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.2);
 }
 
 .btn-outline-warning {
@@ -2568,13 +2568,13 @@ fieldset:disabled .btn {
   --ui-btn-box-shadow: 0 0 transparent;
   --ui-btn-hover-box-shadow: var(--ui-shadow-sm);
   --ui-btn-active-box-shadow: 0 0 transparent;
-  --ui-btn-hover-bg: rgb(from var(--ui-warning-emphasis) r g b/0.2);
+  --ui-btn-hover-bg: rgb(from var(--ui-warning-emphasis) r g b / 0.2);
   --ui-btn-hover-border-color: var(--ui-warning-emphasis);
   --ui-btn-active-bg: var(--ui-warning);
   --ui-btn-active-color: var(--ui-warning-contrast);
   --ui-btn-active-border-color: var(--ui-warning);
-  --ui-ripple-bg: rgb(from var(--ui-warning) r g b/var(--ui-ripple-opacity));
-  --ui-ripple-active-bg: rgb(from var(--ui-warning-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-warning) r g b / var(--ui-ripple-opacity));
+  --ui-ripple-active-bg: rgb(from var(--ui-warning-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-warning);
   --ui-btn-active-state-bg: var(--ui-btn-hover-bg);
   --ui-btn-active-state-border-color: var(--ui-btn-hover-border-color);
@@ -2588,11 +2588,11 @@ fieldset:disabled .btn {
   --ui-btn-hover-border-color: var(--ui-danger-highlight);
   --ui-btn-active-bg: var(--ui-danger-active);
   --ui-btn-active-border-color: var(--ui-danger-active);
-  --ui-ripple-bg: rgb(from var(--ui-danger-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-danger-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-danger);
   --ui-btn-active-state-bg: var(--ui-btn-active-bg);
   --ui-btn-shadow-color: var(--ui-danger);
-  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.2);
+  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.2);
 }
 
 .btn-outline-danger {
@@ -2601,13 +2601,13 @@ fieldset:disabled .btn {
   --ui-btn-box-shadow: 0 0 transparent;
   --ui-btn-hover-box-shadow: var(--ui-shadow-sm);
   --ui-btn-active-box-shadow: 0 0 transparent;
-  --ui-btn-hover-bg: rgb(from var(--ui-danger-emphasis) r g b/0.2);
+  --ui-btn-hover-bg: rgb(from var(--ui-danger-emphasis) r g b / 0.2);
   --ui-btn-hover-border-color: var(--ui-danger-emphasis);
   --ui-btn-active-bg: var(--ui-danger);
   --ui-btn-active-color: var(--ui-danger-contrast);
   --ui-btn-active-border-color: var(--ui-danger);
-  --ui-ripple-bg: rgb(from var(--ui-danger) r g b/var(--ui-ripple-opacity));
-  --ui-ripple-active-bg: rgb(from var(--ui-danger-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-danger) r g b / var(--ui-ripple-opacity));
+  --ui-ripple-active-bg: rgb(from var(--ui-danger-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-danger);
   --ui-btn-active-state-bg: var(--ui-btn-hover-bg);
   --ui-btn-active-state-border-color: var(--ui-btn-hover-border-color);
@@ -2621,11 +2621,11 @@ fieldset:disabled .btn {
   --ui-btn-hover-border-color: var(--ui-light-highlight);
   --ui-btn-active-bg: var(--ui-light-active);
   --ui-btn-active-border-color: var(--ui-light-active);
-  --ui-ripple-bg: rgb(from var(--ui-light-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-light-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-light);
   --ui-btn-active-state-bg: var(--ui-btn-active-bg);
   --ui-btn-shadow-color: var(--ui-light);
-  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.2);
+  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.2);
 }
 
 .btn-outline-light {
@@ -2634,13 +2634,13 @@ fieldset:disabled .btn {
   --ui-btn-box-shadow: 0 0 transparent;
   --ui-btn-hover-box-shadow: var(--ui-shadow-sm);
   --ui-btn-active-box-shadow: 0 0 transparent;
-  --ui-btn-hover-bg: rgb(from var(--ui-light-emphasis) r g b/0.2);
+  --ui-btn-hover-bg: rgb(from var(--ui-light-emphasis) r g b / 0.2);
   --ui-btn-hover-border-color: var(--ui-light-emphasis);
   --ui-btn-active-bg: var(--ui-light);
   --ui-btn-active-color: var(--ui-light-contrast);
   --ui-btn-active-border-color: var(--ui-light);
-  --ui-ripple-bg: rgb(from var(--ui-light) r g b/var(--ui-ripple-opacity));
-  --ui-ripple-active-bg: rgb(from var(--ui-light-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-light) r g b / var(--ui-ripple-opacity));
+  --ui-ripple-active-bg: rgb(from var(--ui-light-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-light);
   --ui-btn-active-state-bg: var(--ui-btn-hover-bg);
   --ui-btn-active-state-border-color: var(--ui-btn-hover-border-color);
@@ -2654,11 +2654,11 @@ fieldset:disabled .btn {
   --ui-btn-hover-border-color: var(--ui-dark-highlight);
   --ui-btn-active-bg: var(--ui-dark-active);
   --ui-btn-active-border-color: var(--ui-dark-active);
-  --ui-ripple-bg: rgb(from var(--ui-dark-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-dark-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-dark);
   --ui-btn-active-state-bg: var(--ui-btn-active-bg);
   --ui-btn-shadow-color: var(--ui-dark);
-  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.2);
+  --ui-btn-highlight-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.2);
 }
 
 .btn-outline-dark {
@@ -2667,13 +2667,13 @@ fieldset:disabled .btn {
   --ui-btn-box-shadow: 0 0 transparent;
   --ui-btn-hover-box-shadow: var(--ui-shadow-sm);
   --ui-btn-active-box-shadow: 0 0 transparent;
-  --ui-btn-hover-bg: rgb(from var(--ui-dark-emphasis) r g b/0.2);
+  --ui-btn-hover-bg: rgb(from var(--ui-dark-emphasis) r g b / 0.2);
   --ui-btn-hover-border-color: var(--ui-dark-emphasis);
   --ui-btn-active-bg: var(--ui-dark);
   --ui-btn-active-color: var(--ui-dark-contrast);
   --ui-btn-active-border-color: var(--ui-dark);
-  --ui-ripple-bg: rgb(from var(--ui-dark) r g b/var(--ui-ripple-opacity));
-  --ui-ripple-active-bg: rgb(from var(--ui-dark-contrast) r g b/var(--ui-ripple-opacity));
+  --ui-ripple-bg: rgb(from var(--ui-dark) r g b / var(--ui-ripple-opacity));
+  --ui-ripple-active-bg: rgb(from var(--ui-dark-contrast) r g b / var(--ui-ripple-opacity));
   --ui-btn-focus-shadow-color: var(--ui-dark);
   --ui-btn-active-state-bg: var(--ui-btn-hover-bg);
   --ui-btn-active-state-border-color: var(--ui-btn-hover-border-color);
@@ -2765,12 +2765,12 @@ fieldset:disabled .btn {
   --ui-card-inner-border-radius: calc(var(--ui-card-border-radius) - var(--ui-card-border-width));
   --ui-card-bg: var(--ui-body-bg);
   --ui-card-box-shadow: var(--ui-shadow-sm);
-  --ui-card-interactive-hover-border-color: rgb(from var(--ui-primary) r g b/0.35);
+  --ui-card-interactive-hover-border-color: rgb(from var(--ui-primary) r g b / 0.35);
   --ui-card-interactive-focus-border-color: var(--ui-primary);
   --ui-card-interactive-box-shadow: var(--ui-shadow);
   --ui-card-cap-padding-x: 1.25rem;
   --ui-card-cap-padding-y: 0.625rem;
-  --ui-card-cap-bg: rgb(from var(--ui-body-color) r g b/0.05);
+  --ui-card-cap-bg: rgb(from var(--ui-body-color) r g b / 0.05);
   --ui-card-header-font-weight: 700;
   --ui-card-img-overlay-padding: 1rem;
   --ui-card-group-margin: 1rem;
@@ -2954,13 +2954,13 @@ fieldset:disabled .btn {
   --ui-carousel-control-size: 3rem;
   --ui-carousel-control-spacer: 1rem;
   --ui-carousel-control-color: var(--ui-body-color);
-  --ui-carousel-control-bg: rgb(from var(--ui-body-bg) r g b/0.8);
+  --ui-carousel-control-bg: rgb(from var(--ui-body-bg) r g b / 0.8);
   --ui-carousel-control-backdrop-filter: blur(0.75rem) saturate(140%);
   --ui-carousel-control-border-width: var(--ui-border-width);
   --ui-carousel-control-border-color: var(--ui-border-color-translucent);
   --ui-carousel-control-border-radius: var(--ui-border-radius-pill);
-  --ui-carousel-control-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.16), var(--ui-shadow-sm);
-  --ui-carousel-control-hover-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.16), var(--ui-shadow);
+  --ui-carousel-control-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.16), var(--ui-shadow-sm);
+  --ui-carousel-control-hover-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.16), var(--ui-shadow);
   --ui-carousel-control-opacity: 0.75;
   --ui-carousel-control-icon-width: 1.25rem;
   --ui-carousel-control-prev-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23000'%3e%3cpath d='M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z'/%3e%3c/svg%3e");
@@ -2976,12 +2976,12 @@ fieldset:disabled .btn {
   --ui-carousel-caption-padding-y: 1rem;
   --ui-carousel-caption-spacer: 2rem;
   --ui-carousel-caption-color: var(--ui-body-color);
-  --ui-carousel-caption-bg: rgb(from var(--ui-body-bg) r g b/0.7);
+  --ui-carousel-caption-bg: rgb(from var(--ui-body-bg) r g b / 0.7);
   --ui-carousel-caption-backdrop-filter: blur(1.25rem) saturate(160%);
   --ui-carousel-caption-border-width: var(--ui-border-width);
-  --ui-carousel-caption-border-color: rgb(from var(--ui-border-color) r g b/0.1);
+  --ui-carousel-caption-border-color: rgb(from var(--ui-border-color) r g b / 0.1);
   --ui-carousel-caption-border-radius: var(--ui-border-radius-xl);
-  --ui-carousel-caption-box-shadow: 0 4px 12px light-dark(rgb(from var(--ui-black) r g b/0.12), rgb(from var(--ui-black) r g b/0.35)), 0 16px 48px light-dark(rgb(from var(--ui-black) r g b/0.2), rgb(from var(--ui-black) r g b/0.6)), 0 0 2rem rgb(from var(--ui-primary) r g b/0.12);
+  --ui-carousel-caption-box-shadow: 0 4px 12px light-dark(rgb(from var(--ui-black) r g b / 0.12), rgb(from var(--ui-black) r g b / 0.35)), 0 16px 48px light-dark(rgb(from var(--ui-black) r g b / 0.2), rgb(from var(--ui-black) r g b / 0.6)), 0 0 2rem rgb(from var(--ui-primary) r g b / 0.12);
   position: relative;
   -webkit-user-select: none;
   user-select: none;
@@ -3042,7 +3042,7 @@ fieldset:disabled .btn {
   height: var(--ui-carousel-control-size);
   padding: 0;
   margin-block: auto;
-  color: rgb(from var(--ui-carousel-control-color) r g b/var(--ui-carousel-control-opacity));
+  color: rgb(from var(--ui-carousel-control-color) r g b / var(--ui-carousel-control-opacity));
   text-align: center;
   background-color: var(--ui-carousel-control-bg);
   border: var(--ui-carousel-control-border-width) var(--ui-border-style) var(--ui-carousel-control-border-color);
@@ -3211,7 +3211,7 @@ fieldset:disabled .btn {
   --ui-dropdown-padding-x: 0.5rem;
   --ui-dropdown-padding-y: 0.5rem;
   --ui-dropdown-color: var(--ui-body-color);
-  --ui-dropdown-bg: rgb(from var(--ui-body-bg) r g b/0.88);
+  --ui-dropdown-bg: rgb(from var(--ui-body-bg) r g b / 0.88);
   --ui-dropdown-backdrop-filter: blur(0.75rem) saturate(140%);
   --ui-dropdown-border-width: var(--ui-border-width);
   --ui-dropdown-border-color: var(--ui-border-color-translucent);
@@ -3428,7 +3428,7 @@ fieldset:disabled .btn {
 }
 .list-group-item-action:focus-visible {
   outline: 0;
-  box-shadow: 0 0 0 var(--ui-focus-ring-width) rgb(from var(--ui-list-group-focus-shadow-color) r g b/var(--ui-focus-ring-opacity));
+  box-shadow: 0 0 0 var(--ui-focus-ring-width) rgb(from var(--ui-list-group-focus-shadow-color) r g b / var(--ui-focus-ring-opacity));
 }
 
 .list-group-item {
@@ -3777,13 +3777,13 @@ fieldset:disabled .btn {
   --ui-modal-padding-x: 1rem;
   --ui-modal-padding-y: 1rem;
   --ui-modal-margin: 0.5rem;
-  --ui-modal-bg: rgb(from var(--ui-body-bg) r g b/0.92);
+  --ui-modal-bg: rgb(from var(--ui-body-bg) r g b / 0.92);
   --ui-modal-content-backdrop-filter: blur(1rem) saturate(140%);
   --ui-modal-border-width: var(--ui-border-width);
   --ui-modal-border-color: var(--ui-border-color-translucent);
   --ui-modal-border-radius: var(--ui-border-radius-xl);
   --ui-modal-inner-border-radius: calc(var(--ui-modal-border-radius) - var(--ui-modal-border-width));
-  --ui-modal-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.12), var(--ui-shadow-lg);
+  --ui-modal-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.12), var(--ui-shadow-lg);
   --ui-modal-header-padding-x: var(--ui-modal-padding-x);
   --ui-modal-header-padding-y: var(--ui-modal-padding-y);
   --ui-modal-header-border-width: var(--ui-modal-border-width);
@@ -3859,7 +3859,7 @@ fieldset:disabled .btn {
 
 .modal-backdrop {
   --ui-backdrop-z-index: 1050;
-  --ui-backdrop-bg: color-mix(in srgb, rgb(from var(--ui-black) r g b/0.5) 92%, rgb(from var(--ui-primary) r g b/0.5));
+  --ui-backdrop-bg: color-mix(in srgb, rgb(from var(--ui-black) r g b / 0.5) 92%, rgb(from var(--ui-primary) r g b / 0.5));
   --ui-backdrop-filter: blur(0.375rem) saturate(110%);
   position: fixed;
   inset: 0;
@@ -4105,7 +4105,7 @@ fieldset:disabled .btn {
   --ui-nav-tabs-link-color: var(--ui-secondary-color);
   --ui-nav-tabs-link-font-weight: 500;
   --ui-nav-tabs-link-hover-color: var(--ui-emphasis-color);
-  --ui-nav-tabs-link-hover-bg: rgb(from var(--ui-primary) r g b/0.08);
+  --ui-nav-tabs-link-hover-bg: rgb(from var(--ui-primary) r g b / 0.08);
   --ui-nav-tabs-link-active-color: var(--ui-primary);
   --ui-nav-tabs-link-active-border-width: 0.1875rem;
   border-block-end: var(--ui-nav-tabs-border-width) var(--ui-border-style) var(--ui-nav-tabs-border-color);
@@ -4238,10 +4238,10 @@ fieldset:disabled .btn {
 .navbar {
   --ui-navbar-padding-x: 0;
   --ui-navbar-padding-y: 0.5rem;
-  --ui-navbar-color: rgb(from var(--ui-emphasis-color) r g b/0.6);
-  --ui-navbar-hover-color: rgb(from var(--ui-emphasis-color) r g b/0.9);
+  --ui-navbar-color: rgb(from var(--ui-emphasis-color) r g b / 0.6);
+  --ui-navbar-hover-color: rgb(from var(--ui-emphasis-color) r g b / 0.9);
   --ui-navbar-active-color: var(--ui-emphasis-color);
-  --ui-navbar-disabled-color: rgb(from var(--ui-emphasis-color) r g b/0.3);
+  --ui-navbar-disabled-color: rgb(from var(--ui-emphasis-color) r g b / 0.3);
   --ui-navbar-brand-padding-y: 0.3125rem;
   --ui-navbar-brand-margin-end: 1rem;
   --ui-navbar-brand-font-size: 1.25rem;
@@ -4254,7 +4254,7 @@ fieldset:disabled .btn {
   --ui-navbar-toggler-font-size: var(--ui-font-size-lg);
   --ui-navbar-toggler-icon-width: 1.5em;
   --ui-navbar-toggler-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23000' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
-  --ui-navbar-toggler-border-color: rgb(from var(--ui-emphasis-color) r g b/0.15);
+  --ui-navbar-toggler-border-color: rgb(from var(--ui-emphasis-color) r g b / 0.15);
   --ui-navbar-toggler-border-width: var(--ui-border-width);
   --ui-navbar-toggler-border-radius: var(--ui-border-radius);
   --ui-navbar-toggler-focus-box-shadow: 0 0 0 var(--ui-focus-ring-width);
@@ -4675,11 +4675,11 @@ fieldset:disabled .btn {
   --ui-offcanvas-padding-x: 1rem;
   --ui-offcanvas-padding-y: 1rem;
   --ui-offcanvas-color: var(--ui-body-color);
-  --ui-offcanvas-bg: rgb(from var(--ui-body-bg) r g b/0.92);
+  --ui-offcanvas-bg: rgb(from var(--ui-body-bg) r g b / 0.92);
   --ui-offcanvas-content-backdrop-filter: blur(1rem) saturate(140%);
   --ui-offcanvas-border-width: var(--ui-border-width);
   --ui-offcanvas-border-color: var(--ui-border-color-translucent);
-  --ui-offcanvas-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b/0.12), var(--ui-shadow-lg);
+  --ui-offcanvas-box-shadow: inset 0 1px 0 rgb(from var(--ui-white) r g b / 0.12), var(--ui-shadow-lg);
   --ui-offcanvas-title-line-height: 1.5;
   position: fixed;
   inset-block-end: 0;
@@ -4776,7 +4776,7 @@ fieldset:disabled .btn {
 }
 
 .offcanvas-backdrop {
-  --ui-backdrop-bg: color-mix(in srgb, rgb(from var(--ui-black) r g b/0.5) 92%, rgb(from var(--ui-primary) r g b/0.5));
+  --ui-backdrop-bg: color-mix(in srgb, rgb(from var(--ui-black) r g b / 0.5) 92%, rgb(from var(--ui-primary) r g b / 0.5));
   --ui-backdrop-filter: blur(0.375rem) saturate(110%);
 }
 .offcanvas-backdrop::before {
@@ -4916,7 +4916,7 @@ fieldset:disabled .btn {
 }
 
 .placeholder-wave {
-  mask-image: linear-gradient(130deg, #000 55%, rgb(from var(--ui-black) r g b/0.8) 75%, #000 95%);
+  mask-image: linear-gradient(130deg, #000 55%, rgb(from var(--ui-black) r g b / 0.8) 75%, #000 95%);
   mask-size: 200% 100%;
 }
 
@@ -4931,7 +4931,7 @@ fieldset:disabled .btn {
 .popover {
   --ui-popover-z-index: 1070;
   --ui-popover-max-width: 276px;
-  --ui-popover-bg: rgb(from var(--ui-body-bg) r g b/0.88);
+  --ui-popover-bg: rgb(from var(--ui-body-bg) r g b / 0.88);
   --ui-popover-backdrop-filter: blur(0.75rem) saturate(140%);
   --ui-popover-border-width: var(--ui-border-width);
   --ui-popover-border-color: var(--ui-border-color-translucent);
@@ -4942,7 +4942,7 @@ fieldset:disabled .btn {
   --ui-popover-header-font-size: var(--ui-body-font-size);
   --ui-popover-header-font-weight: 700;
   --ui-popover-header-line-height: 1.25;
-  --ui-popover-header-bg: rgb(from var(--ui-secondary-bg) r g b/0.8);
+  --ui-popover-header-bg: rgb(from var(--ui-secondary-bg) r g b / 0.8);
   --ui-popover-body-padding-x: 1rem;
   --ui-popover-body-padding-y: 0.5rem;
   --ui-popover-body-color: var(--ui-body-color);
@@ -5095,7 +5095,7 @@ fieldset:disabled .btn {
   --ui-progress-vertical-width: 1rem;
   --ui-progress-bar-color: var(--ui-white);
   --ui-progress-bar-bg: var(--ui-primary);
-  --ui-progress-bar-box-shadow: 0 0 0.5rem rgb(from var(--ui-primary) r g b/0.35);
+  --ui-progress-bar-box-shadow: 0 0 0.5rem rgb(from var(--ui-primary) r g b / 0.35);
   display: flex;
   height: var(--ui-progress-height);
   overflow: hidden;
@@ -5120,7 +5120,7 @@ fieldset:disabled .btn {
 }
 
 .progress-bar-striped {
-  background-image: linear-gradient(-45deg, transparent 50%, rgb(from var(--ui-white) r g b/0.15) 50%, rgb(from var(--ui-white) r g b/0.15) 70%, transparent 70%);
+  background-image: linear-gradient(-45deg, transparent 50%, rgb(from var(--ui-white) r g b / 0.15) 50%, rgb(from var(--ui-white) r g b / 0.15) 70%, transparent 70%);
   background-size: 2rem 1rem;
 }
 
@@ -5213,14 +5213,14 @@ fieldset:disabled .btn {
   --ui-toast-padding-y: 0.75rem;
   --ui-toast-margin-bottom: 1rem;
   --ui-toast-font-size: var(--ui-font-size-sm);
-  --ui-toast-bg: rgb(from var(--ui-body-bg) r g b/0.85);
+  --ui-toast-bg: rgb(from var(--ui-body-bg) r g b / 0.85);
   --ui-toast-border-width: var(--ui-border-width);
   --ui-toast-border-color: var(--ui-border-color-translucent);
   --ui-toast-border-radius: var(--ui-border-radius-xl);
   --ui-toast-box-shadow: var(--ui-shadow-lg);
   --ui-toast-backdrop-filter: blur(0.75rem) saturate(140%);
   --ui-toast-header-color: var(--ui-secondary-color);
-  --ui-toast-header-bg: rgb(from var(--ui-secondary-bg) r g b/0.65);
+  --ui-toast-header-bg: rgb(from var(--ui-secondary-bg) r g b / 0.65);
   --ui-toast-header-border-color: var(--ui-border-color-translucent);
   width: var(--ui-toast-max-width);
   max-width: 100%;
@@ -5280,7 +5280,7 @@ fieldset:disabled .btn {
   --ui-tooltip-padding-y: 0.5rem;
   --ui-tooltip-font-size: var(--ui-font-size-sm);
   --ui-tooltip-color: var(--ui-body-bg);
-  --ui-tooltip-bg: rgb(from var(--ui-emphasis-color) r g b/0.92);
+  --ui-tooltip-bg: rgb(from var(--ui-emphasis-color) r g b / 0.92);
   --ui-tooltip-border-radius: var(--ui-border-radius-lg);
   --ui-tooltip-box-shadow: var(--ui-shadow-sm);
   --ui-tooltip-opacity: 1;
@@ -5679,7 +5679,7 @@ select.input-filled[multiple] option, select.input-outline[multiple] option {
 
 .input-filled {
   --ui-input-filled-focus-line-size: 0% calc(var(--ui-border-width) * 2);
-  background-color: var(--ui-input-filled-bg, rgb(from var(--ui-body-color) r g b/0.05));
+  background-color: var(--ui-input-filled-bg, rgb(from var(--ui-body-color) r g b / 0.05));
   background-image: linear-gradient(var(--ui-primary) 0 0), linear-gradient(var(--ui-input-filled-border-color, var(--ui-tertiary-color)) 0 0);
   background-repeat: no-repeat;
   background-position: center bottom;
@@ -5689,11 +5689,11 @@ select.input-filled[multiple] option, select.input-outline[multiple] option {
   border-block-end: var(--ui-border-width) var(--ui-border-style) transparent;
 }
 .input-filled:hover {
-  background-color: var(--ui-input-filled-hover-bg, rgb(from var(--ui-body-color) r g b/0.075));
+  background-color: var(--ui-input-filled-hover-bg, rgb(from var(--ui-body-color) r g b / 0.075));
 }
 .input-filled:is(:focus, .focus) {
   --ui-input-filled-focus-line-size: 100% calc(var(--ui-border-width) * 2);
-  background-color: var(--ui-input-filled-focus-bg, rgb(from var(--ui-body-color) r g b/0.12));
+  background-color: var(--ui-input-filled-focus-bg, rgb(from var(--ui-body-color) r g b / 0.12));
 }
 select.input-filled:not([multiple]) {
   background-image: var(--ui-select-arrow-background-image), linear-gradient(var(--ui-primary) 0 0), linear-gradient(var(--ui-input-filled-border-color, var(--ui-tertiary-color)) 0 0);
@@ -5873,7 +5873,7 @@ select.input-lg[multiple] option {
   transition-property: transform, opacity;
 }
 .input-group:has(.input-filled) > .input-group-text {
-  background-color: var(--ui-input-filled-bg, rgb(from var(--ui-body-color) r g b/0.05));
+  background-color: var(--ui-input-filled-bg, rgb(from var(--ui-body-color) r g b / 0.05));
   border: 0;
   border-block-end: var(--ui-border-width) var(--ui-border-style) var(--ui-input-filled-border-color, var(--ui-tertiary-color));
 }
@@ -5881,7 +5881,7 @@ select.input-lg[multiple] option {
 .input-group:has(.input-filled:is(:focus, .focus)) > .input-filled,
 .input-group:has(.input-filled:is(:focus, .focus)) > .input-group-text {
   --ui-input-filled-focus-line-size: 0% calc(var(--ui-border-width) * 2);
-  background-color: var(--ui-input-filled-focus-bg, rgb(from var(--ui-body-color) r g b/0.12));
+  background-color: var(--ui-input-filled-focus-bg, rgb(from var(--ui-body-color) r g b / 0.12));
 }
 .input-group:has(.input-filled:is(:focus, .focus))::after {
   opacity: 1;
@@ -5933,7 +5933,7 @@ select.input-lg[multiple] option {
   background-color: var(--ui-primary);
   border: 0;
   border-radius: var(--ui-border-radius-pill);
-  box-shadow: var(--ui-shadow-sm), 0 0.125rem 0.5rem rgb(from var(--ui-primary) r g b/0.25);
+  box-shadow: var(--ui-shadow-sm), 0 0.125rem 0.5rem rgb(from var(--ui-primary) r g b / 0.25);
   -webkit-transition: background-color var(--ui-transition-duration-fast) var(--ui-transition-timing-function), border-color var(--ui-transition-duration-fast) var(--ui-transition-timing-function), box-shadow var(--ui-transition-duration-fast) var(--ui-transition-timing-function), transform var(--ui-transition-duration-fast) var(--ui-transition-timing-function);
   transition: background-color var(--ui-transition-duration-fast) var(--ui-transition-timing-function), border-color var(--ui-transition-duration-fast) var(--ui-transition-timing-function), box-shadow var(--ui-transition-duration-fast) var(--ui-transition-timing-function), transform var(--ui-transition-duration-fast) var(--ui-transition-timing-function);
 }
@@ -5947,7 +5947,7 @@ select.input-lg[multiple] option {
   background-color: var(--ui-secondary-bg);
   border-color: transparent;
   border-radius: var(--ui-border-radius-pill);
-  box-shadow: inset 0 1px 2px rgb(from var(--ui-body-color) r g b/0.12);
+  box-shadow: inset 0 1px 2px rgb(from var(--ui-body-color) r g b / 0.12);
 }
 .input-range::-moz-range-thumb {
   width: 1.25rem;
@@ -5956,7 +5956,7 @@ select.input-lg[multiple] option {
   background-color: var(--ui-primary);
   border: 0;
   border-radius: var(--ui-border-radius-pill);
-  box-shadow: var(--ui-shadow-sm), 0 0.125rem 0.5rem rgb(from var(--ui-primary) r g b/0.25);
+  box-shadow: var(--ui-shadow-sm), 0 0.125rem 0.5rem rgb(from var(--ui-primary) r g b / 0.25);
   -moz-transition: background-color var(--ui-transition-duration-fast) var(--ui-transition-timing-function), border-color var(--ui-transition-duration-fast) var(--ui-transition-timing-function), box-shadow var(--ui-transition-duration-fast) var(--ui-transition-timing-function), transform var(--ui-transition-duration-fast) var(--ui-transition-timing-function);
   transition: background-color var(--ui-transition-duration-fast) var(--ui-transition-timing-function), border-color var(--ui-transition-duration-fast) var(--ui-transition-timing-function), box-shadow var(--ui-transition-duration-fast) var(--ui-transition-timing-function), transform var(--ui-transition-duration-fast) var(--ui-transition-timing-function);
 }
@@ -5971,7 +5971,7 @@ select.input-lg[multiple] option {
   background-color: var(--ui-secondary-bg);
   border-color: transparent;
   border-radius: var(--ui-border-radius-pill);
-  box-shadow: inset 0 1px 2px rgb(from var(--ui-body-color) r g b/0.12);
+  box-shadow: inset 0 1px 2px rgb(from var(--ui-body-color) r g b / 0.12);
 }
 .input-range:disabled {
   pointer-events: none;
@@ -6091,10 +6091,10 @@ select.input-lg[multiple] option {
 
 .form-success {
   --ui-input-border-color: var(--ui-success);
-  --ui-input-filled-bg: rgb(from var(--ui-success) r g b/0.05);
+  --ui-input-filled-bg: rgb(from var(--ui-success) r g b / 0.05);
   --ui-input-filled-border-color: var(--ui-success);
-  --ui-input-filled-hover-bg: rgb(from var(--ui-success) r g b/0.075);
-  --ui-input-filled-focus-bg: rgb(from var(--ui-success) r g b/0.12);
+  --ui-input-filled-hover-bg: rgb(from var(--ui-success) r g b / 0.075);
+  --ui-input-filled-focus-bg: rgb(from var(--ui-success) r g b / 0.12);
   --ui-input-check-checked-bg: var(--ui-success);
   --ui-input-check-focus-color: var(--ui-success);
   --ui-input-check-label-color: var(--ui-success);
@@ -6103,10 +6103,10 @@ select.input-lg[multiple] option {
 
 .form-error {
   --ui-input-border-color: var(--ui-danger);
-  --ui-input-filled-bg: rgb(from var(--ui-danger) r g b/0.05);
+  --ui-input-filled-bg: rgb(from var(--ui-danger) r g b / 0.05);
   --ui-input-filled-border-color: var(--ui-danger);
-  --ui-input-filled-hover-bg: rgb(from var(--ui-danger) r g b/0.075);
-  --ui-input-filled-focus-bg: rgb(from var(--ui-danger) r g b/0.12);
+  --ui-input-filled-hover-bg: rgb(from var(--ui-danger) r g b / 0.075);
+  --ui-input-filled-focus-bg: rgb(from var(--ui-danger) r g b / 0.12);
   --ui-input-check-checked-bg: var(--ui-danger);
   --ui-input-check-focus-color: var(--ui-danger);
   --ui-input-check-label-color: var(--ui-danger);
@@ -6135,155 +6135,155 @@ select.input-lg[multiple] option {
 
 .text-bg-primary {
   color: var(--ui-primary-contrast) !important;
-  background-color: rgb(from var(--ui-primary) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-primary) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .text-bg-accent {
   color: var(--ui-accent-contrast) !important;
-  background-color: rgb(from var(--ui-accent) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-accent) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .text-bg-secondary {
   color: var(--ui-secondary-contrast) !important;
-  background-color: rgb(from var(--ui-secondary) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-secondary) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .text-bg-success {
   color: var(--ui-success-contrast) !important;
-  background-color: rgb(from var(--ui-success) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-success) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .text-bg-info {
   color: var(--ui-info-contrast) !important;
-  background-color: rgb(from var(--ui-info) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-info) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .text-bg-warning {
   color: var(--ui-warning-contrast) !important;
-  background-color: rgb(from var(--ui-warning) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-warning) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .text-bg-danger {
   color: var(--ui-danger-contrast) !important;
-  background-color: rgb(from var(--ui-danger) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-danger) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .text-bg-light {
   color: var(--ui-light-contrast) !important;
-  background-color: rgb(from var(--ui-light) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-light) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .text-bg-dark {
   color: var(--ui-dark-contrast) !important;
-  background-color: rgb(from var(--ui-dark) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-dark) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .link-primary {
-  color: rgb(from var(--ui-primary) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-primary) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-primary) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-primary) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-primary:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-primary-emphasis) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-primary-emphasis) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-primary-emphasis) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-primary-emphasis) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-accent {
-  color: rgb(from var(--ui-accent) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-accent) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-accent) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-accent) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-accent:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-accent-emphasis) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-accent-emphasis) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-accent-emphasis) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-accent-emphasis) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-secondary {
-  color: rgb(from var(--ui-secondary) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-secondary) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-secondary) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-secondary) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-secondary:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-secondary-emphasis) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-secondary-emphasis) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-secondary-emphasis) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-secondary-emphasis) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-success {
-  color: rgb(from var(--ui-success) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-success) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-success) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-success) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-success:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-success-emphasis) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-success-emphasis) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-success-emphasis) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-success-emphasis) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-info {
-  color: rgb(from var(--ui-info) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-info) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-info) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-info) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-info:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-info-emphasis) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-info-emphasis) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-info-emphasis) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-info-emphasis) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-warning {
-  color: rgb(from var(--ui-warning) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-warning) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-warning) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-warning) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-warning:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-warning-emphasis) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-warning-emphasis) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-warning-emphasis) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-warning-emphasis) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-danger {
-  color: rgb(from var(--ui-danger) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-danger) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-danger) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-danger) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-danger:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-danger-emphasis) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-danger-emphasis) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-danger-emphasis) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-danger-emphasis) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-light {
-  color: rgb(from var(--ui-light) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-light) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-light) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-light) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-light:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-light-emphasis) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-light-emphasis) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-light-emphasis) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-light-emphasis) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-dark {
-  color: rgb(from var(--ui-dark) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-dark) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-dark) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-dark) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-dark:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-dark-emphasis) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-dark-emphasis) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-dark-emphasis) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-dark-emphasis) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-black {
-  color: rgb(from var(--ui-black) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-black) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-black) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-black) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-black:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-black) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-black) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-black) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-black) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-white {
-  color: rgb(from var(--ui-white) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-white) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-white) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-white) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-white:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-white) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-white) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-white) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-white) r g b / var(--ui-link-underline-opacity, 1));
 }
 
 .link-body-emphasis {
-  color: rgb(from var(--ui-emphasis-color) r g b/var(--ui-link-opacity, 1));
-  text-decoration-color: rgb(from var(--ui-emphasis-color) r g b/var(--ui-link-underline-opacity, 1));
+  color: rgb(from var(--ui-emphasis-color) r g b / var(--ui-link-opacity, 1));
+  text-decoration-color: rgb(from var(--ui-emphasis-color) r g b / var(--ui-link-underline-opacity, 1));
 }
 .link-body-emphasis:is(:hover, :focus-visible) {
-  color: rgb(from var(--ui-emphasis-color) r g b/var(--ui-link-opacity, 0.75));
-  text-decoration-color: rgb(from var(--ui-emphasis-color) r g b/var(--ui-link-underline-opacity, 0.75));
+  color: rgb(from var(--ui-emphasis-color) r g b / var(--ui-link-opacity, 0.75));
+  text-decoration-color: rgb(from var(--ui-emphasis-color) r g b / var(--ui-link-underline-opacity, 0.75));
 }
 
 .bg-gradient {
@@ -6293,12 +6293,12 @@ select.input-lg[multiple] option {
 .bg-ambient {
   --ui-ambient-color: var(--ui-primary);
   --ui-ambient-accent-color: var(--ui-accent);
-  --ui-ambient-background-image: radial-gradient(circle at 10% 0%, rgb(from var(--ui-ambient-color) r g b/0.3), transparent 42%), radial-gradient(circle at 90% 100%, rgb(from var(--ui-ambient-accent-color) r g b/0.25), transparent 42%);
+  --ui-ambient-background-image: radial-gradient(circle at 10% 0%, rgb(from var(--ui-ambient-color) r g b / 0.3), transparent 42%), radial-gradient(circle at 90% 100%, rgb(from var(--ui-ambient-accent-color) r g b / 0.25), transparent 42%);
   background-image: var(--ui-ambient-background-image);
 }
 
 .bg-glass {
-  --ui-glass-bg: rgb(from var(--ui-body-bg) r g b/0.88);
+  --ui-glass-bg: rgb(from var(--ui-body-bg) r g b / 0.88);
   --ui-glass-backdrop-filter: blur(1rem) saturate(150%);
   background-color: var(--ui-glass-bg);
   backdrop-filter: var(--ui-glass-backdrop-filter);
@@ -6315,7 +6315,7 @@ select.input-lg[multiple] option {
 
 .shadow-glow {
   --ui-shadow-glow-color: var(--ui-primary);
-  --ui-shadow-glow: var(--ui-shadow), 0 0 1rem rgb(from var(--ui-shadow-glow-color) r g b/0.3), 0 0 2.5rem rgb(from var(--ui-shadow-glow-color) r g b/0.18);
+  --ui-shadow-glow: var(--ui-shadow), 0 0 1rem rgb(from var(--ui-shadow-glow-color) r g b / 0.3), 0 0 2.5rem rgb(from var(--ui-shadow-glow-color) r g b / 0.18);
   box-shadow: var(--ui-shadow-glow);
 }
 
@@ -6526,102 +6526,102 @@ select.input-lg[multiple] option {
 
 .bg-primary {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-primary) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-primary) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-accent {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-accent) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-accent) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-secondary {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-secondary) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-secondary) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-success {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-success) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-success) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-info {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-info) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-info) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-warning {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-warning) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-warning) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-danger {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-danger) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-danger) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-light {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-light) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-light) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-dark {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-dark) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-dark) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-black {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-black) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-black) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-white {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-white) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-white) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-primary-subtle {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-primary-subtle) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-primary-subtle) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-accent-subtle {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-accent-subtle) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-accent-subtle) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-secondary-subtle {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-secondary-subtle) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-secondary-subtle) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-success-subtle {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-success-subtle) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-success-subtle) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-info-subtle {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-info-subtle) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-info-subtle) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-warning-subtle {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-warning-subtle) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-warning-subtle) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-danger-subtle {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-danger-subtle) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-danger-subtle) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-light-subtle {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-light-subtle) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-light-subtle) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-dark-subtle {
   --ui-bg-opacity: 1;
-  background-color: rgb(from var(--ui-dark-subtle) r g b/var(--ui-bg-opacity)) !important;
+  background-color: rgb(from var(--ui-dark-subtle) r g b / var(--ui-bg-opacity)) !important;
 }
 
 .bg-body {
@@ -6710,102 +6710,102 @@ select.input-lg[multiple] option {
 
 .border-primary {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-primary) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-primary) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-accent {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-accent) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-accent) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-secondary {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-secondary) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-secondary) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-success {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-success) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-success) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-info {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-info) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-info) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-warning {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-warning) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-warning) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-danger {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-danger) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-danger) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-light {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-light) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-light) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-dark {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-dark) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-dark) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-black {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-black) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-black) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-white {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-white) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-white) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-primary-subtle {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-primary-subtle) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-primary-subtle) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-accent-subtle {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-accent-subtle) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-accent-subtle) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-secondary-subtle {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-secondary-subtle) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-secondary-subtle) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-success-subtle {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-success-subtle) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-success-subtle) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-info-subtle {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-info-subtle) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-info-subtle) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-warning-subtle {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-warning-subtle) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-warning-subtle) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-danger-subtle {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-danger-subtle) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-danger-subtle) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-light-subtle {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-light-subtle) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-light-subtle) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-dark-subtle {
   --ui-border-opacity: 1;
-  border-color: rgb(from var(--ui-dark-subtle) r g b/var(--ui-border-opacity)) !important;
+  border-color: rgb(from var(--ui-dark-subtle) r g b / var(--ui-border-opacity)) !important;
 }
 
 .border-opacity-0 {
@@ -7070,147 +7070,147 @@ select.input-lg[multiple] option {
 
 .text-primary {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-primary) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-primary) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-accent {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-accent) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-accent) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-secondary {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-secondary) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-secondary) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-success {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-success) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-success) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-info {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-info) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-info) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-warning {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-warning) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-warning) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-danger {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-danger) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-danger) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-light {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-light) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-light) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-dark {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-dark) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-dark) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-black {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-black) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-black) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-white {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-white) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-white) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-primary-emphasis {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-primary-emphasis) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-primary-emphasis) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-accent-emphasis {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-accent-emphasis) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-accent-emphasis) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-secondary-emphasis {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-secondary-emphasis) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-secondary-emphasis) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-success-emphasis {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-success-emphasis) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-success-emphasis) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-info-emphasis {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-info-emphasis) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-info-emphasis) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-warning-emphasis {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-warning-emphasis) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-warning-emphasis) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-danger-emphasis {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-danger-emphasis) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-danger-emphasis) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-light-emphasis {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-light-emphasis) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-light-emphasis) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-dark-emphasis {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-dark-emphasis) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-dark-emphasis) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-primary-subtle {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-primary-subtle-text) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-primary-subtle-text) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-accent-subtle {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-accent-subtle-text) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-accent-subtle-text) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-secondary-subtle {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-secondary-subtle-text) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-secondary-subtle-text) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-success-subtle {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-success-subtle-text) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-success-subtle-text) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-info-subtle {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-info-subtle-text) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-info-subtle-text) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-warning-subtle {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-warning-subtle-text) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-warning-subtle-text) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-danger-subtle {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-danger-subtle-text) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-danger-subtle-text) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-light-subtle {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-light-subtle-text) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-light-subtle-text) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-dark-subtle {
   --ui-text-opacity: 1;
-  color: rgb(from var(--ui-dark-subtle-text) r g b/var(--ui-text-opacity)) !important;
+  color: rgb(from var(--ui-dark-subtle-text) r g b / var(--ui-text-opacity)) !important;
 }
 
 .text-body {
@@ -8578,107 +8578,107 @@ select.input-lg[multiple] option {
 
 .link-underline-primary {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-primary) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-primary) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-accent {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-accent) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-accent) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-secondary {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-secondary) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-secondary) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-success {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-success) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-success) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-info {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-info) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-info) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-warning {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-warning) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-warning) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-danger {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-danger) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-danger) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-light {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-light) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-light) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-dark {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-dark) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-dark) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-black {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-black) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-black) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-white {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-white) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-white) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-primary-subtle {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-primary-subtle) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-primary-subtle) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-accent-subtle {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-accent-subtle) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-accent-subtle) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-secondary-subtle {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-secondary-subtle) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-secondary-subtle) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-success-subtle {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-success-subtle) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-success-subtle) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-info-subtle {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-info-subtle) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-info-subtle) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-warning-subtle {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-warning-subtle) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-warning-subtle) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-danger-subtle {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-danger-subtle) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-danger-subtle) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-light-subtle {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-light-subtle) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-light-subtle) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-dark-subtle {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-dark-subtle) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-dark-subtle) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline {
   --ui-link-underline-opacity: 1;
-  text-decoration-color: rgb(from var(--ui-link-color) r g b/var(--ui-link-underline-opacity)) !important;
+  text-decoration-color: rgb(from var(--ui-link-color) r g b / var(--ui-link-underline-opacity)) !important;
 }
 
 .link-underline-opacity-0 {
@@ -9031,47 +9031,47 @@ select.input-lg[multiple] option {
 }
 
 .focus-ring-primary {
-  --ui-focus-ring-color: rgb(from var(--ui-primary) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-primary) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .focus-ring-accent {
-  --ui-focus-ring-color: rgb(from var(--ui-accent) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-accent) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .focus-ring-secondary {
-  --ui-focus-ring-color: rgb(from var(--ui-secondary) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-secondary) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .focus-ring-success {
-  --ui-focus-ring-color: rgb(from var(--ui-success) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-success) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .focus-ring-info {
-  --ui-focus-ring-color: rgb(from var(--ui-info) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-info) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .focus-ring-warning {
-  --ui-focus-ring-color: rgb(from var(--ui-warning) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-warning) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .focus-ring-danger {
-  --ui-focus-ring-color: rgb(from var(--ui-danger) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-danger) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .focus-ring-light {
-  --ui-focus-ring-color: rgb(from var(--ui-light) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-light) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .focus-ring-dark {
-  --ui-focus-ring-color: rgb(from var(--ui-dark) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-dark) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .focus-ring-black {
-  --ui-focus-ring-color: rgb(from var(--ui-black) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-black) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .focus-ring-white {
-  --ui-focus-ring-color: rgb(from var(--ui-white) r g b/var(--ui-focus-ring-opacity)) !important;
+  --ui-focus-ring-color: rgb(from var(--ui-white) r g b / var(--ui-focus-ring-opacity)) !important;
 }
 
 .w-25 {

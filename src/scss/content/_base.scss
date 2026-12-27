@@ -200,6 +200,7 @@ a:not([href]):not([class]) {
 
 // code
 
+// stylelint-disable selector-no-deprecated -- Preserve monospace styling for legacy markup.
 code,
 kbd,
 pre,
@@ -208,6 +209,7 @@ xmp {
     font-family: var(--ui-font-monospace);
     font-size: 1em;
 }
+// stylelint-enable selector-no-deprecated
 
 pre {
     display: block;

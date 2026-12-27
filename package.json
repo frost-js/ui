@@ -71,25 +71,31 @@
     "devDependencies": {
         "@fr0st/eslint-config": "^6.0.2",
         "@fr0st/stylelint-config": "^4.0.4",
-        "@playwright/test": "^1.65.2",
+        "@playwright/test": "^1.66.1",
         "autoprefixer": "^10.7.1",
         "clean-css": "^5.3.3",
-        "eslint": "^10.16.0",
+        "eslint": "^10.17.0",
         "find-unused-sass-variables": "^6.2.1",
-        "monocart-reporter": "2.14.1",
-        "postcss": "^8.5.34",
-        "postcss-cli": "^11.0.1",
-        "sass-embedded": "^1.109.0",
-        "stylelint": "^17.16.0",
-        "vite": "^8.4.2"
+        "monocart-reporter": "^2.15.2",
+        "postcss": "^8.5.35",
+        "postcss-cli": "^12.0.0",
+        "sass-embedded": "^2.3.0",
+        "stylelint": "^18.3.0",
+        "vite": "^8.4.6"
     },
     "overrides": {
-        "monocart-reporter": {
-            "monocart-coverage-reports": "2.13.0"
+        "@fr0st/stylelint-config": {
+            "stylelint": "$stylelint",
+            "@stylistic/stylelint-config": "^6.1.0",
+            "stylelint-config-standard": "^41.1.0",
+            "stylelint-config-standard-scss": "^18.0.0"
+        },
+        "vite": {
+            "sass-embedded": "$sass-embedded"
         }
     },
     "engines": {
-        "node": "^20.19.0 || ^22.13.0 || >=24"
+        "node": "^24.15.0 || >=26"
     },
     "publishConfig": {
         "access": "public"
