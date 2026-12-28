@@ -42,10 +42,40 @@ import { Modal } from '@fr0st/ui';
 
 UI declares `@fr0st/query` as a peer dependency. Use one fQuery instance across your application, UI and its plugins so they share the same QuerySet methods and component data.
 
-The package entry point registers the component suite, data APIs and fQuery plugins. You can also import an individual component.
+The package entry point registers the component suite, data APIs and fQuery plugins. To load an individual component and its dependencies, use its default export.
 
 ```js
-import Modal from '@fr0st/ui/src/js/modal/index.js';
+import Modal from '@fr0st/ui/modal';
+
+Modal.init(document.querySelector('#settings-modal')).show();
+```
+
+The component paths share their classes and instances with the package root. For example, importing `@fr0st/ui/modal` registers Modal and FocusTrap. A later `import { Modal } from '@fr0st/ui'` uses the same class. Keep the stylesheet import when loading individual components.
+
+| Default export | Package path |
+| --- | --- |
+| Alert | `@fr0st/ui/alert` |
+| BaseComponent | `@fr0st/ui/base-component` |
+| Button | `@fr0st/ui/button` |
+| Carousel | `@fr0st/ui/carousel` |
+| Collapse | `@fr0st/ui/collapse` |
+| Dropdown | `@fr0st/ui/dropdown` |
+| FocusTrap | `@fr0st/ui/focus-trap` |
+| Modal | `@fr0st/ui/modal` |
+| Offcanvas | `@fr0st/ui/offcanvas` |
+| Popover | `@fr0st/ui/popover` |
+| Popper | `@fr0st/ui/popper` |
+| ProviderRequest | `@fr0st/ui/provider-request` |
+| Tab | `@fr0st/ui/tab` |
+| Toast | `@fr0st/ui/toast` |
+| Tooltip | `@fr0st/ui/tooltip` |
+
+Clipboard, ripple and text expansion register their event handlers when imported.
+
+```js
+import '@fr0st/ui/clipboard';
+import '@fr0st/ui/ripple';
+import '@fr0st/ui/text-expand';
 ```
 
 ### Browser (ESM)
@@ -90,7 +120,7 @@ Load the bundles from your own copy or a CDN:
 
 The all-in-one UMD bundle includes fQuery and its dependencies and exposes `globalThis.UI`, `globalThis.fQuery` and `globalThis.$`. Use `fQuery.noConflict()` to restore a previous `$`. When using `frost-ui.min.js`, load fQuery first. The separate UI script uses the existing `fQuery` and leaves `$` alone.
 
-Import JavaScript from the package root for the public API. It resolves to the prebuilt ESM bundle. You can also import published files under `dist/` and `src/` directly. Internal source paths may change between releases.
+Use the package root and component paths together in bundled projects. The prebuilt files under `dist/` are standalone builds. Mixing one of those scripts with package imports can register duplicate handlers. Internal paths under `src/js/` may change between releases.
 
 ## Usage
 

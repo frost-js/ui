@@ -29,16 +29,34 @@
     "type": "module",
     "exports": {
         ".": {
-            "import": "./dist/frost-ui.esm.js",
-            "default": "./dist/frost-ui.esm.js"
+            "import": "./src/js/index.js",
+            "default": "./src/js/index.js"
         },
+        "./alert": "./src/js/alert/index.js",
+        "./base-component": "./src/js/base-component.js",
+        "./button": "./src/js/button/index.js",
+        "./carousel": "./src/js/carousel/index.js",
+        "./clipboard": "./src/js/clipboard/index.js",
+        "./collapse": "./src/js/collapse/index.js",
+        "./dropdown": "./src/js/dropdown/index.js",
+        "./focus-trap": "./src/js/focus-trap/index.js",
+        "./modal": "./src/js/modal/index.js",
+        "./offcanvas": "./src/js/offcanvas/index.js",
+        "./popover": "./src/js/popover/index.js",
+        "./popper": "./src/js/popper/index.js",
+        "./provider-request": "./src/js/provider-request.js",
+        "./ripple": "./src/js/ripple/index.js",
+        "./tab": "./src/js/tab/index.js",
+        "./text-expand": "./src/js/text-expand/index.js",
+        "./toast": "./src/js/toast/index.js",
+        "./tooltip": "./src/js/tooltip/index.js",
         "./dist/*": "./dist/*",
         "./src/*": "./src/*"
     },
-    "main": "./dist/frost-ui.esm.js",
+    "main": "./src/js/index.js",
     "jsdelivr": "./dist/frost-ui-bundle.min.js",
     "unpkg": "./dist/frost-ui-bundle.min.js",
-    "module": "./dist/frost-ui.esm.js",
+    "module": "./src/js/index.js",
     "files": [
         "dist",
         "LICENSE",

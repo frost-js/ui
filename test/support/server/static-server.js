@@ -1,3 +1,4 @@
+import { globSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 
@@ -18,6 +19,12 @@ const routes = new Map([
 ]);
 
 routes.set('/__ready/ui', routes.get('/'));
+
+const root = new URL('../../../', import.meta.url);
+for (const path of globSync('src/js/**/*.js', { cwd: root })) {
+    const file = new URL(path, root);
+    routes.set(file.href.replace(root.href, '/'), { contentType: javaScript, file });
+}
 
 const server = createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
