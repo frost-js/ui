@@ -33,7 +33,7 @@ Explore [the demo](./demo/index.html) for interactive examples.
 npm i @fr0st/ui
 ```
 
-Frost UI's package entry point is ESM-only and requires a browser DOM. Import the named exports and the stylesheets in browser projects and bundlers.
+Frost UI's package entry point is ESM-only and requires a browser DOM. Importing UI leaves `window.$`, `window.fQuery` and `window.UI` untouched. Import `$` from `@fr0st/query` to use the registered QuerySet methods.
 
 ```js
 import '@fr0st/ui/dist/frost-ui.min.css';
@@ -86,7 +86,7 @@ Load the bundles from your own copy or a CDN:
 </script>
 ```
 
-The all-in-one UMD bundle includes fQuery and its dependencies and exposes `globalThis.UI` and `globalThis.fQuery`. When using `frost-ui.min.js` instead, load fQuery first.
+The all-in-one UMD bundle includes fQuery and its dependencies and exposes `globalThis.UI`, `globalThis.fQuery` and `globalThis.$`. Use `fQuery.noConflict()` to restore a previous `$`. When using `frost-ui.min.js`, load fQuery first. The separate UI script uses the existing `fQuery` and leaves `$` alone.
 
 Import JavaScript from the package root for the public API. It resolves to the prebuilt ESM bundle. You can also import published files under `dist/` and `src/` directly. Internal source paths may change between releases.
 

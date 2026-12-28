@@ -1,10 +1,6 @@
-import fQuery from "@fr0st/query";
+import $ from "@fr0st/query";
 
 // src/js/globals.js
-var $;
-if (fQuery !== fQuery.query) $ = fQuery(globalThis);
-else $ = fQuery;
-if (!("fQuery" in globalThis)) globalThis.fQuery = $;
 var document = $.getContext();
 var window = $.getWindow();
 

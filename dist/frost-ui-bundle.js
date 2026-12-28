@@ -4157,287 +4157,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		if (getDomProperty(getContext(), "readyState") !== "loading") callback();
 		else getWindow().addEventListener("DOMContentLoaded", callback, { once: true });
 	}
-	var _$;
-	var fQuery;
-	/**
-	* Resets the global $ variable.
-	*/
-	function noConflict() {
-		const window = getWindow();
-		if (fQuery && window.$ === fQuery) window.$ = _$;
-	}
-	/**
-	* Registers the global variables.
-	* @param {Window} window The window.
-	* @param {Document} [document] The document.
-	* @param {Function} query The fQuery function.
-	* @returns {Function} The fQuery function.
-	*/
-	function registerGlobals(window, document, query) {
-		fQuery = query;
-		setWindow(window);
-		setContext(document || window.document);
-		_$ = window.$;
-		window.$ = fQuery;
-		return fQuery;
-	}
-	/** @import { NodeInput } from '../helpers.js'; */
-	/**
-	* Preserves browser state for moves within a connected document.
-	* @param {ParentNode} parent The destination.
-	* @param {Node} node The node or fragment to insert.
-	* @param {Node|null} reference The following sibling, or null to append.
-	*/
-	function insertNode(parent, node, reference) {
-		if (node === reference || getDomProperty(node, "parentNode") === parent && getDomProperty(node, "nextSibling") === reference) return;
-		if (getDomProperty(node, "isConnected") && getDomProperty(parent, "isConnected") && getDomProperty(node, "ownerDocument") === getDomProperty(parent, "ownerDocument") && typeof getDomProperty(parent, "moveBefore") === "function") callDomMethod(parent, "moveBefore", node, reference);
-		else callDomMethod(parent, "insertBefore", node, reference);
-	}
-	/**
-	* Inserts each other node after each node.
-	* @param {NodeInput} selector The input node(s), or a query selector string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
-	*/
-	function after$1(selector, otherSelector) {
-		const nodes = parseNodes(selector, { node: true }).filter((node) => getDomProperty(node, "parentNode"));
-		const others = parseNodes(otherSelector, {
-			node: true,
-			fragment: true,
-			html: true
-		}).reverse();
-		for (const [i, node] of nodes.entries()) {
-			const parent = getDomProperty(node, "parentNode");
-			if (!parent) continue;
-			let clones;
-			if (i === nodes.length - 1) clones = others;
-			else clones = clone$1(others, {
-				events: true,
-				data: true,
-				animations: true
-			});
-			for (const clone of clones) insertNode(parent, clone, getDomProperty(node, "nextSibling"));
-		}
-	}
-	/**
-	* Appends each other node to each node.
-	* @param {NodeInput} selector The input node(s), or a query selector string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
-	*/
-	function append$1(selector, otherSelector) {
-		const nodes = parseNodes(selector, {
-			fragment: true,
-			shadow: true,
-			document: true
-		});
-		const others = parseNodes(otherSelector, {
-			node: true,
-			fragment: true,
-			html: true
-		});
-		for (const [i, node] of nodes.entries()) {
-			let clones;
-			if (i === nodes.length - 1) clones = others;
-			else clones = clone$1(others, {
-				events: true,
-				data: true,
-				animations: true
-			});
-			for (const clone of clones) insertNode(node, clone, null);
-		}
-	}
-	/**
-	* Appends each node to each other node.
-	* @param {NodeInput} selector The input node(s), or a query selector or HTML string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector string.
-	*/
-	function appendTo$1(selector, otherSelector) {
-		append$1(otherSelector, selector);
-	}
-	/**
-	* Inserts each other node before each node.
-	* @param {NodeInput} selector The input node(s), or a query selector string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
-	*/
-	function before$1(selector, otherSelector) {
-		const nodes = parseNodes(selector, { node: true }).filter((node) => getDomProperty(node, "parentNode"));
-		const others = parseNodes(otherSelector, {
-			node: true,
-			fragment: true,
-			html: true
-		});
-		for (const [i, node] of nodes.entries()) {
-			const parent = getDomProperty(node, "parentNode");
-			if (!parent) continue;
-			let clones;
-			if (i === nodes.length - 1) clones = others;
-			else clones = clone$1(others, {
-				events: true,
-				data: true,
-				animations: true
-			});
-			for (const clone of clones) insertNode(parent, clone, node);
-		}
-	}
-	/**
-	* Inserts each node after each other node.
-	* @param {NodeInput} selector The input node(s), or a query selector or HTML string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector string.
-	*/
-	function insertAfter$1(selector, otherSelector) {
-		after$1(otherSelector, selector);
-	}
-	/**
-	* Inserts each node before each other node.
-	* @param {NodeInput} selector The input node(s), or a query selector or HTML string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector string.
-	*/
-	function insertBefore$1(selector, otherSelector) {
-		before$1(otherSelector, selector);
-	}
-	/**
-	* Prepends each other node to each node.
-	* @param {NodeInput} selector The input node(s), or a query selector string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
-	*/
-	function prepend$1(selector, otherSelector) {
-		const nodes = parseNodes(selector, {
-			fragment: true,
-			shadow: true,
-			document: true
-		});
-		const others = parseNodes(otherSelector, {
-			node: true,
-			fragment: true,
-			html: true
-		}).reverse();
-		for (const [i, node] of nodes.entries()) {
-			let clones;
-			if (i === nodes.length - 1) clones = others;
-			else clones = clone$1(others, {
-				events: true,
-				data: true,
-				animations: true
-			});
-			for (const clone of clones) insertNode(node, clone, getDomProperty(node, "firstChild"));
-		}
-	}
-	/**
-	* Prepends each node to each other node.
-	* @param {NodeInput} selector The input node(s), or a query selector or HTML string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector string.
-	*/
-	function prependTo$1(selector, otherSelector) {
-		prepend$1(otherSelector, selector);
-	}
-	/** @import { NodeFilterInput } from '../filters.js'; */
-	/** @import { NodeInput } from '../helpers.js'; */
-	/**
-	* Unwraps each node.
-	* @param {NodeInput} selector The input node(s), or a query selector string.
-	* @param {NodeFilterInput} [nodeFilter] The filter node(s), a query selector string or custom filter function.
-	*/
-	function unwrap$1(selector, nodeFilter) {
-		const nodes = parseNodes(selector, { node: true });
-		nodeFilter = parseFilter(nodeFilter);
-		const parents = [];
-		for (const node of nodes) {
-			const parent = getDomProperty(node, "parentNode");
-			if (!parent || !getDomProperty(parent, "parentNode")) continue;
-			if (parents.includes(parent)) continue;
-			if (!nodeFilter(parent)) continue;
-			parents.push(parent);
-		}
-		for (const parent of parents) {
-			const outerParent = getDomProperty(parent, "parentNode");
-			if (!outerParent) continue;
-			const children = merge([], getDomProperty(parent, "childNodes"));
-			for (const child of children) callDomMethod(outerParent, "insertBefore", child, parent);
-		}
-		remove$1(parents);
-	}
-	/**
-	* Wraps each nodes with other nodes.
-	* @param {NodeInput} selector The input node(s), or a query selector string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
-	*/
-	function wrap$1(selector, otherSelector) {
-		const nodes = parseNodes(selector, { node: true });
-		const others = parseNodes(otherSelector, {
-			fragment: true,
-			html: true
-		});
-		for (const node of nodes) {
-			const parent = getDomProperty(node, "parentNode");
-			if (!parent) continue;
-			const clones = clone$1(others, {
-				events: true,
-				data: true,
-				animations: true
-			});
-			const firstClone = clones[0];
-			const firstCloneNode = isFragment(firstClone) ? getDomProperty(firstClone, "firstElementChild") : firstClone;
-			if (!firstCloneNode) continue;
-			const deepest = getWrapTarget(firstCloneNode);
-			for (const clone of clones) callDomMethod(parent, "insertBefore", clone, node);
-			callDomMethod(deepest, "insertBefore", node, null);
-		}
-	}
-	/**
-	* Wraps all nodes with other nodes.
-	* @param {NodeInput} selector The input node(s), or a query selector string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
-	*/
-	function wrapAll$1(selector, otherSelector) {
-		const nodes = parseNodes(selector, { node: true });
-		const clones = clone$1(parseNodes(otherSelector, {
-			fragment: true,
-			html: true
-		}), {
-			events: true,
-			data: true,
-			animations: true
-		});
-		const firstNode = nodes[0];
-		if (!firstNode) return;
-		const parent = getDomProperty(firstNode, "parentNode");
-		if (!parent) return;
-		const firstClone = clones[0];
-		const firstCloneNode = isFragment(firstClone) ? getDomProperty(firstClone, "firstElementChild") : firstClone;
-		if (!firstCloneNode) return;
-		const deepest = getWrapTarget(firstCloneNode);
-		for (const clone of clones) callDomMethod(parent, "insertBefore", clone, firstNode);
-		for (const node of nodes) callDomMethod(deepest, "insertBefore", node, null);
-	}
-	/**
-	* Wraps the contents of each node with other nodes.
-	* @param {NodeInput} selector The input node(s), or a query selector string.
-	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
-	*/
-	function wrapInner$1(selector, otherSelector) {
-		const nodes = parseNodes(selector, {
-			node: true,
-			fragment: true,
-			shadow: true
-		});
-		const others = parseNodes(otherSelector, {
-			fragment: true,
-			html: true
-		});
-		for (const node of nodes) {
-			const children = merge([], getDomProperty(node, "childNodes"));
-			const clones = clone$1(others, {
-				events: true,
-				data: true,
-				animations: true
-			});
-			const firstClone = clones[0];
-			const firstCloneNode = isFragment(firstClone) ? getDomProperty(firstClone, "firstElementChild") : firstClone;
-			if (!firstCloneNode) continue;
-			const deepest = getWrapTarget(firstCloneNode);
-			for (const clone of clones) callDomMethod(node, "insertBefore", clone, null);
-			for (const child of children) callDomMethod(deepest, "insertBefore", child, null);
-		}
-	}
 	/** @import { AnimationCallback } from '../../animation/animation.js'; */
 	/** @import QuerySet from '../query-set.js'; */
 	/** @import { QueuedAnimationOptions } from '../../animation/animation.js'; */
@@ -5204,6 +4923,154 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		replaceWith$1(this, otherSelector);
 		return this;
 	}
+	/** @import { NodeInput } from '../helpers.js'; */
+	/**
+	* Preserves browser state for moves within a connected document.
+	* @param {ParentNode} parent The destination.
+	* @param {Node} node The node or fragment to insert.
+	* @param {Node|null} reference The following sibling, or null to append.
+	*/
+	function insertNode(parent, node, reference) {
+		if (node === reference || getDomProperty(node, "parentNode") === parent && getDomProperty(node, "nextSibling") === reference) return;
+		if (getDomProperty(node, "isConnected") && getDomProperty(parent, "isConnected") && getDomProperty(node, "ownerDocument") === getDomProperty(parent, "ownerDocument") && typeof getDomProperty(parent, "moveBefore") === "function") callDomMethod(parent, "moveBefore", node, reference);
+		else callDomMethod(parent, "insertBefore", node, reference);
+	}
+	/**
+	* Inserts each other node after each node.
+	* @param {NodeInput} selector The input node(s), or a query selector string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
+	*/
+	function after$1(selector, otherSelector) {
+		const nodes = parseNodes(selector, { node: true }).filter((node) => getDomProperty(node, "parentNode"));
+		const others = parseNodes(otherSelector, {
+			node: true,
+			fragment: true,
+			html: true
+		}).reverse();
+		for (const [i, node] of nodes.entries()) {
+			const parent = getDomProperty(node, "parentNode");
+			if (!parent) continue;
+			let clones;
+			if (i === nodes.length - 1) clones = others;
+			else clones = clone$1(others, {
+				events: true,
+				data: true,
+				animations: true
+			});
+			for (const clone of clones) insertNode(parent, clone, getDomProperty(node, "nextSibling"));
+		}
+	}
+	/**
+	* Appends each other node to each node.
+	* @param {NodeInput} selector The input node(s), or a query selector string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
+	*/
+	function append$1(selector, otherSelector) {
+		const nodes = parseNodes(selector, {
+			fragment: true,
+			shadow: true,
+			document: true
+		});
+		const others = parseNodes(otherSelector, {
+			node: true,
+			fragment: true,
+			html: true
+		});
+		for (const [i, node] of nodes.entries()) {
+			let clones;
+			if (i === nodes.length - 1) clones = others;
+			else clones = clone$1(others, {
+				events: true,
+				data: true,
+				animations: true
+			});
+			for (const clone of clones) insertNode(node, clone, null);
+		}
+	}
+	/**
+	* Appends each node to each other node.
+	* @param {NodeInput} selector The input node(s), or a query selector or HTML string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector string.
+	*/
+	function appendTo$1(selector, otherSelector) {
+		append$1(otherSelector, selector);
+	}
+	/**
+	* Inserts each other node before each node.
+	* @param {NodeInput} selector The input node(s), or a query selector string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
+	*/
+	function before$1(selector, otherSelector) {
+		const nodes = parseNodes(selector, { node: true }).filter((node) => getDomProperty(node, "parentNode"));
+		const others = parseNodes(otherSelector, {
+			node: true,
+			fragment: true,
+			html: true
+		});
+		for (const [i, node] of nodes.entries()) {
+			const parent = getDomProperty(node, "parentNode");
+			if (!parent) continue;
+			let clones;
+			if (i === nodes.length - 1) clones = others;
+			else clones = clone$1(others, {
+				events: true,
+				data: true,
+				animations: true
+			});
+			for (const clone of clones) insertNode(parent, clone, node);
+		}
+	}
+	/**
+	* Inserts each node after each other node.
+	* @param {NodeInput} selector The input node(s), or a query selector or HTML string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector string.
+	*/
+	function insertAfter$1(selector, otherSelector) {
+		after$1(otherSelector, selector);
+	}
+	/**
+	* Inserts each node before each other node.
+	* @param {NodeInput} selector The input node(s), or a query selector or HTML string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector string.
+	*/
+	function insertBefore$1(selector, otherSelector) {
+		before$1(otherSelector, selector);
+	}
+	/**
+	* Prepends each other node to each node.
+	* @param {NodeInput} selector The input node(s), or a query selector string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
+	*/
+	function prepend$1(selector, otherSelector) {
+		const nodes = parseNodes(selector, {
+			fragment: true,
+			shadow: true,
+			document: true
+		});
+		const others = parseNodes(otherSelector, {
+			node: true,
+			fragment: true,
+			html: true
+		}).reverse();
+		for (const [i, node] of nodes.entries()) {
+			let clones;
+			if (i === nodes.length - 1) clones = others;
+			else clones = clone$1(others, {
+				events: true,
+				data: true,
+				animations: true
+			});
+			for (const clone of clones) insertNode(node, clone, getDomProperty(node, "firstChild"));
+		}
+	}
+	/**
+	* Prepends each node to each other node.
+	* @param {NodeInput} selector The input node(s), or a query selector or HTML string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector string.
+	*/
+	function prependTo$1(selector, otherSelector) {
+		prepend$1(otherSelector, selector);
+	}
 	/** @import { NodeInput } from '../../helpers.js'; */
 	/** @import QuerySet from '../query-set.js'; */
 	/**
@@ -5277,6 +5144,115 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function prependTo(otherSelector) {
 		prependTo$1(this, otherSelector);
 		return this;
+	}
+	/** @import { NodeFilterInput } from '../filters.js'; */
+	/** @import { NodeInput } from '../helpers.js'; */
+	/**
+	* Unwraps each node.
+	* @param {NodeInput} selector The input node(s), or a query selector string.
+	* @param {NodeFilterInput} [nodeFilter] The filter node(s), a query selector string or custom filter function.
+	*/
+	function unwrap$1(selector, nodeFilter) {
+		const nodes = parseNodes(selector, { node: true });
+		nodeFilter = parseFilter(nodeFilter);
+		const parents = [];
+		for (const node of nodes) {
+			const parent = getDomProperty(node, "parentNode");
+			if (!parent || !getDomProperty(parent, "parentNode")) continue;
+			if (parents.includes(parent)) continue;
+			if (!nodeFilter(parent)) continue;
+			parents.push(parent);
+		}
+		for (const parent of parents) {
+			const outerParent = getDomProperty(parent, "parentNode");
+			if (!outerParent) continue;
+			const children = merge([], getDomProperty(parent, "childNodes"));
+			for (const child of children) callDomMethod(outerParent, "insertBefore", child, parent);
+		}
+		remove$1(parents);
+	}
+	/**
+	* Wraps each nodes with other nodes.
+	* @param {NodeInput} selector The input node(s), or a query selector string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
+	*/
+	function wrap$1(selector, otherSelector) {
+		const nodes = parseNodes(selector, { node: true });
+		const others = parseNodes(otherSelector, {
+			fragment: true,
+			html: true
+		});
+		for (const node of nodes) {
+			const parent = getDomProperty(node, "parentNode");
+			if (!parent) continue;
+			const clones = clone$1(others, {
+				events: true,
+				data: true,
+				animations: true
+			});
+			const firstClone = clones[0];
+			const firstCloneNode = isFragment(firstClone) ? getDomProperty(firstClone, "firstElementChild") : firstClone;
+			if (!firstCloneNode) continue;
+			const deepest = getWrapTarget(firstCloneNode);
+			for (const clone of clones) callDomMethod(parent, "insertBefore", clone, node);
+			callDomMethod(deepest, "insertBefore", node, null);
+		}
+	}
+	/**
+	* Wraps all nodes with other nodes.
+	* @param {NodeInput} selector The input node(s), or a query selector string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
+	*/
+	function wrapAll$1(selector, otherSelector) {
+		const nodes = parseNodes(selector, { node: true });
+		const clones = clone$1(parseNodes(otherSelector, {
+			fragment: true,
+			html: true
+		}), {
+			events: true,
+			data: true,
+			animations: true
+		});
+		const firstNode = nodes[0];
+		if (!firstNode) return;
+		const parent = getDomProperty(firstNode, "parentNode");
+		if (!parent) return;
+		const firstClone = clones[0];
+		const firstCloneNode = isFragment(firstClone) ? getDomProperty(firstClone, "firstElementChild") : firstClone;
+		if (!firstCloneNode) return;
+		const deepest = getWrapTarget(firstCloneNode);
+		for (const clone of clones) callDomMethod(parent, "insertBefore", clone, firstNode);
+		for (const node of nodes) callDomMethod(deepest, "insertBefore", node, null);
+	}
+	/**
+	* Wraps the contents of each node with other nodes.
+	* @param {NodeInput} selector The input node(s), or a query selector string.
+	* @param {NodeInput} otherSelector The other node(s), or a query selector or HTML string.
+	*/
+	function wrapInner$1(selector, otherSelector) {
+		const nodes = parseNodes(selector, {
+			node: true,
+			fragment: true,
+			shadow: true
+		});
+		const others = parseNodes(otherSelector, {
+			fragment: true,
+			html: true
+		});
+		for (const node of nodes) {
+			const children = merge([], getDomProperty(node, "childNodes"));
+			const clones = clone$1(others, {
+				events: true,
+				data: true,
+				animations: true
+			});
+			const firstClone = clones[0];
+			const firstCloneNode = isFragment(firstClone) ? getDomProperty(firstClone, "firstElementChild") : firstClone;
+			if (!firstCloneNode) continue;
+			const deepest = getWrapTarget(firstCloneNode);
+			for (const clone of clones) callDomMethod(node, "insertBefore", clone, null);
+			for (const child of children) callDomMethod(deepest, "insertBefore", child, null);
+		}
 	}
 	/** @import { NodeFilterInput } from '../../filters.js'; */
 	/** @import { NodeInput } from '../../helpers.js'; */
@@ -7266,6 +7242,28 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		});
 		return new query_set_default(node ? [node] : []);
 	}
+	var previousDollar;
+	var registeredWindow;
+	/**
+	* Restores the previous $ if fQuery still owns it.
+	*/
+	function noConflict() {
+		if (registeredWindow?.$ === query) registeredWindow.$ = previousDollar;
+		registeredWindow = null;
+		previousDollar = void 0;
+	}
+	/**
+	* Installs the browser aliases, preserving an existing fQuery namespace.
+	*/
+	function registerGlobals() {
+		const window = getWindow();
+		if (!("fQuery" in window)) window.fQuery = query;
+		if (window.$ !== query) {
+			registeredWindow = window;
+			previousDollar = window.$;
+			window.$ = query;
+		}
+	}
 	/** @typedef {Record<string, *>} ScriptAttributes */
 	/** @typedef {string|ScriptAttributes} ScriptSource */
 	/**
@@ -7575,6 +7573,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		queue: queue$1,
 		ready,
 		rect: rect$1,
+		registerGlobals,
 		remove: remove$1,
 		removeAttribute: removeAttribute$1,
 		removeClass: removeClass$1,
@@ -7647,16 +7646,22 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	});
 	for (const [key, value] of Object.entries(frost_core_esm_exports)) query[`_${key}`] = value;
 	var fquery_default = query;
-	var register = (window, document) => registerGlobals(window, document, fquery_default);
-	var src_default = isWindow(globalThis) ? register(globalThis) : register;
+	/**
+	* Initializes the DOM context without installing browser globals.
+	* @param {Window} window The window to use.
+	* @param {Document} [document] The document context.
+	* @returns {typeof $} The configured query function.
+	*/
+	function initialize(window, document) {
+		setWindow(window);
+		setContext(document || window.document);
+		return fquery_default;
+	}
+	var src_default = isWindow(globalThis) ? initialize(globalThis) : initialize;
 
 // src/js/globals.js
-	var $;
-	if (src_default !== src_default.query) $ = src_default(globalThis);
-	else $ = src_default;
-	if (!("fQuery" in globalThis)) globalThis.fQuery = $;
-	var document = $.getContext();
-	var window$1 = $.getWindow();
+	var document = src_default.getContext();
+	var window$1 = src_default.getWindow();
 
 // src/js/helpers/component.js
 /** @import BaseComponent from '../base-component.js'; */
@@ -7669,13 +7674,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function describeWith(trigger, panel, prefix) {
 		const id = generateId(prefix);
-		$.setAttribute(panel, { id });
+		src_default.setAttribute(panel, { id });
 		const sync = (visible) => {
-			const ids = ($.getAttribute(trigger, "aria-describedby") || "").split(/\s+/).filter(Boolean);
+			const ids = (src_default.getAttribute(trigger, "aria-describedby") || "").split(/\s+/).filter(Boolean);
 			if (ids.includes(id) === visible) return;
 			const next = visible ? [...ids, id] : ids.filter((value) => value !== id);
-			if (next.length) $.setAttribute(trigger, { "aria-describedby": next.join(" ") });
-			else $.removeAttribute(trigger, "aria-describedby");
+			if (next.length) src_default.setAttribute(trigger, { "aria-describedby": next.join(" ") });
+			else src_default.removeAttribute(trigger, "aria-describedby");
 		};
 		sync(true);
 		return {
@@ -7690,8 +7695,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function generateId(prefix) {
 		while (true) {
-			const id = `${prefix}-${$._randomString(5)}`;
-			if ($.findOneById(id)) continue;
+			const id = `${prefix}-${src_default._randomString(5)}`;
+			if (src_default.findOneById(id)) continue;
 			return id;
 		}
 	}
@@ -7701,7 +7706,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {Record<string, *>} The normalized data.
 	*/
 	function getDataset(node) {
-		const dataset = $.getDataset(node);
+		const dataset = src_default.getDataset(node);
 		return Object.fromEntries(Object.entries(dataset).filter(([key]) => /^ui[A-Z]/.test(key)).map(([key, value]) => [key.slice(2, 3).toLowerCase() + key.slice(3), value]));
 	}
 	/**
@@ -7712,17 +7717,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function initComponent(key, component) {
 		component.DATA_KEY = key;
 		component.REMOVE_EVENT = `remove.ui.${key}`;
-		Object.defineProperty($.QuerySet.prototype, key, {
+		Object.defineProperty(src_default.QuerySet.prototype, key, {
 			configurable: true,
 			enumerable: false,
 			value(a, ...args) {
 				let settings;
 				let method;
 				let firstResult;
-				if ($._isObject(a)) settings = a;
-				else if ($._isString(a)) method = a;
+				if (src_default._isObject(a)) settings = a;
+				else if (src_default._isString(a)) method = a;
 				for (const [index, node] of this.get().entries()) {
-					if (!$._isElement(node)) continue;
+					if (!src_default._isElement(node)) continue;
 					let result = component.init(node, settings);
 					if (method) result = result[method](...args);
 					if (index === 0) firstResult = result;
@@ -7744,8 +7749,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function getTarget(node, closestSelector) {
 		const selector = getTargetSelector(node);
 		let target;
-		if (selector && selector !== "#") target = $.findOne(selector);
-		else if (closestSelector) target = $.closest(node, closestSelector).shift();
+		if (selector && selector !== "#") target = src_default.findOne(selector);
+		else if (closestSelector) target = src_default.closest(node, closestSelector).shift();
 		if (!target) throw new Error("Target not found");
 		return target;
 	}
@@ -7755,7 +7760,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {string|null} The target selector, or `null` if none is declared.
 	*/
 	function getTargetSelector(node) {
-		return $.getDataset(node, "uiTarget") || $.getAttribute(node, "href");
+		return src_default.getDataset(node, "uiTarget") || src_default.getAttribute(node, "href");
 	}
 
 // src/js/base-component.js
@@ -7773,8 +7778,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			options = {
 				...options,
 				...Object.fromEntries(Object.entries(source).map(([key, value]) => {
-					if (Array.isArray(value)) value = $._extend([], value);
-					else if ($._isPlainObject(value)) value = mergeOptions($._isPlainObject(options[key]) ? options[key] : {}, value);
+					if (Array.isArray(value)) value = src_default._extend([], value);
+					else if (src_default._isPlainObject(value)) value = mergeOptions(src_default._isPlainObject(options[key]) ? options[key] : {}, value);
 					return [key, value];
 				}))
 			};
@@ -7797,7 +7802,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {BaseComponent} The existing or newly created component.
 		*/
 		static init(node, ...args) {
-			return $._isElement(node) && $.hasData(node, this.DATA_KEY) ? $.getData(node, this.DATA_KEY) : new this(node, ...args);
+			return src_default._isElement(node) && src_default.hasData(node, this.DATA_KEY) ? src_default.getData(node, this.DATA_KEY) : new this(node, ...args);
 		}
 		/**
 		* Creates a BaseComponent.
@@ -7805,13 +7810,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {Options} [options] The component options.
 		*/
 		constructor(node, options) {
-			if (!$._isElement(node)) throw new TypeError("Component must be created on an element.");
+			if (!src_default._isElement(node)) throw new TypeError("Component must be created on an element.");
 			this.#node = node;
 			this.#options = Object.freeze(mergeOptions(this.constructor.defaults, getDataset(this.#node), options));
 			this.listen(this.#node, this.constructor.REMOVE_EVENT, () => {
 				this.dispose();
 			});
-			$.setData(this.#node, { [this.constructor.DATA_KEY]: this });
+			src_default.setData(this.#node, { [this.constructor.DATA_KEY]: this });
 		}
 		/**
 		* Gets the component node.
@@ -7851,7 +7856,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				for (const timer of this.#resetTimers) window$1.clearTimeout(timer);
 				this.#resetTimers.clear();
 			}
-			$.removeData(this.#node, this.constructor.DATA_KEY);
+			src_default.removeData(this.#node, this.constructor.DATA_KEY);
 			this.#node = null;
 			this.#options = null;
 		}
@@ -7862,17 +7867,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		*/
 		hideNativeControl(hideClass) {
 			const node = this.node;
-			const hidden = $.hasClass(node, hideClass);
-			const tabIndex = $.getAttribute(node, "tabindex");
-			const ariaHidden = $.getAttribute(node, "aria-hidden");
+			const hidden = src_default.hasClass(node, hideClass);
+			const tabIndex = src_default.getAttribute(node, "tabindex");
+			const ariaHidden = src_default.getAttribute(node, "aria-hidden");
 			this.#cleanups.push(() => {
-				if (hidden) $.addClass(node, hideClass);
-				else $.removeClass(node, hideClass);
-				for (const [name, value] of [["tabindex", tabIndex], ["aria-hidden", ariaHidden]]) if (value === null) $.removeAttribute(node, name);
-				else $.setAttribute(node, { [name]: value });
+				if (hidden) src_default.addClass(node, hideClass);
+				else src_default.removeClass(node, hideClass);
+				for (const [name, value] of [["tabindex", tabIndex], ["aria-hidden", ariaHidden]]) if (value === null) src_default.removeAttribute(node, name);
+				else src_default.setAttribute(node, { [name]: value });
 			});
-			$.addClass(node, hideClass);
-			$.setAttribute(node, {
+			src_default.addClass(node, hideClass);
+			src_default.setAttribute(node, {
 				"tabindex": -1,
 				"aria-hidden": true
 			});
@@ -7887,29 +7892,29 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		*/
 		listen(selector, events, callback, options = {}) {
 			if (!this.#node) return;
-			const nodes = [...$(selector).get()];
+			const nodes = [...src_default(selector).get()];
 			const listener = (event) => callback(event);
 			const { capture = false, delegate = null } = options;
 			this.#cleanups.push(() => {
-				$.removeEvent(nodes, events, listener, {
+				src_default.removeEvent(nodes, events, listener, {
 					capture,
 					delegate
 				});
 			});
-			$.addEvent(nodes, events, listener, options);
+			src_default.addEvent(nodes, events, listener, options);
 		}
 		/**
 		* Follows the control's current form, including explicit form associations.
 		* @param {(event: Event) => void} callback Handles the reset before the native values change.
 		*/
 		listenFormReset(callback) {
-			const root = $._callDomMethod(this.node, "getRootNode");
-			const form = $.getProperty(this.node, "form");
+			const root = src_default._callDomMethod(this.node, "getRootNode");
+			const form = src_default.getProperty(this.node, "form");
 			const targets = /* @__PURE__ */ new Set([this.node.ownerDocument, root]);
 			if (form) targets.add(form);
 			this.listen([...targets], `reset.ui.${this.constructor.DATA_KEY}`, (event) => {
-				if (event.target !== $.getProperty(this.node, "form")) return;
-				const currentRoot = $._callDomMethod(event.target, "getRootNode");
+				if (event.target !== src_default.getProperty(this.node, "form")) return;
+				const currentRoot = src_default._callDomMethod(event.target, "getRootNode");
 				if (event.currentTarget === (targets.has(currentRoot) ? currentRoot : form)) callback(event);
 			}, { capture: true });
 		}
@@ -7927,13 +7932,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function showWithFade(node, data = {}) {
 		if (!supportsStartingStyle) {
-			$.css(node, "opacity");
-			$.addClass(node, "show");
+			src_default.css(node, "opacity");
+			src_default.addClass(node, "show");
 			return waitForTransition(node, ["opacity"], data);
 		}
-		$.addClass(node, "show ui-entering");
+		src_default.addClass(node, "show ui-entering");
 		const transition = waitForTransition(node, ["opacity"], data);
-		$.removeClass(node, "ui-entering");
+		src_default.removeClass(node, "ui-entering");
 		return transition;
 	}
 	/**
@@ -7977,14 +7982,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* Closes the alert.
 		*/
 		close() {
-			if (this.#transitioning || !$.triggerOne(this.node, "close.ui.alert")) return;
+			if (this.#transitioning || !src_default.triggerOne(this.node, "close.ui.alert")) return;
 			this.#transitioning = true;
-			$.css(this.node, "opacity");
-			$.removeClass(this.node, "show");
+			src_default.css(this.node, "opacity");
+			src_default.removeClass(this.node, "show");
 			waitForTransition(this.node, ["opacity"]).then(({ node }) => {
-				$.detach(node);
-				$.triggerEvent(node, "closed.ui.alert");
-				$.remove(node);
+				src_default.detach(node);
+				src_default.triggerEvent(node, "closed.ui.alert");
+				src_default.remove(node);
 				this.#transitioning = false;
 			});
 		}
@@ -7992,7 +7997,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // src/js/alert/index.js
 	initComponent("alert", Alert);
-	$.addEventDelegate(document, "click.ui.alert", "[data-ui-dismiss=\"alert\"]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.alert", "[data-ui-dismiss=\"alert\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".alert");
 		Alert.init(target).close();
@@ -8008,15 +8013,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* Toggles the button state.
 		*/
 		toggle() {
-			$.toggleClass(this.node, "active");
-			const active = $.hasClass(this.node, "active");
-			$.setAttribute(this.node, { "aria-pressed": active });
+			src_default.toggleClass(this.node, "active");
+			const active = src_default.hasClass(this.node, "active");
+			src_default.setAttribute(this.node, { "aria-pressed": active });
 		}
 	};
 
 // src/js/button/index.js
 	initComponent("button", Button);
-	$.addEventDelegate(document, "click.ui.button keydown.ui.button", "[data-ui-toggle=\"button\"]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.button keydown.ui.button", "[data-ui-toggle=\"button\"]", (event) => {
 		if (event.code && event.code !== "Space") return;
 		event.preventDefault();
 		Button.init(event.currentTarget).toggle();
@@ -8124,10 +8129,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {number} index The active item index.
 	*/
 	function updateIndicators(carousel, index) {
-		const oldIndicator = $.find(".active[data-ui-slide-to]", carousel);
-		const newIndicator = $.find("[data-ui-slide-to=\"" + index + "\"]", carousel);
-		$.removeClass(oldIndicator, "active");
-		$.addClass(newIndicator, "active");
+		const oldIndicator = src_default.find(".active[data-ui-slide-to]", carousel);
+		const newIndicator = src_default.find("[data-ui-slide-to=\"" + index + "\"]", carousel);
+		src_default.removeClass(oldIndicator, "active");
+		src_default.addClass(newIndicator, "active");
 	}
 
 // src/js/carousel/carousel.js
@@ -8178,9 +8183,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		constructor(node, options) {
 			super(node, options);
 			try {
-				this.#rtl = $.css(this.node, "direction") === "rtl";
-				this.#items = $.find(".carousel-item", this.node);
-				this.#index = this.#items.findIndex((item) => $.hasClass(item, "active"));
+				this.#rtl = src_default.css(this.node, "direction") === "rtl";
+				this.#items = src_default.find(".carousel-item", this.node);
+				this.#index = this.#items.findIndex((item) => src_default.hasClass(item, "active"));
 				this.#sliding = false;
 				this.#events();
 				if (this.options.ride === "carousel") this.#setTimer();
@@ -8194,7 +8199,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		*/
 		cycle() {
 			this.#paused = false;
-			if (!$.isHidden(document)) this.slide(1);
+			if (!src_default.isHidden(document)) this.slide(1);
 			else this.#setTimer();
 		}
 		/** @inheritdoc */
@@ -8202,7 +8207,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			if (!this.node) return;
 			if (this.#sliding) updateIndicators(this.node, this.#index);
 			this.#resetDrag();
-			$.removeClass(this.#items, "carousel-item-next carousel-item-prev");
+			src_default.removeClass(this.#items, "carousel-item-next carousel-item-prev");
 			this.#clearTimer();
 			this.#items = null;
 			super.dispose();
@@ -8255,7 +8260,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				const previousKey = this.#rtl ? "ArrowRight" : "ArrowLeft";
 				this.listen(this.node, "keydown.ui.carousel", (event) => {
 					const target = event.target;
-					if ($.is(target, "input, select")) return;
+					if (src_default.is(target, "input, select")) return;
 					if (!["ArrowLeft", "ArrowRight"].includes(event.code)) return;
 					event.preventDefault();
 					if (event.code === previousKey) this.prev();
@@ -8278,10 +8283,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				let progress;
 				let direction;
 				const downHandler = (event) => {
-					if (event.button || this.#sliding || !$.is(event.target, ":disabled, .disabled") && ($.is(event.target, "[data-ui-slide-to], [data-ui-slide], a, button, input, textarea, select") || $.closest(event.target, "[data-ui-slide], a, button", (parent) => $.isSame(parent, this.node) || $.is(parent, ":disabled, .disabled")).length)) return false;
+					if (event.button || this.#sliding || !src_default.is(event.target, ":disabled, .disabled") && (src_default.is(event.target, "[data-ui-slide-to], [data-ui-slide], a, button, input, textarea, select") || src_default.closest(event.target, "[data-ui-slide], a, button", (parent) => src_default.isSame(parent, this.node) || src_default.is(parent, ":disabled, .disabled")).length)) return false;
 					this.#clearTimer();
 					this.#sliding = true;
-					$.addClass(this.node, "carousel-dragging");
+					src_default.addClass(this.node, "carousel-dragging");
 					startX = getPosition(event).x;
 					index = null;
 					progress = 0;
@@ -8290,7 +8295,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				const moveHandler = (event) => {
 					if (!this.node || !this.#sliding) return;
 					const currentX = getPosition(event).x;
-					const scrollX = $.width(this.node) / 2;
+					const scrollX = src_default.width(this.node) / 2;
 					if (!Number.isFinite(scrollX) || scrollX <= 0) {
 						this.#resetDrag();
 						this.#setTimer();
@@ -8298,8 +8303,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					}
 					let inlineDiffX = currentX - startX;
 					if (this.#rtl) inlineDiffX *= -1;
-					if (!this.options.wrap) inlineDiffX = $._clamp(inlineDiffX, -(this.#items.length - 1 - this.#index) * scrollX, this.#index * scrollX);
-					progress = $._map(Math.abs(inlineDiffX), 0, scrollX, 0, 1);
+					if (!this.options.wrap) inlineDiffX = src_default._clamp(inlineDiffX, -(this.#items.length - 1 - this.#index) * scrollX, this.#index * scrollX);
+					progress = src_default._map(Math.abs(inlineDiffX), 0, scrollX, 0, 1);
 					do {
 						const lastIndex = index;
 						if (inlineDiffX < 0) index = this.#index + 1;
@@ -8339,7 +8344,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					const completed = progress > .25;
 					const progressRemaining = completed ? 1 - progress : progress;
 					try {
-						this.#releaseTransitionScale = $.setStyleLock(this.node, "--ui-carousel-transition-scale", progressRemaining);
+						this.#releaseTransitionScale = src_default.setStyleLock(this.node, "--ui-carousel-transition-scale", progressRemaining);
 					} catch (error) {
 						this.#resetDrag();
 						this.#setTimer();
@@ -8353,10 +8358,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					const { enter, exit } = getTransitionClasses(direction);
 					const transitionClass = completed ? exit : enter;
 					index = null;
-					$.addClass(nodeOut, transitionClass);
-					$.removeClass(this.node, "carousel-dragging");
-					$.css(nodeIn, "transform");
-					$.setStyle([nodeIn, nodeOut], { transform: "" });
+					src_default.addClass(nodeOut, transitionClass);
+					src_default.removeClass(this.node, "carousel-dragging");
+					src_default.css(nodeIn, "transform");
+					src_default.setStyle([nodeIn, nodeOut], { transform: "" });
 					Promise.all([waitForTransition(nodeIn, ["transform"], {
 						carousel: this.node,
 						index: this.#index,
@@ -8364,13 +8369,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 						transitionClass
 					}), waitForTransition(nodeOut, ["transform"])]).then(([{ carousel, index, transitionClass }, { node: nodeOut }]) => {
 						if (!this.node) return;
-						$.removeClass(nodeOut, transitionClass);
+						src_default.removeClass(nodeOut, transitionClass);
 						this.#resetDrag();
 						updateIndicators(carousel, index);
 						this.#setTimer();
 					});
 				};
-				const dragHandler = $.mouseDragFactory(downHandler, moveHandler, upHandler);
+				const dragHandler = src_default.mouseDragFactory(downHandler, moveHandler, upHandler);
 				this.listen(this.node, "mousedown.ui.carousel touchstart.ui.carousel", dragHandler);
 			}
 		}
@@ -8380,7 +8385,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		#resetDrag() {
 			for (const node of this.#styleLocks.keys()) this.#resetStyles(node);
 			this.#releaseTransitionScale?.();
-			$.removeClass(this.node, "carousel-dragging");
+			src_default.removeClass(this.node, "carousel-dragging");
 			this.#releaseTransitionScale = null;
 			this.#sliding = false;
 		}
@@ -8402,8 +8407,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		#setIndex(index) {
 			const oldIndex = this.#index;
 			this.#index = index;
-			$.addClass(this.#items[this.#index], "active");
-			$.removeClass(this.#items[oldIndex], "active");
+			src_default.addClass(this.#items[this.#index], "active");
+			src_default.removeClass(this.#items[oldIndex], "active");
 			return oldIndex;
 		}
 		/**
@@ -8418,8 +8423,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				this.#styleLocks.set(node, locks);
 			}
 			try {
-				for (const [property, value] of Object.entries(styles)) if (locks.has(property)) $.setStyle(node, { [property]: value });
-				else locks.set(property, $.setStyleLock(node, property, value));
+				for (const [property, value] of Object.entries(styles)) if (locks.has(property)) src_default.setStyle(node, { [property]: value });
+				else locks.set(property, src_default.setStyleLock(node, property, value));
 			} catch (error) {
 				this.#resetDrag();
 				this.#setTimer();
@@ -8431,7 +8436,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		*/
 		#setTimer() {
 			if (this.#items.length < 2 || this.#timer || this.#paused || this.#mousePaused || this.#sliding) return;
-			const interval = $.getDataset(this.#items[this.#index], "uiInterval");
+			const interval = src_default.getDataset(this.#items[this.#index], "uiInterval");
 			this.#timer = setTimeout(() => {
 				this.#timer = null;
 				this.cycle();
@@ -8456,28 +8461,28 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				from: this.#index,
 				to: index
 			};
-			if (!$.triggerOne(this.node, "slide.ui.carousel", { data: eventData })) return;
+			if (!src_default.triggerOne(this.node, "slide.ui.carousel", { data: eventData })) return;
 			this.#clearTimer();
 			this.#sliding = true;
 			const nodeIn = this.#items[index];
 			const nodeOut = this.#items[this.#index];
 			const { enter, exit } = getTransitionClasses(direction);
-			$.addClass(nodeIn, enter);
-			$.css(nodeIn, "transform");
+			src_default.addClass(nodeIn, enter);
+			src_default.css(nodeIn, "transform");
 			this.#setIndex(index);
-			$.addClass(nodeOut, exit);
-			$.removeClass(nodeIn, enter);
+			src_default.addClass(nodeOut, exit);
+			src_default.removeClass(nodeIn, enter);
 			Promise.all([waitForTransition(nodeIn, ["transform"], {
 				carousel: this.node,
 				index: this.#index,
 				transitionClass: exit
 			}), waitForTransition(nodeOut, ["transform"])]).then(([{ carousel, index, transitionClass }, { node: nodeOut }]) => {
 				if (!this.node) return;
-				$.removeClass(nodeOut, transitionClass);
+				src_default.removeClass(nodeOut, transitionClass);
 				updateIndicators(carousel, index);
 				this.#sliding = false;
 				this.#setTimer();
-				$.triggerEvent(carousel, "slid.ui.carousel", { data: eventData });
+				src_default.triggerEvent(carousel, "slid.ui.carousel", { data: eventData });
 			});
 		}
 		/**
@@ -8507,22 +8512,22 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // src/js/carousel/index.js
 	initComponent("carousel", Carousel);
-	$(() => {
-		const nodes = $.find("[data-ui-ride=\"carousel\"]");
+	src_default(() => {
+		const nodes = src_default.find("[data-ui-ride=\"carousel\"]");
 		for (const node of nodes) Carousel.init(node);
 	});
-	$.addEventDelegate(document, "click.ui.carousel", "[data-ui-slide]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.carousel", "[data-ui-slide]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".carousel");
 		const carousel = Carousel.init(target);
-		if ($.getDataset(event.currentTarget, "uiSlide") === "prev") carousel.prev();
+		if (src_default.getDataset(event.currentTarget, "uiSlide") === "prev") carousel.prev();
 		else carousel.next();
 	});
-	$.addEventDelegate(document, "click.ui.carousel", "[data-ui-slide-to]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.carousel", "[data-ui-slide-to]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".carousel");
 		const carousel = Carousel.init(target);
-		const slideTo = $.getDataset(event.currentTarget, "uiSlideTo");
+		const slideTo = src_default.getDataset(event.currentTarget, "uiSlideTo");
 		carousel.show(slideTo);
 	});
 	var carousel_default = Carousel;
@@ -8534,7 +8539,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {'height'|'width'} The dimension.
 	*/
 	function getDimension(node) {
-		return $.hasClass(node, "collapse-horizontal") ? "width" : "height";
+		return src_default.hasClass(node, "collapse-horizontal") ? "width" : "height";
 	}
 
 // src/js/collapse/collapse.js
@@ -8559,11 +8564,11 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		constructor(node, options) {
 			super(node, options);
 			try {
-				this.#triggers = $.find("[data-ui-toggle=\"collapse\"]").filter((trigger) => {
+				this.#triggers = src_default.find("[data-ui-toggle=\"collapse\"]").filter((trigger) => {
 					const selector = getTargetSelector(trigger);
-					return selector && $.is(this.node, selector);
+					return selector && src_default.is(this.node, selector);
 				});
-				if (this.options.parent) this.#parent = $.closest(this.node, this.options.parent).shift();
+				if (this.options.parent) this.#parent = src_default.closest(this.node, this.options.parent).shift();
 			} catch (error) {
 				this.dispose();
 				throw error;
@@ -8572,10 +8577,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		/** @inheritdoc */
 		dispose() {
 			if (this.#transitioning) {
-				$.removeClass(this.node, "collapsing");
-				$.addClass(this.node, "collapse");
-				$.addClass(this.#triggers, "collapsed");
-				$.setAttribute(this.#triggers, { "aria-expanded": false });
+				src_default.removeClass(this.node, "collapsing");
+				src_default.addClass(this.node, "collapse");
+				src_default.addClass(this.#triggers, "collapsed");
+				src_default.setAttribute(this.#triggers, { "aria-expanded": false });
 			}
 			this.#releaseDimension?.();
 			this.#parent = null;
@@ -8588,80 +8593,80 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* Hides the collapsible element.
 		*/
 		hide() {
-			if (this.#transitioning || !$.hasClass(this.node, "show") || !$.triggerOne(this.node, "hide.ui.collapse")) return;
+			if (this.#transitioning || !src_default.hasClass(this.node, "show") || !src_default.triggerOne(this.node, "hide.ui.collapse")) return;
 			const dimension = getDimension(this.node);
-			const releaseDimension = $.setStyleLock(this.node, dimension, $.rect(this.node)[dimension]);
+			const releaseDimension = src_default.setStyleLock(this.node, dimension, src_default.rect(this.node)[dimension]);
 			this.#releaseDimension = releaseDimension;
 			this.#transitioning = true;
-			$.css(this.node, dimension);
-			$.addClass(this.node, "collapsing");
-			$.removeClass(this.node, "collapse show");
-			$.addClass(this.#triggers, "collapsed");
-			$.setStyle(this.node, { [dimension]: 0 });
+			src_default.css(this.node, dimension);
+			src_default.addClass(this.node, "collapsing");
+			src_default.removeClass(this.node, "collapse show");
+			src_default.addClass(this.#triggers, "collapsed");
+			src_default.setStyle(this.node, { [dimension]: 0 });
 			waitForTransition(this.node, [dimension], { triggers: this.#triggers }).then(({ node, triggers }) => {
 				if (!this.node) return;
-				$.removeClass(node, "collapsing");
-				$.addClass(node, "collapse");
+				src_default.removeClass(node, "collapsing");
+				src_default.addClass(node, "collapse");
 				this.#releaseDimension();
-				$.setAttribute(triggers, { "aria-expanded": false });
+				src_default.setAttribute(triggers, { "aria-expanded": false });
 				this.#releaseDimension = null;
 				this.#transitioning = false;
-				$.triggerEvent(node, "hidden.ui.collapse");
+				src_default.triggerEvent(node, "hidden.ui.collapse");
 			});
 		}
 		/**
 		* Shows the collapsible element.
 		*/
 		show() {
-			if (this.#transitioning || $.hasClass(this.node, "show")) return;
+			if (this.#transitioning || src_default.hasClass(this.node, "show")) return;
 			const collapses = [];
 			if (this.#parent) {
-				const siblings = $.find(".collapse.show, .collapsing", this.#parent);
+				const siblings = src_default.find(".collapse.show, .collapsing", this.#parent);
 				for (const sibling of siblings) {
 					const collapse = this.constructor.init(sibling);
-					if (!$.isSame(this.#parent, collapse.#parent)) continue;
+					if (!src_default.isSame(this.#parent, collapse.#parent)) continue;
 					if (collapse.#transitioning) return;
 					collapses.push(collapse);
 				}
 			}
-			if (!$.triggerOne(this.node, "show.ui.collapse")) return;
+			if (!src_default.triggerOne(this.node, "show.ui.collapse")) return;
 			for (const collapse of collapses) collapse.hide();
 			const dimension = getDimension(this.node);
-			const releaseDimension = $.setStyleLock(this.node, dimension, 0);
+			const releaseDimension = src_default.setStyleLock(this.node, dimension, 0);
 			this.#releaseDimension = releaseDimension;
 			this.#transitioning = true;
-			$.removeClass(this.node, "collapse");
-			$.addClass(this.node, "collapsing");
-			$.removeClass(this.#triggers, "collapsed");
-			const size = $[dimension](this.node, { boxSize: $.SCROLL_BOX });
-			$.setStyle(this.node, { [dimension]: size });
+			src_default.removeClass(this.node, "collapse");
+			src_default.addClass(this.node, "collapsing");
+			src_default.removeClass(this.#triggers, "collapsed");
+			const size = src_default[dimension](this.node, { boxSize: src_default.SCROLL_BOX });
+			src_default.setStyle(this.node, { [dimension]: size });
 			waitForTransition(this.node, [dimension], { triggers: this.#triggers }).then(({ node, triggers }) => {
 				if (!this.node) return;
-				$.removeClass(node, "collapsing");
-				$.addClass(node, "collapse show");
+				src_default.removeClass(node, "collapsing");
+				src_default.addClass(node, "collapse show");
 				this.#releaseDimension();
-				$.setAttribute(triggers, { "aria-expanded": true });
+				src_default.setAttribute(triggers, { "aria-expanded": true });
 				this.#releaseDimension = null;
 				this.#transitioning = false;
-				$.triggerEvent(node, "shown.ui.collapse");
+				src_default.triggerEvent(node, "shown.ui.collapse");
 			});
 		}
 		/**
 		* Toggles the collapsible element.
 		*/
 		toggle() {
-			if ($.hasClass(this.node, "show")) this.hide();
+			if (src_default.hasClass(this.node, "show")) this.hide();
 			else this.show();
 		}
 	};
 
 // src/js/collapse/index.js
 	initComponent("collapse", Collapse);
-	$.addEventDelegate(document, "click.ui.collapse", "[data-ui-toggle=\"collapse\"]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.collapse", "[data-ui-toggle=\"collapse\"]", (event) => {
 		event.preventDefault();
 		const selector = getTargetSelector(event.currentTarget);
-		const collapses = $.find(selector).map((target) => Collapse.init(target));
-		const show = !collapses.some((collapse) => $.hasClass(collapse.node, "show"));
+		const collapses = src_default.find(selector).map((target) => Collapse.init(target));
+		const show = !collapses.some((collapse) => src_default.hasClass(collapse.node, "show"));
 		for (const collapse of collapses) if (show) collapse.show();
 		else collapse.hide();
 	});
@@ -8670,10 +8675,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 // src/js/helpers/click-target.js
 /** @type {EventTarget|null|undefined} */
 	var clickTarget;
-	$.addEvent(window$1, "mousedown.ui", (event) => {
+	src_default.addEvent(window$1, "mousedown.ui", (event) => {
 		clickTarget = event.target;
 	}, { capture: true });
-	$.addEvent(window$1, "mouseup.ui", () => {
+	src_default.addEvent(window$1, "mouseup.ui", () => {
 		setTimeout(() => {
 			clickTarget = null;
 		}, 0);
@@ -8703,13 +8708,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @throws {Error} If a style lock cannot be acquired.
 	*/
 	function lockStyles(nodes, styles) {
-		nodes = $(nodes).get();
+		nodes = src_default(nodes).get();
 		const releases = [];
 		const release = () => {
 			while (releases.length) releases.pop()();
 		};
 		try {
-			for (const [property, value] of Object.entries(styles)) releases.push($.setStyleLock(nodes, property, value));
+			for (const [property, value] of Object.entries(styles)) releases.push(src_default.setStyleLock(nodes, property, value));
 		} catch (error) {
 			release();
 			throw error;
@@ -8723,7 +8728,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function lockStylesCounterFactory() {
 		const locks = /* @__PURE__ */ new WeakMap();
 		return (nodes, styles) => {
-			nodes = $._unique($(nodes).get());
+			nodes = src_default._unique(src_default(nodes).get());
 			const acquired = [];
 			const release = () => {
 				while (acquired.length) {
@@ -8738,7 +8743,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					let lock = locks.get(node);
 					if (!lock) {
 						lock = {
-							release: lockStyles(node, $._isFunction(styles) ? styles(node) : styles),
+							release: lockStyles(node, src_default._isFunction(styles) ? styles(node) : styles),
 							count: 0
 						};
 						locks.set(node, lock);
@@ -8777,16 +8782,16 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function calculateScrollbarSize() {
 		if (scrollbarSize !== void 0) return scrollbarSize;
-		const div = $.create("div", { style: {
+		const div = src_default.create("div", { style: {
 			width: "100px",
 			height: "100px",
 			overflow: "scroll",
 			position: "absolute",
 			top: "-9999px"
 		} });
-		$.append(document.body, div);
-		scrollbarSize = $.getProperty(div, "offsetWidth") - $.width(div);
-		$.detach(div);
+		src_default.append(document.body, div);
+		scrollbarSize = src_default.getProperty(div, "offsetWidth") - src_default.width(div);
+		src_default.detach(div);
 		return scrollbarSize;
 	}
 	/**
@@ -8799,8 +8804,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function getScrollbarSize(node = window$1, scrollNode = document, axis) {
 		if (scrollbarSize === 0) return 0;
 		const method = axis === "x" ? "width" : "height";
-		const size = $[method](node);
-		if ($[method](scrollNode, { boxSize: $.SCROLL_BOX }) > size) return calculateScrollbarSize();
+		const size = src_default[method](node);
+		if (src_default[method](scrollNode, { boxSize: src_default.SCROLL_BOX }) > size) return calculateScrollbarSize();
 		return 0;
 	}
 	/**
@@ -8810,8 +8815,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {BoundingRect} The visible bounding rectangle.
 	*/
 	function getScrollContainer(node, scrollNode) {
-		const isWindow = $._isWindow(node);
-		const rect = isWindow ? getWindowContainer(node) : $.rect(node, { offset: true });
+		const isWindow = src_default._isWindow(node);
+		const rect = isWindow ? getWindowContainer(node) : src_default.rect(node, { offset: true });
 		const scrollSizeX = getScrollbarSize(node, scrollNode, "x");
 		const scrollSizeY = getScrollbarSize(node, scrollNode, "y");
 		if (scrollSizeX) {
@@ -8830,10 +8835,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {BoundingRect} The window bounding rectangle.
 	*/
 	function getWindowContainer(node) {
-		const scrollX = $.getScrollX(node);
-		const scrollY = $.getScrollY(node);
-		const width = $.width(node);
-		const height = $.height(node);
+		const scrollX = src_default.getScrollX(node);
+		const scrollY = src_default.getScrollY(node);
+		const width = src_default.width(node);
+		const height = src_default.height(node);
 		return {
 			x: scrollX,
 			y: scrollY,
@@ -8863,9 +8868,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @throws {Error} If a padding lock cannot be acquired. Earlier acquisitions are rolled back.
 	*/
 	function lockScrollPadding(nodes) {
-		nodes = $._unique(nodes);
+		nodes = src_default._unique(nodes);
 		const scrollSizeY = nodes.length ? getScrollbarSize(window$1, document, "y") : 0;
-		return scrollPaddingCounter(nodes, (node) => scrollSizeY ? { "padding-right": `${scrollSizeY + Number.parseInt($.css(node, "paddingRight"))}px` } : {});
+		return scrollPaddingCounter(nodes, (node) => scrollSizeY ? { "padding-right": `${scrollSizeY + Number.parseInt(src_default.css(node, "paddingRight"))}px` } : {});
 	}
 
 // src/js/popper/helpers.js
@@ -8882,17 +8887,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function addPopper(popper) {
 		poppers.add(popper);
 		if (running$1) return;
-		resizeHandler = $.debounce(() => {
+		resizeHandler = src_default.debounce(() => {
 			for (const popper of poppers) popper.update();
 		});
-		$.addEvent(window$1, "resize.ui.popper", resizeHandler);
-		scrollHandler = $.debounce((event) => {
+		src_default.addEvent(window$1, "resize.ui.popper", resizeHandler);
+		scrollHandler = src_default.debounce((event) => {
 			for (const popper of poppers) {
 				if (!popper.shouldUpdateForScroll(event.target)) continue;
 				popper.update();
 			}
 		});
-		$.addEvent(document, "scroll.ui.popper", scrollHandler, {
+		src_default.addEvent(document, "scroll.ui.popper", scrollHandler, {
 			capture: true,
 			passive: true
 		});
@@ -8959,8 +8964,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function removePopper(popper) {
 		poppers.delete(popper);
 		if (poppers.size) return;
-		if (resizeHandler) $.removeEvent(window$1, "resize.ui.popper", resizeHandler);
-		if (scrollHandler) $.removeEvent(document, "scroll.ui.popper", scrollHandler);
+		if (resizeHandler) src_default.removeEvent(window$1, "resize.ui.popper", resizeHandler);
+		if (scrollHandler) src_default.removeEvent(document, "scroll.ui.popper", scrollHandler);
 		resizeHandler = null;
 		running$1 = false;
 		scrollHandler = null;
@@ -8975,15 +8980,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	*/
 	function updateArrow(popper, placement, position, rtl, referenceBox) {
 		const physicalPlacement = getPhysicalPlacement(placement, rtl);
-		$.setStyle(popper.options.arrow, {
+		src_default.setStyle(popper.options.arrow, {
 			position: "absolute",
 			top: "",
 			right: "",
 			bottom: "",
 			left: ""
 		});
-		const nodeBox = $.rect(popper.node, { offset: true });
-		const arrowBox = $.rect(popper.options.arrow, { offset: true });
+		const nodeBox = src_default.rect(popper.node, { offset: true });
+		const arrowBox = src_default.rect(popper.options.arrow, { offset: true });
 		const arrowStyles = {};
 		if (["top", "bottom"].includes(physicalPlacement)) {
 			const arrowPlacement = physicalPlacement === "top" ? "bottom" : "top";
@@ -9002,7 +9007,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			offset = Math.round(offset);
 			min = Math.round(min);
 			max = Math.round(max);
-			arrowStyles.left = $._clamp(offset, min, max);
+			arrowStyles.left = src_default._clamp(offset, min, max);
 		} else {
 			const arrowPlacement = physicalPlacement === "right" ? "left" : "right";
 			arrowStyles[arrowPlacement] = -Math.floor(arrowBox.width);
@@ -9019,9 +9024,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			offset = Math.round(offset);
 			min = Math.round(min);
 			max = Math.round(max);
-			arrowStyles.top = $._clamp(offset, min, max);
+			arrowStyles.top = src_default._clamp(offset, min, max);
 		}
-		$.setStyle(popper.options.arrow, arrowStyles);
+		src_default.setStyle(popper.options.arrow, arrowStyles);
 	}
 
 // src/js/popper/top-layer.js
@@ -9031,7 +9036,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {(() => void)|null} Releases the top layer, or null if regular rendering is needed.
 	*/
 	function openTopLayer(node) {
-		if (typeof node.showPopover !== "function" || typeof node.hidePopover !== "function" || node.hasAttribute("popover") || !$.isConnected(node)) return null;
+		if (typeof node.showPopover !== "function" || typeof node.hidePopover !== "function" || node.hasAttribute("popover") || !src_default.isConnected(node)) return null;
 		node.setAttribute("popover", "manual");
 		try {
 			node.showPopover();
@@ -9116,8 +9121,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		constructor(node, options) {
 			super(node, options);
 			try {
-				this.#rtl = $.css(this.options.reference, "direction") === "rtl";
-				this.#placements = new Map([this.node, this.options.reference].map((node) => [node, $.getAttribute(node, "data-ui-placement")]));
+				this.#rtl = src_default.css(this.options.reference, "direction") === "rtl";
+				this.#placements = new Map([this.node, this.options.reference].map((node) => [node, src_default.getAttribute(node, "data-ui-placement")]));
 				this.#releaseStyles = lockStyles(this.node, {
 					position: "absolute",
 					top: 0,
@@ -9144,8 +9149,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		/** @inheritdoc */
 		dispose() {
 			if (!this.node) return;
-			for (const [node, value] of this.#placements) if (value === null) $.removeAttribute(node, "data-ui-placement");
-			else $.setAttribute(node, { "data-ui-placement": value });
+			for (const [node, value] of this.#placements) if (value === null) src_default.removeAttribute(node, "data-ui-placement");
+			else src_default.setAttribute(node, { "data-ui-placement": value });
 			this.#placements.clear();
 			this.#releaseTopLayer?.();
 			this.#releaseArrowStyles?.();
@@ -9162,31 +9167,31 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {boolean} Whether the popper should update.
 		*/
 		shouldUpdateForScroll(target) {
-			return $._isDocument(target) || $.hasDescendant(target, this.node) || $.hasDescendant(target, this.options.reference);
+			return src_default._isDocument(target) || src_default.hasDescendant(target, this.node) || src_default.hasDescendant(target, this.options.reference);
 		}
 		/**
 		* Updates the popper position.
 		*/
 		update() {
-			if (!$.isConnected(this.node)) return;
+			if (!src_default.isConnected(this.node)) return;
 			if (this.#releaseTopLayer && !this.node.matches(":popover-open")) {
 				this.#releaseTopLayer();
 				this.#releaseTopLayer = openTopLayer(this.node);
 			}
-			if (!$.isVisible(this.node)) return;
-			$.setStyle(this.node, { transform: "" });
+			if (!src_default.isVisible(this.node)) return;
+			src_default.setStyle(this.node, { transform: "" });
 			if (this.options.beforeUpdate) this.options.beforeUpdate(this.node, this.options.reference);
-			const nodeBox = $.rect(this.node, { offset: true });
-			const referenceBox = $.rect(this.options.reference, { offset: true });
+			const nodeBox = src_default.rect(this.node, { offset: true });
+			const referenceBox = src_default.rect(this.options.reference, { offset: true });
 			const windowBox = getScrollContainer(window$1, document);
-			const positionParent = this.#releaseTopLayer ? null : $.offsetParent(this.node);
-			const scrollParent = positionParent ? $.closest(this.node, (parent) => ($.isSame(parent, positionParent) || $.hasDescendant(parent, positionParent)) && [
+			const positionParent = this.#releaseTopLayer ? null : src_default.offsetParent(this.node);
+			const scrollParent = positionParent ? src_default.closest(this.node, (parent) => (src_default.isSame(parent, positionParent) || src_default.hasDescendant(parent, positionParent)) && [
 				"overflow",
 				"overflowX",
 				"overflowY"
-			].some((property) => ["auto", "scroll"].includes($.css(parent, property))), document.body).shift() : null;
+			].some((property) => ["auto", "scroll"].includes(src_default.css(parent, property))), document.body).shift() : null;
 			const scrollBox = scrollParent ? getScrollContainer(scrollParent, scrollParent) : null;
-			const containerBox = this.options.container ? $.rect(this.options.container, { offset: true }) : null;
+			const containerBox = this.options.container ? src_default.rect(this.options.container, { offset: true }) : null;
 			const minimumBox = { ...windowBox };
 			if (scrollBox) {
 				minimumBox.top = Math.max(minimumBox.top, scrollBox.top);
@@ -9208,14 +9213,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			}
 			const placement = this.options.fixed && this.options.placement !== "auto" ? this.options.placement : getPopperPlacement(nodeBox, referenceBox, minimumBox, this.options.placement, this.options.spacing + 2, this.#rtl);
 			const physicalPlacement = getPhysicalPlacement(placement, this.#rtl);
-			$.setDataset(this.options.reference, { uiPlacement: placement });
-			$.setDataset(this.node, { uiPlacement: placement });
+			src_default.setDataset(this.options.reference, { uiPlacement: placement });
+			src_default.setDataset(this.node, { uiPlacement: placement });
 			const position = this.options.position;
 			const offset = {
 				x: Math.round(referenceBox.x),
 				y: Math.round(referenceBox.y)
 			};
-			const positionBox = positionParent && !$.isSame(positionParent, document.body) ? $.rect(positionParent, { offset: true }) : null;
+			const positionBox = positionParent && !src_default.isSame(positionParent, document.body) ? src_default.rect(positionParent, { offset: true }) : null;
 			if (positionBox) {
 				offset.x -= Math.round(positionBox.x);
 				offset.y -= Math.round(positionBox.y);
@@ -9233,8 +9238,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				if (position === "center") offset.y -= Math.round(deltaY / 2);
 				else if (position === "end") offset.y -= deltaY;
 			}
-			offset.x -= Number.parseInt($.css(this.node, "marginLeft"));
-			offset.y -= Number.parseInt($.css(this.node, "marginTop"));
+			offset.x -= Number.parseInt(src_default.css(this.node, "marginLeft"));
+			offset.y -= Number.parseInt(src_default.css(this.node, "marginTop"));
 			if (["left", "right"].includes(physicalPlacement)) {
 				let offsetY = offset.y;
 				let refTop = referenceBox.top;
@@ -9271,10 +9276,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			offset.x = Math.round(offset.x);
 			offset.y = Math.round(offset.y);
 			if (positionBox) {
-				offset.x += $.getScrollX(positionParent);
-				offset.y += $.getScrollY(positionParent);
+				offset.x += src_default.getScrollX(positionParent);
+				offset.y += src_default.getScrollY(positionParent);
 			}
-			$.setStyle(this.node, { transform: `translate3d(${offset.x}px , ${offset.y}px , 0)` });
+			src_default.setStyle(this.node, { transform: `translate3d(${offset.x}px , ${offset.y}px , 0)` });
 			if (this.options.arrow) updateArrow(this, placement, position, this.#rtl, referenceBox);
 			if (this.options.afterUpdate) this.options.afterUpdate(this.node, this.options.reference, placement, position);
 		}
@@ -9322,12 +9327,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			super(node, options);
 			try {
 				this.#display = this.options.display;
-				this.#menuNode = $.next(this.node, ".dropdown-menu").shift();
+				this.#menuNode = src_default.next(this.node, ".dropdown-menu").shift();
 				if (this.options.reference) {
-					if (this.options.reference === "parent") this.#referenceNode = $.parent(this.node).shift();
-					else this.#referenceNode = $._isString(this.options.reference) ? $.findOne(this.options.reference) : this.options.reference;
+					if (this.options.reference === "parent") this.#referenceNode = src_default.parent(this.node).shift();
+					else this.#referenceNode = src_default._isString(this.options.reference) ? src_default.findOne(this.options.reference) : this.options.reference;
 				} else this.#referenceNode = this.node;
-				if (this.#display !== "static" && $.closest(this.node, ".navbar-nav").length) this.#display = "static";
+				if (this.#display !== "static" && src_default.closest(this.node, ".navbar-nav").length) this.#display = "static";
 			} catch (error) {
 				this.dispose();
 				throw error;
@@ -9339,13 +9344,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {boolean} Whether the target is inside the menu.
 		*/
 		containsMenuTarget(target) {
-			return $.containsNode(this.#menuNode, target);
+			return src_default.containsNode(this.#menuNode, target);
 		}
 		/** @inheritdoc */
 		dispose() {
 			if (this.#popper) this.#popper.dispose();
 			this.#releaseDisplay?.();
-			if (this.#transitioning) $.setAttribute(this.node, { "aria-expanded": $.hasClass(this.#menuNode, "show") });
+			if (this.#transitioning) src_default.setAttribute(this.node, { "aria-expanded": src_default.hasClass(this.#menuNode, "show") });
 			this.#menuNode = null;
 			this.#popper = null;
 			this.#referenceNode = null;
@@ -9357,27 +9362,27 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* Focuses the first enabled dropdown item.
 		*/
 		focusFirstItem() {
-			const focusNode = $.findOne(".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])", this.#menuNode);
-			$.focus(focusNode);
+			const focusNode = src_default.findOne(".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])", this.#menuNode);
+			src_default.focus(focusNode);
 		}
 		/**
 		* Hides the dropdown menu.
 		*/
 		hide() {
-			if (this.#transitioning || !$.hasClass(this.#menuNode, "show") || !$.triggerOne(this.node, "hide.ui.dropdown")) return;
-			const releaseDisplay = $.setStyleLock(this.#menuNode, "display", "block");
+			if (this.#transitioning || !src_default.hasClass(this.#menuNode, "show") || !src_default.triggerOne(this.node, "hide.ui.dropdown")) return;
+			const releaseDisplay = src_default.setStyleLock(this.#menuNode, "display", "block");
 			this.#releaseDisplay = releaseDisplay;
 			this.#transitioning = true;
-			$.removeClass(this.#menuNode, "show");
+			src_default.removeClass(this.#menuNode, "show");
 			waitForTransition(this.#menuNode, ["opacity"], { toggle: this.node }).then(({ toggle }) => {
 				if (!this.node) return;
 				if (this.#popper) this.#popper.dispose();
 				this.#releaseDisplay();
-				$.setAttribute(toggle, { "aria-expanded": false });
+				src_default.setAttribute(toggle, { "aria-expanded": false });
 				this.#popper = null;
 				this.#releaseDisplay = null;
 				this.#transitioning = false;
-				$.triggerEvent(toggle, "hidden.ui.dropdown");
+				src_default.triggerEvent(toggle, "hidden.ui.dropdown");
 			});
 		}
 		/**
@@ -9389,14 +9394,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			const autoClose = this.options.autoClose;
 			if (autoClose === false || target === this.node) return false;
 			if (!this.containsMenuTarget(target)) return autoClose !== "inside";
-			return autoClose !== "outside" && !$.is(target, "form, input, textarea, select, option");
+			return autoClose !== "outside" && !src_default.is(target, "form, input, textarea, select, option");
 		}
 		/**
 		* Shows the dropdown menu.
 		*/
 		show() {
-			if (this.#transitioning || $.hasClass(this.#menuNode, "show") || !$.triggerOne(this.node, "show.ui.dropdown")) return;
-			const releaseDisplay = supportsStartingStyle ? null : $.setStyleLock(this.#menuNode, "display", "block");
+			if (this.#transitioning || src_default.hasClass(this.#menuNode, "show") || !src_default.triggerOne(this.node, "show.ui.dropdown")) return;
+			const releaseDisplay = supportsStartingStyle ? null : src_default.setStyleLock(this.#menuNode, "display", "block");
 			const transition = showWithFade(this.#menuNode, { toggle: this.node });
 			releaseDisplay?.();
 			this.#transitioning = true;
@@ -9410,7 +9415,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					minContact: this.options.minContact
 				});
 			} catch (error) {
-				$.removeClass(this.#menuNode, "show");
+				src_default.removeClass(this.#menuNode, "show");
 				this.#transitioning = false;
 				throw error;
 			}
@@ -9419,16 +9424,16 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			});
 			transition.then(({ toggle }) => {
 				if (!this.node) return;
-				$.setAttribute(toggle, { "aria-expanded": true });
+				src_default.setAttribute(toggle, { "aria-expanded": true });
 				this.#transitioning = false;
-				$.triggerEvent(toggle, "shown.ui.dropdown");
+				src_default.triggerEvent(toggle, "shown.ui.dropdown");
 			});
 		}
 		/**
 		* Toggles the dropdown menu.
 		*/
 		toggle() {
-			if ($.hasClass(this.#menuNode, "show")) this.hide();
+			if (src_default.hasClass(this.#menuNode, "show")) this.hide();
 			else this.show();
 		}
 		/**
@@ -9441,12 +9446,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 
 // src/js/dropdown/index.js
 	initComponent("dropdown", Dropdown);
-	$.addEventDelegate(document, "click.ui.dropdown keydown.ui.dropdown", "[data-ui-toggle=\"dropdown\"]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.dropdown keydown.ui.dropdown", "[data-ui-toggle=\"dropdown\"]", (event) => {
 		if (event.code && event.code !== "Space") return;
 		event.preventDefault();
 		Dropdown.init(event.currentTarget).toggle();
 	});
-	$.addEventDelegate(document, "keydown.ui.dropdown", "[data-ui-toggle=\"dropdown\"]", (event) => {
+	src_default.addEventDelegate(document, "keydown.ui.dropdown", "[data-ui-toggle=\"dropdown\"]", (event) => {
 		switch (event.code) {
 			case "ArrowDown":
 			case "ArrowUp": {
@@ -9459,36 +9464,36 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			}
 		}
 	});
-	$.addEventDelegate(document, "keydown.ui.dropdown", ".dropdown-menu.show .dropdown-item", (event) => {
+	src_default.addEventDelegate(document, "keydown.ui.dropdown", ".dropdown-menu.show .dropdown-item", (event) => {
 		let focusNode;
 		switch (event.code) {
 			case "ArrowDown":
-				focusNode = $.nextAll(event.currentTarget, ".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])").shift();
+				focusNode = src_default.nextAll(event.currentTarget, ".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])").shift();
 				break;
 			case "ArrowUp":
-				focusNode = $.prevAll(event.currentTarget, ".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])").pop();
+				focusNode = src_default.prevAll(event.currentTarget, ".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])").pop();
 				break;
 			default: return;
 		}
 		event.preventDefault();
-		$.focus(focusNode);
+		src_default.focus(focusNode);
 	});
-	$.addEvent(document, "click.ui.dropdown", (event) => {
+	src_default.addEvent(document, "click.ui.dropdown", (event) => {
 		const target = getClickTarget(event);
-		const nodes = $.find(".dropdown-menu.show");
+		const nodes = src_default.find(".dropdown-menu.show");
 		for (const node of nodes) {
-			const toggle = $.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
+			const toggle = src_default.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
 			const dropdown = Dropdown.init(toggle);
 			if (!dropdown.shouldClose(target)) continue;
 			dropdown.hide();
 		}
 	}, { capture: true });
-	$.addEvent(document, "keydown.ui.dropdown", (event) => {
+	src_default.addEvent(document, "keydown.ui.dropdown", (event) => {
 		if (event.code !== "Escape") return;
 		let stopped = false;
-		const nodes = $.find(".dropdown-menu.show");
+		const nodes = src_default.find(".dropdown-menu.show");
 		for (const node of nodes) {
-			const toggle = $.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
+			const toggle = src_default.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
 			const dropdown = Dropdown.init(toggle);
 			if (!stopped) {
 				stopped = true;
@@ -9497,12 +9502,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			dropdown.hide();
 		}
 	}, { capture: true });
-	$.addEvent(document, "keyup.ui.dropdown", (event) => {
+	src_default.addEvent(document, "keyup.ui.dropdown", (event) => {
 		if (event.code !== "Tab") return;
 		let stopped = false;
-		const nodes = $.find(".dropdown-menu.show");
+		const nodes = src_default.find(".dropdown-menu.show");
 		for (const node of nodes) {
-			const toggle = $.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
+			const toggle = src_default.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
 			const dropdown = Dropdown.init(toggle);
 			if (dropdown.containsMenuTarget(event.target)) continue;
 			if (!stopped) {
@@ -9530,17 +9535,17 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		if (running) return;
 		focusinHandler = (event) => {
 			const activeTarget = [...focusTraps].pop().node;
-			if ($._isDocument(event.target) || $.isSame(activeTarget, event.target) || $.hasDescendant(activeTarget, event.target)) return;
-			const focusable = $.find("a, button, input, textarea, select, details, [tabindex], [contenteditable=\"true\"]", activeTarget).filter((node) => $.is(node, ":not(:disabled, .disabled)") && $.getAttribute(node, "tabindex") >= 0 && $.isVisible(node));
+			if (src_default._isDocument(event.target) || src_default.isSame(activeTarget, event.target) || src_default.hasDescendant(activeTarget, event.target)) return;
+			const focusable = src_default.find("a, button, input, textarea, select, details, [tabindex], [contenteditable=\"true\"]", activeTarget).filter((node) => src_default.is(node, ":not(:disabled, .disabled)") && src_default.getAttribute(node, "tabindex") >= 0 && src_default.isVisible(node));
 			const focusTarget = reverse ? focusable.pop() : focusable.shift();
-			$.focus(focusTarget || activeTarget);
+			src_default.focus(focusTarget || activeTarget);
 		};
-		$.addEvent(document, "focusin.ui.focustrap", focusinHandler, { capture: true });
+		src_default.addEvent(document, "focusin.ui.focustrap", focusinHandler, { capture: true });
 		keydownHandler = (event) => {
 			if (event.key !== "Tab") return;
 			reverse = event.shiftKey;
 		};
-		$.addEvent(document, "keydown.ui.focustrap", keydownHandler, { capture: true });
+		src_default.addEvent(document, "keydown.ui.focustrap", keydownHandler, { capture: true });
 		running = true;
 		reverse = false;
 	}
@@ -9551,8 +9556,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	function removeFocusTrap(focusTrap) {
 		focusTraps.delete(focusTrap);
 		if (focusTraps.size) return;
-		if (focusinHandler) $.removeEvent(document, "focusin.ui.focustrap", focusinHandler);
-		if (keydownHandler) $.removeEvent(document, "keydown.ui.focustrap", keydownHandler);
+		if (focusinHandler) src_default.removeEvent(document, "focusin.ui.focustrap", focusinHandler);
+		if (keydownHandler) src_default.removeEvent(document, "keydown.ui.focustrap", keydownHandler);
 		focusinHandler = null;
 		keydownHandler = null;
 		running = false;
@@ -9577,7 +9582,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		activate() {
 			if (this.#active) return;
 			addFocusTrap(this);
-			if (this.options.autoFocus) $.focus(this.node);
+			if (this.options.autoFocus) src_default.focus(this.node);
 			this.#active = true;
 		}
 		/**
@@ -9606,7 +9611,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {string} The comparable label.
 	*/
 	function label(item) {
-		return $._normalizeText(typeof item === "string" ? item : item.text);
+		return src_default._normalizeText(typeof item === "string" ? item : item.text);
 	}
 	/**
 	* Default search callbacks remain independently replaceable by each control.
@@ -9619,7 +9624,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {boolean} Whether the label contains the term.
 		*/
 		isMatch(item, term) {
-			return label(item).includes($._normalizeText(term));
+			return label(item).includes(src_default._normalizeText(term));
 		},
 		/**
 		* @param {MenuItem} a The first item.
@@ -9628,7 +9633,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {number} The order by position of the match, then label.
 		*/
 		sortResults(a, b, term) {
-			const query = $._normalizeText(term);
+			const query = src_default._normalizeText(term);
 			const left = label(a);
 			const right = label(b);
 			return left.indexOf(query) - right.indexOf(query) || left.localeCompare(right);
@@ -9644,7 +9649,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		search(items, term, control, callbacks = control?.options) {
 			const options = control?.options;
 			if (options && (options.isMatch !== menuSearch.isMatch || options.sortResults !== menuSearch.sortResults)) return items.filter((item) => callbacks.isMatch.call(control, item, term)).sort((a, b) => callbacks.sortResults.call(control, a, b, term));
-			const query = $._normalizeText(term);
+			const query = src_default._normalizeText(term);
 			const matches = [];
 			for (const item of items) {
 				const text = label(item);
@@ -9678,8 +9683,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		for (const key of Object.keys(popper_default.defaults)) if (key !== "reference" && settings[key] !== void 0) options[key] = settings[key];
 		if (settings.fullWidth) options.beforeUpdate = (node, anchor) => {
 			settings.beforeUpdate?.(node, anchor);
-			const inlineSize = `${$.rect(anchor).width}px`;
-			$.setStyle(node, {
+			const inlineSize = `${src_default.rect(anchor).width}px`;
+			src_default.setStyle(node, {
 				inlineSize,
 				minInlineSize: inlineSize,
 				maxInlineSize: inlineSize
@@ -9694,10 +9699,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {(item: HTMLElement) => void} focus The control's focus and ARIA update.
 	*/
 	function restoreMenuFocus(items, value, focus) {
-		const element = items.find((item) => $.getAttribute(item, "data-ui-value") === value);
+		const element = items.find((item) => src_default.getAttribute(item, "data-ui-value") === value);
 		if (element) {
 			focus(element);
-			$._callDomMethod(element, "scrollIntoView", { block: "nearest" });
+			src_default._callDomMethod(element, "scrollIntoView", { block: "nearest" });
 		}
 	}
 	/**
@@ -9705,20 +9710,20 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {HTMLInputElement} input The search field.
 	*/
 	function sizeInputToContent(input) {
-		if ($.css(input, "field-sizing") === "content") return;
-		const span = $.create("span", {
-			text: $.getValue(input),
+		if (src_default.css(input, "field-sizing") === "content") return;
+		const span = src_default.create("span", {
+			text: src_default.getValue(input),
 			style: {
 				position: "absolute",
 				visibility: "hidden",
-				font: $.css(input, "font"),
-				letterSpacing: $.css(input, "letterSpacing"),
+				font: src_default.css(input, "font"),
+				letterSpacing: src_default.css(input, "letterSpacing"),
 				whiteSpace: "pre"
 			}
 		});
-		$.append(input.ownerDocument.body, span);
-		$.setStyle(input, "width", `${$.width(span) + 2}px`);
-		$.remove(span);
+		src_default.append(input.ownerDocument.body, span);
+		src_default.setStyle(input, "width", `${src_default.width(span) + 2}px`);
+		src_default.remove(span);
 	}
 	/**
 	* Keeps a control highlighted while its menu or an internal control has focus.
@@ -9729,8 +9734,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {string} focusClass The active focus class.
 	*/
 	function syncMenuFocus(node, container, toggle, open, focusClass) {
-		const focused = !$.is(node, ":disabled") && (open || $.containsNode(container, node.ownerDocument.activeElement));
-		$[focused ? "addClass" : "removeClass"](toggle, focusClass);
+		const focused = !src_default.is(node, ":disabled") && (open || src_default.containsNode(container, node.ownerDocument.activeElement));
+		src_default[focused ? "addClass" : "removeClass"](toggle, focusClass);
 	}
 
 // src/js/helpers/provider.js
@@ -9752,15 +9757,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {number} index The zero-based stack index.
 	*/
 	function setStackIndex(modal, index) {
-		$.setStyle(modal.node, { zIndex: "" });
-		if (modal.backdrop) $.setStyle(modal.backdrop, { zIndex: "" });
+		src_default.setStyle(modal.node, { zIndex: "" });
+		if (modal.backdrop) src_default.setStyle(modal.backdrop, { zIndex: "" });
 		if (!index) return;
 		const stackOffset = index * 20;
-		const modalZIndex = Number($.css(modal.node, "zIndex")) + stackOffset;
-		$.setStyle(modal.node, { zIndex: modalZIndex });
+		const modalZIndex = Number(src_default.css(modal.node, "zIndex")) + stackOffset;
+		src_default.setStyle(modal.node, { zIndex: modalZIndex });
 		if (modal.backdrop) {
-			const backdropZIndex = Number($.css(modal.backdrop, "zIndex")) + stackOffset;
-			$.setStyle(modal.backdrop, { zIndex: backdropZIndex });
+			const backdropZIndex = Number(src_default.css(modal.backdrop, "zIndex")) + stackOffset;
+			src_default.setStyle(modal.backdrop, { zIndex: backdropZIndex });
 		}
 	}
 	/**
@@ -9768,7 +9773,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {HTMLElement[]} The ordered modal elements.
 	*/
 	function getModalStack() {
-		return $.find(".modal.show").sort((a, b) => Number($.css(a, "zIndex")) - Number($.css(b, "zIndex")));
+		return src_default.find(".modal.show").sort((a, b) => Number(src_default.css(a, "zIndex")) - Number(src_default.css(b, "zIndex")));
 	}
 
 // src/js/modal/modal.js
@@ -9809,7 +9814,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		constructor(node, options) {
 			super(node, options);
 			try {
-				this.#dialog = $.child(this.node, ".modal-dialog").shift();
+				this.#dialog = src_default.child(this.node, ".modal-dialog").shift();
 				if (this.options.show) this.show();
 				if (this.options.focus) this.#focusTrap = focus_trap_default.init(this.node);
 			} catch (error) {
@@ -9841,7 +9846,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {HTMLElement} target The interaction target.
 		*/
 		handleBackdrop(target) {
-			if (!this.options.backdrop || this.node !== target && $.hasDescendant(this.node, target)) return;
+			if (!this.options.backdrop || this.node !== target && src_default.hasDescendant(this.node, target)) return;
 			if (this.options.backdrop === "static") {
 				this.#zoom();
 				return;
@@ -9863,21 +9868,21 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* Hides the modal.
 		*/
 		hide() {
-			if (this.#transitioning || !$.hasClass(this.node, "show") || !$.triggerOne(this.node, "hide.ui.modal")) return;
+			if (this.#transitioning || !src_default.hasClass(this.node, "show") || !src_default.triggerOne(this.node, "hide.ui.modal")) return;
 			this.#transitioning = true;
 			this.#zooming = false;
-			$.removeClass(this.node, "modal-static");
+			src_default.removeClass(this.node, "modal-static");
 			if (this.#focusTrap) this.#focusTrap.deactivate();
-			$.addClass(this.node, "hiding");
-			$.removeClass(this.node, "show");
-			if (this.#backdrop) $.removeClass(this.#backdrop, "show");
+			src_default.addClass(this.node, "hiding");
+			src_default.removeClass(this.node, "show");
+			if (this.#backdrop) src_default.removeClass(this.#backdrop, "show");
 			const transitions = [waitForTransition(this.#dialog, ["opacity", "transform"])];
 			if (this.#backdrop) transitions.push(waitForTransition(this.#backdrop, ["opacity"]));
 			Promise.all(transitions).then(() => {
 				if (!this.node) return;
 				const modal = this.node;
 				this.#cleanup();
-				$.triggerEvent(modal, "hidden.ui.modal");
+				src_default.triggerEvent(modal, "hidden.ui.modal");
 			});
 		}
 		/**
@@ -9886,19 +9891,19 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		*/
 		show(relatedTarget) {
 			if (relatedTarget) this.#activeTarget = relatedTarget;
-			if (this.#transitioning || $.hasClass(this.node, "show") || !$.triggerOne(this.node, "show.ui.modal", { data: { relatedTarget: this.#activeTarget } })) return;
-			const stackSize = $.find(".modal:is(.show, .hiding)").length;
+			if (this.#transitioning || src_default.hasClass(this.node, "show") || !src_default.triggerOne(this.node, "show.ui.modal", { data: { relatedTarget: this.#activeTarget } })) return;
+			const stackSize = src_default.find(".modal:is(.show, .hiding)").length;
 			const scrollNodes = [
 				this.#dialog,
 				document.body,
-				...$.find(".fixed-top, .fixed-bottom")
+				...src_default.find(".fixed-top, .fixed-bottom")
 			];
 			const releaseScrollPadding = lockScrollPadding(scrollNodes);
 			let releaseScroll;
 			let releaseZIndex;
 			try {
 				releaseScroll = lockBodyScroll();
-				releaseZIndex = $.setStyleLock(this.node, "z-index", "");
+				releaseZIndex = src_default.setStyleLock(this.node, "z-index", "");
 			} catch (error) {
 				releaseScroll?.();
 				releaseScrollPadding();
@@ -9909,35 +9914,35 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			this.#releaseZIndex = releaseZIndex;
 			this.#shown = true;
 			this.#transitioning = true;
-			$.addClass(document.body, "modal-open");
+			src_default.addClass(document.body, "modal-open");
 			if (this.options.backdrop) {
-				this.#backdrop = $.create("div", { class: "modal-backdrop" });
-				$.append(document.body, this.#backdrop);
+				this.#backdrop = src_default.create("div", { class: "modal-backdrop" });
+				src_default.append(document.body, this.#backdrop);
 			}
 			setStackIndex(this, stackSize);
-			if (!supportsStartingStyle) $.css(this.#dialog, "opacity");
-			$.addClass(this.node, "show");
+			if (!supportsStartingStyle) src_default.css(this.#dialog, "opacity");
+			src_default.addClass(this.node, "show");
 			const transitions = [waitForTransition(this.#dialog, ["opacity", "transform"], { modal: this.node })];
 			if (this.#backdrop) {
-				$.addClass(this.#backdrop, "show");
+				src_default.addClass(this.#backdrop, "show");
 				transitions.push(waitForTransition(this.#backdrop, ["opacity"]));
 			}
 			Promise.all(transitions).then(([{ modal }]) => {
 				if (!this.node) return;
 				this.#transitioning = false;
-				$.setAttribute(modal, {
+				src_default.setAttribute(modal, {
 					"aria-hidden": false,
 					"aria-modal": true
 				});
 				if (this.#focusTrap) this.#focusTrap.activate();
-				$.triggerEvent(modal, "shown.ui.modal");
+				src_default.triggerEvent(modal, "shown.ui.modal");
 			});
 		}
 		/**
 		* Toggles the modal.
 		*/
 		toggle() {
-			if ($.hasClass(this.node, "show")) this.hide();
+			if (src_default.hasClass(this.node, "show")) this.hide();
 			else this.show();
 		}
 		/**
@@ -9945,19 +9950,19 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {boolean} [restoreFocus=true] Whether to restore focus to the active target.
 		*/
 		#cleanup(restoreFocus = true) {
-			$.removeClass(this.node, "hiding modal-static show");
-			$.setAttribute(this.node, {
+			src_default.removeClass(this.node, "hiding modal-static show");
+			src_default.setAttribute(this.node, {
 				"aria-hidden": true,
 				"aria-modal": false
 			});
 			this.#releaseScrollPadding?.();
 			this.#releaseZIndex?.();
-			if (this.#backdrop) $.remove(this.#backdrop);
+			if (this.#backdrop) src_default.remove(this.#backdrop);
 			const modals = getModalStack();
 			modals.forEach((node, index) => setStackIndex(Modal.init(node), index));
-			if (!modals.length) $.removeClass(document.body, "modal-open");
+			if (!modals.length) src_default.removeClass(document.body, "modal-open");
 			this.#releaseScroll?.();
-			if (restoreFocus && this.#activeTarget) $.focus(this.#activeTarget);
+			if (restoreFocus && this.#activeTarget) src_default.focus(this.#activeTarget);
 			this.#activeTarget = null;
 			this.#backdrop = null;
 			this.#releaseScrollPadding = null;
@@ -9973,10 +9978,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		#zoom() {
 			if (this.#transitioning || this.#zooming) return;
 			this.#zooming = true;
-			$.addClass(this.node, "modal-static");
+			src_default.addClass(this.node, "modal-static");
 			waitForTransition(this.#dialog, ["transform"], { modal: this.node }).then(({ modal, node }) => {
 				if (!this.node) return;
-				$.removeClass(modal, "modal-static");
+				src_default.removeClass(modal, "modal-static");
 				return waitForTransition(node, ["transform"]);
 			}).then(() => {
 				if (this.node) this.#zooming = false;
@@ -9995,26 +10000,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return node ? Modal.init(node) : null;
 	}
 	var openingClicks$1 = /* @__PURE__ */ new WeakMap();
-	$.addEventDelegate(document, "click.ui.modal", "[data-ui-toggle=\"modal\"]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.modal", "[data-ui-toggle=\"modal\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".modal");
 		const modal = Modal.init(target);
 		openingClicks$1.set(event, modal);
 		modal.show(event.currentTarget);
 	});
-	$.addEventDelegate(document, "click.ui.modal", "[data-ui-dismiss=\"modal\"]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.modal", "[data-ui-dismiss=\"modal\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".modal");
 		Modal.init(target).hide();
 	});
-	$.addEvent(window$1, "click.ui.modal", (event) => {
+	src_default.addEvent(window$1, "click.ui.modal", (event) => {
 		const target = getClickTarget(event);
-		if ($.is(target, "[data-ui-dismiss]")) return;
+		if (src_default.is(target, "[data-ui-dismiss]")) return;
 		const modal = getTopModal();
 		if (!modal || openingClicks$1.get(event) === modal) return;
 		modal.handleBackdrop(target);
 	});
-	$.addEvent(window$1, "keydown.ui.modal", (event) => {
+	src_default.addEvent(window$1, "keydown.ui.modal", (event) => {
 		if (event.code !== "Escape") return;
 		const modal = getTopModal();
 		if (!modal) return;
@@ -10075,7 +10080,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {HTMLElement} target The interaction target.
 		*/
 		handleBackdrop(target) {
-			if (!this.options.backdrop || this.options.backdrop === "static" || $.isSame(this.node, target) || $.hasDescendant(this.node, target)) return;
+			if (!this.options.backdrop || this.options.backdrop === "static" || src_default.isSame(this.node, target) || src_default.hasDescendant(this.node, target)) return;
 			this.hide();
 		}
 		/**
@@ -10088,15 +10093,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* Hides the offcanvas panel.
 		*/
 		hide() {
-			if (this.#transitioning || !$.hasClass(this.node, "show") || !$.triggerOne(this.node, "hide.ui.offcanvas")) return;
+			if (this.#transitioning || !src_default.hasClass(this.node, "show") || !src_default.triggerOne(this.node, "hide.ui.offcanvas")) return;
 			this.#transitioning = true;
 			if (this.#focusTrap) this.#focusTrap.deactivate();
-			$.addClass(this.node, "hiding");
+			src_default.addClass(this.node, "hiding");
 			waitForTransition(this.node, ["opacity", "transform"]).then(() => {
 				if (!this.node) return;
 				const offcanvas = this.node;
 				this.#cleanup();
-				$.triggerEvent(offcanvas, "hidden.ui.offcanvas");
+				src_default.triggerEvent(offcanvas, "hidden.ui.offcanvas");
 			});
 		}
 		/**
@@ -10105,8 +10110,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		*/
 		show(relatedTarget) {
 			if (relatedTarget) this.#activeTarget = relatedTarget;
-			if (this.#transitioning || $.hasClass(this.node, "show") || $.findOne(".offcanvas.show") || !$.triggerOne(this.node, "show.ui.offcanvas")) return;
-			const scrollNodes = this.options.scroll ? [] : [document.body, ...$.find(".fixed-top, .fixed-bottom")];
+			if (this.#transitioning || src_default.hasClass(this.node, "show") || src_default.findOne(".offcanvas.show") || !src_default.triggerOne(this.node, "show.ui.offcanvas")) return;
+			const scrollNodes = this.options.scroll ? [] : [document.body, ...src_default.find(".fixed-top, .fixed-bottom")];
 			const releaseScrollPadding = lockScrollPadding(scrollNodes);
 			if (!this.options.scroll) try {
 				this.#releaseScroll = lockBodyScroll();
@@ -10117,25 +10122,25 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			this.#releaseScrollPadding = releaseScrollPadding;
 			this.#shown = true;
 			this.#transitioning = true;
-			if (this.options.backdrop) $.addClass(document.body, "offcanvas-backdrop");
-			$.css(this.node, "opacity");
-			$.addClass(this.node, "show");
+			if (this.options.backdrop) src_default.addClass(document.body, "offcanvas-backdrop");
+			src_default.css(this.node, "opacity");
+			src_default.addClass(this.node, "show");
 			waitForTransition(this.node, ["opacity", "transform"]).then(({ node }) => {
 				if (!this.node) return;
 				this.#transitioning = false;
-				$.setAttribute(node, {
+				src_default.setAttribute(node, {
 					"aria-hidden": false,
 					"aria-modal": true
 				});
 				if (this.#focusTrap) this.#focusTrap.activate();
-				$.triggerEvent(node, "shown.ui.offcanvas");
+				src_default.triggerEvent(node, "shown.ui.offcanvas");
 			});
 		}
 		/**
 		* Toggles the offcanvas panel.
 		*/
 		toggle() {
-			if ($.hasClass(this.node, "show")) this.hide();
+			if (src_default.hasClass(this.node, "show")) this.hide();
 			else this.show();
 		}
 		/**
@@ -10143,15 +10148,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {boolean} [restoreFocus=true] Whether to restore focus to the active target.
 		*/
 		#cleanup(restoreFocus = true) {
-			$.removeClass(this.node, "hiding show");
-			$.setAttribute(this.node, {
+			src_default.removeClass(this.node, "hiding show");
+			src_default.setAttribute(this.node, {
 				"aria-hidden": true,
 				"aria-modal": false
 			});
-			if (this.options.backdrop) $.removeClass(document.body, "offcanvas-backdrop");
+			if (this.options.backdrop) src_default.removeClass(document.body, "offcanvas-backdrop");
 			this.#releaseScrollPadding?.();
 			this.#releaseScroll?.();
-			if (restoreFocus && this.#activeTarget) $.focus(this.#activeTarget);
+			if (restoreFocus && this.#activeTarget) src_default.focus(this.#activeTarget);
 			this.#activeTarget = null;
 			this.#releaseScrollPadding = null;
 			this.#releaseScroll = null;
@@ -10163,31 +10168,31 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 // src/js/offcanvas/index.js
 	initComponent("offcanvas", Offcanvas);
 	var openingClicks = /* @__PURE__ */ new WeakMap();
-	$.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-toggle=\"offcanvas\"]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-toggle=\"offcanvas\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".offcanvas");
 		const offcanvas = Offcanvas.init(target);
 		openingClicks.set(event, offcanvas);
 		offcanvas.show(event.currentTarget);
 	});
-	$.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-dismiss=\"offcanvas\"]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-dismiss=\"offcanvas\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".offcanvas");
 		Offcanvas.init(target).hide();
 	});
-	$.addEvent(document, "click.ui.offcanvas", (event) => {
+	src_default.addEvent(document, "click.ui.offcanvas", (event) => {
 		const target = getClickTarget(event);
-		if ($.is(target, "[data-ui-dismiss]") || $.findOne(".modal.show")) return;
-		const nodes = $.find(".offcanvas.show");
+		if (src_default.is(target, "[data-ui-dismiss]") || src_default.findOne(".modal.show")) return;
+		const nodes = src_default.find(".offcanvas.show");
 		if (!nodes.length) return;
 		for (const node of nodes) {
 			const offcanvas = Offcanvas.init(node);
 			if (openingClicks.get(event) !== offcanvas) offcanvas.handleBackdrop(target);
 		}
 	});
-	$.addEvent(document, "keydown.ui.offcanvas", (event) => {
-		if (event.code !== "Escape" || $.findOne(".modal.show")) return;
-		const nodes = $.find(".offcanvas.show");
+	src_default.addEvent(document, "keydown.ui.offcanvas", (event) => {
+		if (event.code !== "Escape" || src_default.findOne(".modal.show")) return;
+		const nodes = src_default.find(".offcanvas.show");
 		if (!nodes.length) return;
 		for (const node of nodes) Offcanvas.init(node).handleEscape();
 	});
@@ -10207,7 +10212,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			enable: true,
 			html: false,
 			appendTo: null,
-			sanitize: (input) => $.sanitize(input),
+			sanitize: (input) => src_default.sanitize(input),
 			placement: "auto",
 			position: "center",
 			fixed: false,
@@ -10227,10 +10232,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			super(node, options);
 			try {
 				this.#enabled = this.options.enable;
-				this.#panel = $.parseHtml(this.options.template).shift();
-				if (this.options.animation) $.addClass(this.#panel, "fade");
-				if (this.options.customClass) $.addClass(this.#panel, this.options.customClass);
-				this.#arrow = $.findOne(`.${this.constructor.DATA_KEY}-arrow`, this.#panel);
+				this.#panel = src_default.parseHtml(this.options.template).shift();
+				if (this.options.animation) src_default.addClass(this.#panel, "fade");
+				if (this.options.customClass) src_default.addClass(this.#panel, this.options.customClass);
+				this.#arrow = src_default.findOne(`.${this.constructor.DATA_KEY}-arrow`, this.#panel);
 				this.#events();
 				this.refresh();
 			} catch (error) {
@@ -10247,16 +10252,16 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		/** @inheritdoc */
 		dispose() {
 			if (!this.node) return;
-			if ($.hasDataset(this.node, "uiOriginalTitle")) {
-				const title = $.getDataset(this.node, "uiOriginalTitle");
-				$.setAttribute(this.node, { title });
-				$.removeDataset(this.node, "uiOriginalTitle");
+			if (src_default.hasDataset(this.node, "uiOriginalTitle")) {
+				const title = src_default.getDataset(this.node, "uiOriginalTitle");
+				src_default.setAttribute(this.node, { title });
+				src_default.removeDataset(this.node, "uiOriginalTitle");
 			}
 			this.#popper?.dispose();
 			this.#popper = null;
 			this.#description?.release();
 			this.#description = null;
-			$.remove(this.#panel);
+			src_default.remove(this.#panel);
 			this.#transition = null;
 			this.#panel = null;
 			this.#arrow = null;
@@ -10273,38 +10278,38 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {{force?: boolean}} [options] The hide options. Force defaults to `true`.
 		*/
 		hide({ force = true } = {}) {
-			if (!this.node || !force && !this.#enabled || this.#transition?.direction === "out" || !$.isConnected(this.#panel) || !$.triggerOne(this.node, `hide.ui.${this.constructor.DATA_KEY}`) || !this.node) return;
+			if (!this.node || !force && !this.#enabled || this.#transition?.direction === "out" || !src_default.isConnected(this.#panel) || !src_default.triggerOne(this.node, `hide.ui.${this.constructor.DATA_KEY}`) || !this.node) return;
 			const transition = { direction: "out" };
 			this.#transition = transition;
-			$.removeClass(this.#panel, "show");
+			src_default.removeClass(this.#panel, "show");
 			waitForTransition(this.#panel, ["opacity"], { toggle: this.node }).then(({ node, toggle }) => {
 				if (this.#transition !== transition) return;
 				this.#transition = null;
 				this.#popper?.dispose();
 				this.#popper = null;
-				$.detach(node);
+				src_default.detach(node);
 				this.#description?.release();
 				this.#description = null;
-				$.triggerEvent(toggle, `hidden.ui.${this.constructor.DATA_KEY}`);
+				src_default.triggerEvent(toggle, `hidden.ui.${this.constructor.DATA_KEY}`);
 			});
 		}
 		/**
 		* Refreshes content and repositions the panel after size changes.
 		*/
 		refresh() {
-			if ($.hasAttribute(this.node, "title")) {
-				const originalTitle = $.getAttribute(this.node, "title");
-				$.setDataset(this.node, { uiOriginalTitle: originalTitle });
-				$.removeAttribute(this.node, "title");
+			if (src_default.hasAttribute(this.node, "title")) {
+				const originalTitle = src_default.getAttribute(this.node, "title");
+				src_default.setDataset(this.node, { uiOriginalTitle: originalTitle });
+				src_default.removeAttribute(this.node, "title");
 			}
 			let title = "";
-			if ($.hasDataset(this.node, "uiTitle")) title = $.getDataset(this.node, "uiTitle");
+			if (src_default.hasDataset(this.node, "uiTitle")) title = src_default.getDataset(this.node, "uiTitle");
 			else if (this.options.title) title = this.options.title;
-			else if ($.hasDataset(this.node, "uiOriginalTitle")) title = $.getDataset(this.node, "uiOriginalTitle", title);
+			else if (src_default.hasDataset(this.node, "uiOriginalTitle")) title = src_default.getDataset(this.node, "uiOriginalTitle", title);
 			const { html, sanitize } = this.options;
 			const setContent = (target, value) => {
-				if (html) $.setHtml(target, sanitize ? sanitize(value) : value);
-				else $.setText(target, value);
+				if (html) src_default.setHtml(target, sanitize ? sanitize(value) : value);
+				else src_default.setText(target, value);
 			};
 			this.renderContent(this.#panel, title, setContent);
 			this.update();
@@ -10314,26 +10319,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		*/
 		show() {
 			if (!this.node || !this.#enabled) return;
-			const connected = $.isConnected(this.#panel);
+			const connected = src_default.isConnected(this.#panel);
 			if (connected) this.#description?.refresh();
 			if (connected && this.#transition?.direction !== "out") {
 				this.update();
 				return;
 			}
-			if (!$.triggerOne(this.node, `show.ui.${this.constructor.DATA_KEY}`) || !this.node) return;
+			if (!src_default.triggerOne(this.node, `show.ui.${this.constructor.DATA_KEY}`) || !this.node) return;
 			this.refresh();
 			if (!this.node) return;
 			if (!connected) {
 				this.#show();
-				if (!supportsStartingStyle) $.css(this.#panel, "opacity");
+				if (!supportsStartingStyle) src_default.css(this.#panel, "opacity");
 			}
 			const transition = { direction: "in" };
 			this.#transition = transition;
-			$.addClass(this.#panel, "show");
+			src_default.addClass(this.#panel, "show");
 			waitForTransition(this.#panel, ["opacity"], { toggle: this.node }).then(({ toggle }) => {
 				if (this.#transition !== transition) return;
 				this.#transition = null;
-				$.triggerEvent(toggle, `shown.ui.${this.constructor.DATA_KEY}`);
+				src_default.triggerEvent(toggle, `shown.ui.${this.constructor.DATA_KEY}`);
 			});
 		}
 		/**
@@ -10341,7 +10346,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {{force?: boolean}} [options] The toggle options. Force defaults to `true`.
 		*/
 		toggle({ force = true } = {}) {
-			if ($.isConnected(this.#panel) && this.#transition?.direction !== "out") this.hide({ force });
+			if (src_default.isConnected(this.#panel) && this.#transition?.direction !== "out") this.hide({ force });
 			else this.show();
 		}
 		/**
@@ -10370,15 +10375,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				event.preventDefault();
 				this.toggle({ force: false });
 			});
-			const modal = $.closest(this.node, ".modal").shift();
+			const modal = src_default.closest(this.node, ".modal").shift();
 			if (modal) this.listen(modal, "hide.ui.modal", () => this.hide());
 		}
 		/**
 		* Appends and positions the panel element.
 		*/
 		#show() {
-			if (this.options.appendTo) $.append(this.options.appendTo, this.#panel);
-			else $.after(this.node, this.#panel);
+			if (this.options.appendTo) src_default.append(this.options.appendTo, this.#panel);
+			else src_default.after(this.node, this.#panel);
 			this.#description = describeWith(this.node, this.#panel, this.constructor.DATA_KEY);
 			this.#popper = new popper_default(this.#panel, {
 				reference: this.node,
@@ -10435,12 +10440,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
 		*/
 		renderContent(panel, title, setContent) {
-			const header = $.findOne(".popover-header", panel);
-			const content = $.hasDataset(this.node, "uiContent") ? $.getDataset(this.node, "uiContent") : this.options.content || "";
+			const header = src_default.findOne(".popover-header", panel);
+			const content = src_default.hasDataset(this.node, "uiContent") ? src_default.getDataset(this.node, "uiContent") : this.options.content || "";
 			setContent(header, title);
-			if (title) $.show(header);
-			else $.hide(header);
-			setContent($.findOne(".popover-body", panel), content);
+			if (title) src_default.show(header);
+			else src_default.hide(header);
+			setContent(src_default.findOne(".popover-body", panel), content);
 		}
 	};
 
@@ -10515,8 +10520,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @returns {HTMLElement[]} The tab controls.
 	*/
 	function getTabGroup(node) {
-		const tabList = $.closest(node, ".nav, [role=\"tablist\"]").shift() || $.parent(node).shift();
-		return tabList ? $.find("[data-ui-toggle=\"tab\"]", tabList) : [node];
+		const tabList = src_default.closest(node, ".nav, [role=\"tablist\"]").shift() || src_default.parent(node).shift();
+		return tabList ? src_default.find("[data-ui-toggle=\"tab\"]", tabList) : [node];
 	}
 
 // src/js/tab/tab.js
@@ -10535,8 +10540,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			super(node);
 			try {
 				const selector = getTargetSelector(this.node);
-				this.#target = $.findOne(selector);
-				this.#siblings = getTabGroup(this.node).filter((node) => !$.isSame(node, this.node));
+				this.#target = src_default.findOne(selector);
+				this.#siblings = getTabGroup(this.node).filter((node) => !src_default.isSame(node, this.node));
 			} catch (error) {
 				this.dispose();
 				throw error;
@@ -10553,31 +10558,31 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* Hides the current tab.
 		*/
 		hide() {
-			if (!$.hasClass(this.#target, "active") || !$.triggerOne(this.node, "hide.ui.tab")) return;
+			if (!src_default.hasClass(this.#target, "active") || !src_default.triggerOne(this.node, "hide.ui.tab")) return;
 			this.#hide();
-			$.triggerEvent(this.node, "hidden.ui.tab");
+			src_default.triggerEvent(this.node, "hidden.ui.tab");
 		}
 		/**
 		* Hides the active tab and shows the current tab.
 		*/
 		show() {
-			if ($.hasClass(this.#target, "active")) return;
-			const active = this.#siblings.find((sibling) => $.hasClass(sibling, "active"));
-			const canHide = !active || $.triggerOne(active, "hide.ui.tab");
-			const canShow = $.triggerOne(this.node, "show.ui.tab");
+			if (src_default.hasClass(this.#target, "active")) return;
+			const active = this.#siblings.find((sibling) => src_default.hasClass(sibling, "active"));
+			const canHide = !active || src_default.triggerOne(active, "hide.ui.tab");
+			const canShow = src_default.triggerOne(this.node, "show.ui.tab");
 			if (!canHide || !canShow) return;
 			if (active) this.constructor.init(active).#hide();
 			this.#show();
-			if (active) $.triggerEvent(active, "hidden.ui.tab");
+			if (active) src_default.triggerEvent(active, "hidden.ui.tab");
 		}
 		/**
 		* Hides the current tab without checking its state or events.
 		*/
 		#hide() {
 			this.#transition = null;
-			$.removeClass(this.#target, "active show");
-			$.removeClass(this.node, "active");
-			$.setAttribute(this.node, { "aria-selected": false });
+			src_default.removeClass(this.#target, "active show");
+			src_default.removeClass(this.node, "active");
+			src_default.setAttribute(this.node, { "aria-selected": false });
 		}
 		/**
 		* Shows the current tab without checking its state or events.
@@ -10585,26 +10590,26 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		#show() {
 			const transition = {};
 			this.#transition = transition;
-			$.addClass(this.#target, "active");
-			$.addClass(this.node, "active");
-			$.setAttribute(this.node, { "aria-selected": true });
+			src_default.addClass(this.#target, "active");
+			src_default.addClass(this.node, "active");
+			src_default.setAttribute(this.node, { "aria-selected": true });
 			showWithFade(this.#target, { toggle: this.node }).then(({ toggle }) => {
 				if (this.#transition !== transition) return;
 				this.#transition = null;
-				$.triggerEvent(toggle, "shown.ui.tab");
+				src_default.triggerEvent(toggle, "shown.ui.tab");
 			});
 		}
 	};
 
 // src/js/tab/index.js
 	initComponent("tab", Tab);
-	$.addEventDelegate(document, "click.ui.tab keydown.ui.tab", "[data-ui-toggle=\"tab\"]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.tab keydown.ui.tab", "[data-ui-toggle=\"tab\"]", (event) => {
 		if (event.code && event.code !== "Space") return;
 		event.preventDefault();
 		Tab.init(event.currentTarget).show();
 	});
-	$.addEventDelegate(document, "keydown.ui.tab", "[data-ui-toggle=\"tab\"]", (event) => {
-		const tabs = getTabGroup(event.currentTarget).filter((node) => !$.is(node, ":disabled, .disabled"));
+	src_default.addEventDelegate(document, "keydown.ui.tab", "[data-ui-toggle=\"tab\"]", (event) => {
+		const tabs = getTabGroup(event.currentTarget).filter((node) => !src_default.is(node, ":disabled, .disabled"));
 		const index = tabs.indexOf(event.currentTarget);
 		if (index < 0) return;
 		let newTarget;
@@ -10625,9 +10630,9 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				break;
 			default: return;
 		}
-		if (!newTarget || $.isSame(newTarget, event.currentTarget)) return;
+		if (!newTarget || src_default.isSame(newTarget, event.currentTarget)) return;
 		event.preventDefault();
-		$.focus(newTarget);
+		src_default.focus(newTarget);
 		Tab.init(newTarget).show();
 	});
 	var tab_default = Tab;
@@ -10664,12 +10669,12 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* Hides the toast.
 		*/
 		hide() {
-			if (this.#transitioning || !$.hasClass(this.node, "show") || !$.triggerOne(this.node, "hide.ui.toast")) return;
+			if (this.#transitioning || !src_default.hasClass(this.node, "show") || !src_default.triggerOne(this.node, "hide.ui.toast")) return;
 			clearTimeout(this.#timer);
 			this.#timer = null;
 			this.#transitioning = true;
-			$.css(this.node, "opacity");
-			$.removeClass(this.node, "show");
+			src_default.css(this.node, "opacity");
+			src_default.removeClass(this.node, "show");
 			waitForTransition(this.node, ["opacity"]).then(({ node }) => {
 				if (!this.node) return;
 				try {
@@ -10677,14 +10682,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				} finally {
 					this.#transitioning = false;
 				}
-				$.triggerEvent(node, "hidden.ui.toast");
+				src_default.triggerEvent(node, "hidden.ui.toast");
 			});
 		}
 		/**
 		* Shows the toast.
 		*/
 		show() {
-			if (this.#transitioning || $.hasClass(this.node, "show") || !$.triggerOne(this.node, "show.ui.toast")) return;
+			if (this.#transitioning || src_default.hasClass(this.node, "show") || !src_default.triggerOne(this.node, "show.ui.toast")) return;
 			clearTimeout(this.#timer);
 			this.#setDisplay("");
 			this.#timer = null;
@@ -10696,7 +10701,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 					this.hide();
 				}, this.options.delay);
 				this.#transitioning = false;
-				$.triggerEvent(node, "shown.ui.toast");
+				src_default.triggerEvent(node, "shown.ui.toast");
 			});
 		}
 		/**
@@ -10704,14 +10709,14 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {string} display The temporary display value.
 		*/
 		#setDisplay(display) {
-			if (this.#releaseDisplay) $.setStyle(this.node, { display }, null, { important: true });
-			else this.#releaseDisplay = $.setStyleLock(this.node, "display", display, { important: true });
+			if (this.#releaseDisplay) src_default.setStyle(this.node, { display }, null, { important: true });
+			else this.#releaseDisplay = src_default.setStyleLock(this.node, "display", display, { important: true });
 		}
 	};
 
 // src/js/toast/index.js
 	initComponent("toast", Toast);
-	$.addEventDelegate(document, "click.ui.toast", "[data-ui-dismiss=\"toast\"]", (event) => {
+	src_default.addEventDelegate(document, "click.ui.toast", "[data-ui-dismiss=\"toast\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".toast");
 		Toast.init(target, { autohide: false }).hide();
@@ -10756,7 +10761,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
 		*/
 		renderContent(panel, title, setContent) {
-			setContent($.findOne(".tooltip-inner", panel), title);
+			setContent(src_default.findOne(".tooltip-inner", panel), title);
 		}
 	};
 
@@ -10765,7 +10770,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	var tooltip_default = Tooltip;
 
 // src/js/clipboard/index.js
-	$.addEventDelegate(document, "click", "[data-ui-toggle=\"clipboard\"]", (event) => {
+	src_default.addEventDelegate(document, "click", "[data-ui-toggle=\"clipboard\"]", (event) => {
 		event.preventDefault();
 		const node = event.currentTarget;
 		let { action = "copy", text = null } = getDataset(node);
@@ -10773,66 +10778,69 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		let input;
 		if (!text) {
 			const target = getTarget(node);
-			if ($.is(target, "input, textarea")) {
+			if (src_default.is(target, "input, textarea")) {
 				input = target;
-				text = $.getValue(input);
-			} else text = $.getText(target);
+				text = src_default.getValue(input);
+			} else text = src_default.getText(target);
 		}
 		const customText = !input;
 		if (customText) {
-			input = $.create("textarea", {
+			input = src_default.create("textarea", {
 				class: "visually-hidden position-fixed",
 				value: text
 			});
-			$.append(document.body, input);
+			src_default.append(document.body, input);
 		}
-		$.select(input);
-		if ($.exec(action)) $.triggerEvent(node, "copied.ui.clipboard", { data: {
+		src_default.select(input);
+		if (src_default.exec(action)) src_default.triggerEvent(node, "copied.ui.clipboard", { data: {
 			action,
 			text
 		} });
-		if (customText) $.detach(input);
+		if (customText) src_default.detach(input);
 	});
 
 // src/js/ripple/index.js
-	$.addEventDelegate(document, "click.ui.ripple", ".ripple", (event) => {
+	src_default.addEventDelegate(document, "click.ui.ripple", ".ripple", (event) => {
 		if (event.button !== 0) return;
 		const target = event.currentTarget;
-		const pos = $.position(target, { offset: true });
-		const width = $.width(target);
-		const height = $.height(target);
+		const pos = src_default.position(target, { offset: true });
+		const width = src_default.width(target);
+		const height = src_default.height(target);
 		const scaleMultiple = Math.max(width, height);
-		const isFixed = $.isFixed(target);
+		const isFixed = src_default.isFixed(target);
 		const mouseX = isFixed ? event.clientX : event.pageX;
 		const mouseY = isFixed ? event.clientY : event.pageY;
-		const prevRipple = $.findOne(":scope > .ripple-effect", target);
-		if (prevRipple) $.remove(prevRipple);
-		const ripple = $.create("span", {
+		const prevRipple = src_default.findOne(":scope > .ripple-effect", target);
+		if (prevRipple) src_default.remove(prevRipple);
+		const ripple = src_default.create("span", {
 			class: "ripple-effect",
 			style: {
 				left: mouseX - pos.x,
 				top: mouseY - pos.y
 			}
 		});
-		$.setStyle(ripple, { "--ui-ripple-scale": scaleMultiple });
-		$.append(target, ripple);
-		if (!supportsStartingStyle) $.css(ripple, "transform");
-		$.addClass(ripple, "show");
+		src_default.setStyle(ripple, { "--ui-ripple-scale": scaleMultiple });
+		src_default.append(target, ripple);
+		if (!supportsStartingStyle) src_default.css(ripple, "transform");
+		src_default.addClass(ripple, "show");
 		waitForTransition(ripple, ["transform", "opacity"]).then(({ node }) => {
-			$.detach(node);
+			src_default.detach(node);
 		});
 	});
 
 // src/js/text-expand/index.js
-	$.addEventDelegate(document, "change.ui.expand input.ui.expand", ".text-expand", (event) => {
+	src_default.addEventDelegate(document, "change.ui.expand input.ui.expand", ".text-expand", (event) => {
 		const textArea = event.currentTarget;
-		if ($.css(textArea, "field-sizing") === "content") return;
-		$.setStyle(textArea, { height: "inherit" });
-		let newHeight = $.height(textArea, { boxSize: $.SCROLL_BOX });
-		newHeight += Number.parseInt($.css(textArea, "borderTop"));
-		newHeight += Number.parseInt($.css(textArea, "borderBottom"));
-		$.setStyle(textArea, { height: `${newHeight}px` });
+		if (src_default.css(textArea, "field-sizing") === "content") return;
+		src_default.setStyle(textArea, { height: "inherit" });
+		let newHeight = src_default.height(textArea, { boxSize: src_default.SCROLL_BOX });
+		newHeight += Number.parseInt(src_default.css(textArea, "borderTop"));
+		newHeight += Number.parseInt(src_default.css(textArea, "borderBottom"));
+		src_default.setStyle(textArea, { height: `${newHeight}px` });
 	});
+
+// src/js/bundle.js
+	src_default.registerGlobals();
 
 exports.Alert = alert_default;
 exports.BaseComponent = BaseComponent;

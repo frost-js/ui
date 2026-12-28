@@ -7,6 +7,12 @@ const javaScript = 'text/javascript; charset=utf-8';
 
 const routes = new Map([
     ['/', { contentType: html, file: new URL('../app/index.html', import.meta.url) }],
+    ['/modules', { contentType: html, file: new URL('../app/modules.html', import.meta.url) }],
+    ['/assets/core.esm.js', { contentType: javaScript, file: new URL(import.meta.resolve('@fr0st/core')) }],
+    ['/assets/fquery.esm.js', { contentType: javaScript, file: new URL(import.meta.resolve('@fr0st/query')) }],
+    ['/assets/fquery.js', { contentType: javaScript, file: new URL(import.meta.resolve('@fr0st/query/dist/fquery.js')) }],
+    ['/assets/frost-ui.esm.js', { contentType: javaScript, file: new URL('../../../dist/frost-ui.esm.js', import.meta.url) }],
+    ['/assets/frost-ui.js', { contentType: javaScript, file: new URL('../../../dist/frost-ui.js', import.meta.url) }],
     ['/assets/frost-ui-bundle.js', { contentType: javaScript, file: new URL('../../../dist/frost-ui-bundle.js', import.meta.url) }],
     ['/assets/frost-ui.css', { contentType: css, file: new URL('../../../dist/frost-ui.css', import.meta.url) }],
 ]);

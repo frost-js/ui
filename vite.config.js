@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
         build: {
             emptyOutDir: false,
             lib: {
-                entry: 'src/js/index.js',
+                entry: bundle ? 'src/js/bundle.js' : 'src/js/index.js',
                 name: 'UI',
             },
             minify: false,

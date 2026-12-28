@@ -33,12 +33,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 _fr0st_query = __toESM(_fr0st_query, 1);
 
 // src/js/globals.js
-	var $;
-	if (_fr0st_query.default !== _fr0st_query.default.query) $ = (0, _fr0st_query.default)(globalThis);
-	else $ = _fr0st_query.default;
-	if (!("fQuery" in globalThis)) globalThis.fQuery = $;
-	var document = $.getContext();
-	var window = $.getWindow();
+	var document = _fr0st_query.default.getContext();
+	var window = _fr0st_query.default.getWindow();
 
 // src/js/helpers/component.js
 /** @import BaseComponent from '../base-component.js'; */
@@ -51,13 +47,13 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	*/
 	function describeWith(trigger, panel, prefix) {
 		const id = generateId(prefix);
-		$.setAttribute(panel, { id });
+		_fr0st_query.default.setAttribute(panel, { id });
 		const sync = (visible) => {
-			const ids = ($.getAttribute(trigger, "aria-describedby") || "").split(/\s+/).filter(Boolean);
+			const ids = (_fr0st_query.default.getAttribute(trigger, "aria-describedby") || "").split(/\s+/).filter(Boolean);
 			if (ids.includes(id) === visible) return;
 			const next = visible ? [...ids, id] : ids.filter((value) => value !== id);
-			if (next.length) $.setAttribute(trigger, { "aria-describedby": next.join(" ") });
-			else $.removeAttribute(trigger, "aria-describedby");
+			if (next.length) _fr0st_query.default.setAttribute(trigger, { "aria-describedby": next.join(" ") });
+			else _fr0st_query.default.removeAttribute(trigger, "aria-describedby");
 		};
 		sync(true);
 		return {
@@ -72,8 +68,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	*/
 	function generateId(prefix) {
 		while (true) {
-			const id = `${prefix}-${$._randomString(5)}`;
-			if ($.findOneById(id)) continue;
+			const id = `${prefix}-${_fr0st_query.default._randomString(5)}`;
+			if (_fr0st_query.default.findOneById(id)) continue;
 			return id;
 		}
 	}
@@ -83,7 +79,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @returns {Record<string, *>} The normalized data.
 	*/
 	function getDataset(node) {
-		const dataset = $.getDataset(node);
+		const dataset = _fr0st_query.default.getDataset(node);
 		return Object.fromEntries(Object.entries(dataset).filter(([key]) => /^ui[A-Z]/.test(key)).map(([key, value]) => [key.slice(2, 3).toLowerCase() + key.slice(3), value]));
 	}
 	/**
@@ -94,17 +90,17 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	function initComponent(key, component) {
 		component.DATA_KEY = key;
 		component.REMOVE_EVENT = `remove.ui.${key}`;
-		Object.defineProperty($.QuerySet.prototype, key, {
+		Object.defineProperty(_fr0st_query.default.QuerySet.prototype, key, {
 			configurable: true,
 			enumerable: false,
 			value(a, ...args) {
 				let settings;
 				let method;
 				let firstResult;
-				if ($._isObject(a)) settings = a;
-				else if ($._isString(a)) method = a;
+				if (_fr0st_query.default._isObject(a)) settings = a;
+				else if (_fr0st_query.default._isString(a)) method = a;
 				for (const [index, node] of this.get().entries()) {
-					if (!$._isElement(node)) continue;
+					if (!_fr0st_query.default._isElement(node)) continue;
 					let result = component.init(node, settings);
 					if (method) result = result[method](...args);
 					if (index === 0) firstResult = result;
@@ -126,8 +122,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	function getTarget(node, closestSelector) {
 		const selector = getTargetSelector(node);
 		let target;
-		if (selector && selector !== "#") target = $.findOne(selector);
-		else if (closestSelector) target = $.closest(node, closestSelector).shift();
+		if (selector && selector !== "#") target = _fr0st_query.default.findOne(selector);
+		else if (closestSelector) target = _fr0st_query.default.closest(node, closestSelector).shift();
 		if (!target) throw new Error("Target not found");
 		return target;
 	}
@@ -137,7 +133,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @returns {string|null} The target selector, or `null` if none is declared.
 	*/
 	function getTargetSelector(node) {
-		return $.getDataset(node, "uiTarget") || $.getAttribute(node, "href");
+		return _fr0st_query.default.getDataset(node, "uiTarget") || _fr0st_query.default.getAttribute(node, "href");
 	}
 
 // src/js/base-component.js
@@ -155,8 +151,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			options = {
 				...options,
 				...Object.fromEntries(Object.entries(source).map(([key, value]) => {
-					if (Array.isArray(value)) value = $._extend([], value);
-					else if ($._isPlainObject(value)) value = mergeOptions($._isPlainObject(options[key]) ? options[key] : {}, value);
+					if (Array.isArray(value)) value = _fr0st_query.default._extend([], value);
+					else if (_fr0st_query.default._isPlainObject(value)) value = mergeOptions(_fr0st_query.default._isPlainObject(options[key]) ? options[key] : {}, value);
 					return [key, value];
 				}))
 			};
@@ -179,7 +175,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @returns {BaseComponent} The existing or newly created component.
 		*/
 		static init(node, ...args) {
-			return $._isElement(node) && $.hasData(node, this.DATA_KEY) ? $.getData(node, this.DATA_KEY) : new this(node, ...args);
+			return _fr0st_query.default._isElement(node) && _fr0st_query.default.hasData(node, this.DATA_KEY) ? _fr0st_query.default.getData(node, this.DATA_KEY) : new this(node, ...args);
 		}
 		/**
 		* Creates a BaseComponent.
@@ -187,13 +183,13 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {Options} [options] The component options.
 		*/
 		constructor(node, options) {
-			if (!$._isElement(node)) throw new TypeError("Component must be created on an element.");
+			if (!_fr0st_query.default._isElement(node)) throw new TypeError("Component must be created on an element.");
 			this.#node = node;
 			this.#options = Object.freeze(mergeOptions(this.constructor.defaults, getDataset(this.#node), options));
 			this.listen(this.#node, this.constructor.REMOVE_EVENT, () => {
 				this.dispose();
 			});
-			$.setData(this.#node, { [this.constructor.DATA_KEY]: this });
+			_fr0st_query.default.setData(this.#node, { [this.constructor.DATA_KEY]: this });
 		}
 		/**
 		* Gets the component node.
@@ -233,7 +229,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				for (const timer of this.#resetTimers) window.clearTimeout(timer);
 				this.#resetTimers.clear();
 			}
-			$.removeData(this.#node, this.constructor.DATA_KEY);
+			_fr0st_query.default.removeData(this.#node, this.constructor.DATA_KEY);
 			this.#node = null;
 			this.#options = null;
 		}
@@ -244,17 +240,17 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		*/
 		hideNativeControl(hideClass) {
 			const node = this.node;
-			const hidden = $.hasClass(node, hideClass);
-			const tabIndex = $.getAttribute(node, "tabindex");
-			const ariaHidden = $.getAttribute(node, "aria-hidden");
+			const hidden = _fr0st_query.default.hasClass(node, hideClass);
+			const tabIndex = _fr0st_query.default.getAttribute(node, "tabindex");
+			const ariaHidden = _fr0st_query.default.getAttribute(node, "aria-hidden");
 			this.#cleanups.push(() => {
-				if (hidden) $.addClass(node, hideClass);
-				else $.removeClass(node, hideClass);
-				for (const [name, value] of [["tabindex", tabIndex], ["aria-hidden", ariaHidden]]) if (value === null) $.removeAttribute(node, name);
-				else $.setAttribute(node, { [name]: value });
+				if (hidden) _fr0st_query.default.addClass(node, hideClass);
+				else _fr0st_query.default.removeClass(node, hideClass);
+				for (const [name, value] of [["tabindex", tabIndex], ["aria-hidden", ariaHidden]]) if (value === null) _fr0st_query.default.removeAttribute(node, name);
+				else _fr0st_query.default.setAttribute(node, { [name]: value });
 			});
-			$.addClass(node, hideClass);
-			$.setAttribute(node, {
+			_fr0st_query.default.addClass(node, hideClass);
+			_fr0st_query.default.setAttribute(node, {
 				"tabindex": -1,
 				"aria-hidden": true
 			});
@@ -269,29 +265,29 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		*/
 		listen(selector, events, callback, options = {}) {
 			if (!this.#node) return;
-			const nodes = [...$(selector).get()];
+			const nodes = [...(0, _fr0st_query.default)(selector).get()];
 			const listener = (event) => callback(event);
 			const { capture = false, delegate = null } = options;
 			this.#cleanups.push(() => {
-				$.removeEvent(nodes, events, listener, {
+				_fr0st_query.default.removeEvent(nodes, events, listener, {
 					capture,
 					delegate
 				});
 			});
-			$.addEvent(nodes, events, listener, options);
+			_fr0st_query.default.addEvent(nodes, events, listener, options);
 		}
 		/**
 		* Follows the control's current form, including explicit form associations.
 		* @param {(event: Event) => void} callback Handles the reset before the native values change.
 		*/
 		listenFormReset(callback) {
-			const root = $._callDomMethod(this.node, "getRootNode");
-			const form = $.getProperty(this.node, "form");
+			const root = _fr0st_query.default._callDomMethod(this.node, "getRootNode");
+			const form = _fr0st_query.default.getProperty(this.node, "form");
 			const targets = /* @__PURE__ */ new Set([this.node.ownerDocument, root]);
 			if (form) targets.add(form);
 			this.listen([...targets], `reset.ui.${this.constructor.DATA_KEY}`, (event) => {
-				if (event.target !== $.getProperty(this.node, "form")) return;
-				const currentRoot = $._callDomMethod(event.target, "getRootNode");
+				if (event.target !== _fr0st_query.default.getProperty(this.node, "form")) return;
+				const currentRoot = _fr0st_query.default._callDomMethod(event.target, "getRootNode");
 				if (event.currentTarget === (targets.has(currentRoot) ? currentRoot : form)) callback(event);
 			}, { capture: true });
 		}
@@ -309,13 +305,13 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	*/
 	function showWithFade(node, data = {}) {
 		if (!supportsStartingStyle) {
-			$.css(node, "opacity");
-			$.addClass(node, "show");
+			_fr0st_query.default.css(node, "opacity");
+			_fr0st_query.default.addClass(node, "show");
 			return waitForTransition(node, ["opacity"], data);
 		}
-		$.addClass(node, "show ui-entering");
+		_fr0st_query.default.addClass(node, "show ui-entering");
 		const transition = waitForTransition(node, ["opacity"], data);
-		$.removeClass(node, "ui-entering");
+		_fr0st_query.default.removeClass(node, "ui-entering");
 		return transition;
 	}
 	/**
@@ -359,14 +355,14 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* Closes the alert.
 		*/
 		close() {
-			if (this.#transitioning || !$.triggerOne(this.node, "close.ui.alert")) return;
+			if (this.#transitioning || !_fr0st_query.default.triggerOne(this.node, "close.ui.alert")) return;
 			this.#transitioning = true;
-			$.css(this.node, "opacity");
-			$.removeClass(this.node, "show");
+			_fr0st_query.default.css(this.node, "opacity");
+			_fr0st_query.default.removeClass(this.node, "show");
 			waitForTransition(this.node, ["opacity"]).then(({ node }) => {
-				$.detach(node);
-				$.triggerEvent(node, "closed.ui.alert");
-				$.remove(node);
+				_fr0st_query.default.detach(node);
+				_fr0st_query.default.triggerEvent(node, "closed.ui.alert");
+				_fr0st_query.default.remove(node);
 				this.#transitioning = false;
 			});
 		}
@@ -374,7 +370,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 
 // src/js/alert/index.js
 	initComponent("alert", Alert);
-	$.addEventDelegate(document, "click.ui.alert", "[data-ui-dismiss=\"alert\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.alert", "[data-ui-dismiss=\"alert\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".alert");
 		Alert.init(target).close();
@@ -390,15 +386,15 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* Toggles the button state.
 		*/
 		toggle() {
-			$.toggleClass(this.node, "active");
-			const active = $.hasClass(this.node, "active");
-			$.setAttribute(this.node, { "aria-pressed": active });
+			_fr0st_query.default.toggleClass(this.node, "active");
+			const active = _fr0st_query.default.hasClass(this.node, "active");
+			_fr0st_query.default.setAttribute(this.node, { "aria-pressed": active });
 		}
 	};
 
 // src/js/button/index.js
 	initComponent("button", Button);
-	$.addEventDelegate(document, "click.ui.button keydown.ui.button", "[data-ui-toggle=\"button\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.button keydown.ui.button", "[data-ui-toggle=\"button\"]", (event) => {
 		if (event.code && event.code !== "Space") return;
 		event.preventDefault();
 		Button.init(event.currentTarget).toggle();
@@ -506,10 +502,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @param {number} index The active item index.
 	*/
 	function updateIndicators(carousel, index) {
-		const oldIndicator = $.find(".active[data-ui-slide-to]", carousel);
-		const newIndicator = $.find("[data-ui-slide-to=\"" + index + "\"]", carousel);
-		$.removeClass(oldIndicator, "active");
-		$.addClass(newIndicator, "active");
+		const oldIndicator = _fr0st_query.default.find(".active[data-ui-slide-to]", carousel);
+		const newIndicator = _fr0st_query.default.find("[data-ui-slide-to=\"" + index + "\"]", carousel);
+		_fr0st_query.default.removeClass(oldIndicator, "active");
+		_fr0st_query.default.addClass(newIndicator, "active");
 	}
 
 // src/js/carousel/carousel.js
@@ -560,9 +556,9 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		constructor(node, options) {
 			super(node, options);
 			try {
-				this.#rtl = $.css(this.node, "direction") === "rtl";
-				this.#items = $.find(".carousel-item", this.node);
-				this.#index = this.#items.findIndex((item) => $.hasClass(item, "active"));
+				this.#rtl = _fr0st_query.default.css(this.node, "direction") === "rtl";
+				this.#items = _fr0st_query.default.find(".carousel-item", this.node);
+				this.#index = this.#items.findIndex((item) => _fr0st_query.default.hasClass(item, "active"));
 				this.#sliding = false;
 				this.#events();
 				if (this.options.ride === "carousel") this.#setTimer();
@@ -576,7 +572,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		*/
 		cycle() {
 			this.#paused = false;
-			if (!$.isHidden(document)) this.slide(1);
+			if (!_fr0st_query.default.isHidden(document)) this.slide(1);
 			else this.#setTimer();
 		}
 		/** @inheritdoc */
@@ -584,7 +580,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			if (!this.node) return;
 			if (this.#sliding) updateIndicators(this.node, this.#index);
 			this.#resetDrag();
-			$.removeClass(this.#items, "carousel-item-next carousel-item-prev");
+			_fr0st_query.default.removeClass(this.#items, "carousel-item-next carousel-item-prev");
 			this.#clearTimer();
 			this.#items = null;
 			super.dispose();
@@ -637,7 +633,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				const previousKey = this.#rtl ? "ArrowRight" : "ArrowLeft";
 				this.listen(this.node, "keydown.ui.carousel", (event) => {
 					const target = event.target;
-					if ($.is(target, "input, select")) return;
+					if (_fr0st_query.default.is(target, "input, select")) return;
 					if (!["ArrowLeft", "ArrowRight"].includes(event.code)) return;
 					event.preventDefault();
 					if (event.code === previousKey) this.prev();
@@ -660,10 +656,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				let progress;
 				let direction;
 				const downHandler = (event) => {
-					if (event.button || this.#sliding || !$.is(event.target, ":disabled, .disabled") && ($.is(event.target, "[data-ui-slide-to], [data-ui-slide], a, button, input, textarea, select") || $.closest(event.target, "[data-ui-slide], a, button", (parent) => $.isSame(parent, this.node) || $.is(parent, ":disabled, .disabled")).length)) return false;
+					if (event.button || this.#sliding || !_fr0st_query.default.is(event.target, ":disabled, .disabled") && (_fr0st_query.default.is(event.target, "[data-ui-slide-to], [data-ui-slide], a, button, input, textarea, select") || _fr0st_query.default.closest(event.target, "[data-ui-slide], a, button", (parent) => _fr0st_query.default.isSame(parent, this.node) || _fr0st_query.default.is(parent, ":disabled, .disabled")).length)) return false;
 					this.#clearTimer();
 					this.#sliding = true;
-					$.addClass(this.node, "carousel-dragging");
+					_fr0st_query.default.addClass(this.node, "carousel-dragging");
 					startX = getPosition(event).x;
 					index = null;
 					progress = 0;
@@ -672,7 +668,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				const moveHandler = (event) => {
 					if (!this.node || !this.#sliding) return;
 					const currentX = getPosition(event).x;
-					const scrollX = $.width(this.node) / 2;
+					const scrollX = _fr0st_query.default.width(this.node) / 2;
 					if (!Number.isFinite(scrollX) || scrollX <= 0) {
 						this.#resetDrag();
 						this.#setTimer();
@@ -680,8 +676,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 					}
 					let inlineDiffX = currentX - startX;
 					if (this.#rtl) inlineDiffX *= -1;
-					if (!this.options.wrap) inlineDiffX = $._clamp(inlineDiffX, -(this.#items.length - 1 - this.#index) * scrollX, this.#index * scrollX);
-					progress = $._map(Math.abs(inlineDiffX), 0, scrollX, 0, 1);
+					if (!this.options.wrap) inlineDiffX = _fr0st_query.default._clamp(inlineDiffX, -(this.#items.length - 1 - this.#index) * scrollX, this.#index * scrollX);
+					progress = _fr0st_query.default._map(Math.abs(inlineDiffX), 0, scrollX, 0, 1);
 					do {
 						const lastIndex = index;
 						if (inlineDiffX < 0) index = this.#index + 1;
@@ -721,7 +717,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 					const completed = progress > .25;
 					const progressRemaining = completed ? 1 - progress : progress;
 					try {
-						this.#releaseTransitionScale = $.setStyleLock(this.node, "--ui-carousel-transition-scale", progressRemaining);
+						this.#releaseTransitionScale = _fr0st_query.default.setStyleLock(this.node, "--ui-carousel-transition-scale", progressRemaining);
 					} catch (error) {
 						this.#resetDrag();
 						this.#setTimer();
@@ -735,10 +731,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 					const { enter, exit } = getTransitionClasses(direction);
 					const transitionClass = completed ? exit : enter;
 					index = null;
-					$.addClass(nodeOut, transitionClass);
-					$.removeClass(this.node, "carousel-dragging");
-					$.css(nodeIn, "transform");
-					$.setStyle([nodeIn, nodeOut], { transform: "" });
+					_fr0st_query.default.addClass(nodeOut, transitionClass);
+					_fr0st_query.default.removeClass(this.node, "carousel-dragging");
+					_fr0st_query.default.css(nodeIn, "transform");
+					_fr0st_query.default.setStyle([nodeIn, nodeOut], { transform: "" });
 					Promise.all([waitForTransition(nodeIn, ["transform"], {
 						carousel: this.node,
 						index: this.#index,
@@ -746,13 +742,13 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 						transitionClass
 					}), waitForTransition(nodeOut, ["transform"])]).then(([{ carousel, index, transitionClass }, { node: nodeOut }]) => {
 						if (!this.node) return;
-						$.removeClass(nodeOut, transitionClass);
+						_fr0st_query.default.removeClass(nodeOut, transitionClass);
 						this.#resetDrag();
 						updateIndicators(carousel, index);
 						this.#setTimer();
 					});
 				};
-				const dragHandler = $.mouseDragFactory(downHandler, moveHandler, upHandler);
+				const dragHandler = _fr0st_query.default.mouseDragFactory(downHandler, moveHandler, upHandler);
 				this.listen(this.node, "mousedown.ui.carousel touchstart.ui.carousel", dragHandler);
 			}
 		}
@@ -762,7 +758,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		#resetDrag() {
 			for (const node of this.#styleLocks.keys()) this.#resetStyles(node);
 			this.#releaseTransitionScale?.();
-			$.removeClass(this.node, "carousel-dragging");
+			_fr0st_query.default.removeClass(this.node, "carousel-dragging");
 			this.#releaseTransitionScale = null;
 			this.#sliding = false;
 		}
@@ -784,8 +780,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		#setIndex(index) {
 			const oldIndex = this.#index;
 			this.#index = index;
-			$.addClass(this.#items[this.#index], "active");
-			$.removeClass(this.#items[oldIndex], "active");
+			_fr0st_query.default.addClass(this.#items[this.#index], "active");
+			_fr0st_query.default.removeClass(this.#items[oldIndex], "active");
 			return oldIndex;
 		}
 		/**
@@ -800,8 +796,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				this.#styleLocks.set(node, locks);
 			}
 			try {
-				for (const [property, value] of Object.entries(styles)) if (locks.has(property)) $.setStyle(node, { [property]: value });
-				else locks.set(property, $.setStyleLock(node, property, value));
+				for (const [property, value] of Object.entries(styles)) if (locks.has(property)) _fr0st_query.default.setStyle(node, { [property]: value });
+				else locks.set(property, _fr0st_query.default.setStyleLock(node, property, value));
 			} catch (error) {
 				this.#resetDrag();
 				this.#setTimer();
@@ -813,7 +809,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		*/
 		#setTimer() {
 			if (this.#items.length < 2 || this.#timer || this.#paused || this.#mousePaused || this.#sliding) return;
-			const interval = $.getDataset(this.#items[this.#index], "uiInterval");
+			const interval = _fr0st_query.default.getDataset(this.#items[this.#index], "uiInterval");
 			this.#timer = setTimeout(() => {
 				this.#timer = null;
 				this.cycle();
@@ -838,28 +834,28 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				from: this.#index,
 				to: index
 			};
-			if (!$.triggerOne(this.node, "slide.ui.carousel", { data: eventData })) return;
+			if (!_fr0st_query.default.triggerOne(this.node, "slide.ui.carousel", { data: eventData })) return;
 			this.#clearTimer();
 			this.#sliding = true;
 			const nodeIn = this.#items[index];
 			const nodeOut = this.#items[this.#index];
 			const { enter, exit } = getTransitionClasses(direction);
-			$.addClass(nodeIn, enter);
-			$.css(nodeIn, "transform");
+			_fr0st_query.default.addClass(nodeIn, enter);
+			_fr0st_query.default.css(nodeIn, "transform");
 			this.#setIndex(index);
-			$.addClass(nodeOut, exit);
-			$.removeClass(nodeIn, enter);
+			_fr0st_query.default.addClass(nodeOut, exit);
+			_fr0st_query.default.removeClass(nodeIn, enter);
 			Promise.all([waitForTransition(nodeIn, ["transform"], {
 				carousel: this.node,
 				index: this.#index,
 				transitionClass: exit
 			}), waitForTransition(nodeOut, ["transform"])]).then(([{ carousel, index, transitionClass }, { node: nodeOut }]) => {
 				if (!this.node) return;
-				$.removeClass(nodeOut, transitionClass);
+				_fr0st_query.default.removeClass(nodeOut, transitionClass);
 				updateIndicators(carousel, index);
 				this.#sliding = false;
 				this.#setTimer();
-				$.triggerEvent(carousel, "slid.ui.carousel", { data: eventData });
+				_fr0st_query.default.triggerEvent(carousel, "slid.ui.carousel", { data: eventData });
 			});
 		}
 		/**
@@ -889,22 +885,22 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 
 // src/js/carousel/index.js
 	initComponent("carousel", Carousel);
-	$(() => {
-		const nodes = $.find("[data-ui-ride=\"carousel\"]");
+	(0, _fr0st_query.default)(() => {
+		const nodes = _fr0st_query.default.find("[data-ui-ride=\"carousel\"]");
 		for (const node of nodes) Carousel.init(node);
 	});
-	$.addEventDelegate(document, "click.ui.carousel", "[data-ui-slide]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.carousel", "[data-ui-slide]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".carousel");
 		const carousel = Carousel.init(target);
-		if ($.getDataset(event.currentTarget, "uiSlide") === "prev") carousel.prev();
+		if (_fr0st_query.default.getDataset(event.currentTarget, "uiSlide") === "prev") carousel.prev();
 		else carousel.next();
 	});
-	$.addEventDelegate(document, "click.ui.carousel", "[data-ui-slide-to]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.carousel", "[data-ui-slide-to]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".carousel");
 		const carousel = Carousel.init(target);
-		const slideTo = $.getDataset(event.currentTarget, "uiSlideTo");
+		const slideTo = _fr0st_query.default.getDataset(event.currentTarget, "uiSlideTo");
 		carousel.show(slideTo);
 	});
 	var carousel_default = Carousel;
@@ -916,7 +912,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @returns {'height'|'width'} The dimension.
 	*/
 	function getDimension(node) {
-		return $.hasClass(node, "collapse-horizontal") ? "width" : "height";
+		return _fr0st_query.default.hasClass(node, "collapse-horizontal") ? "width" : "height";
 	}
 
 // src/js/collapse/collapse.js
@@ -941,11 +937,11 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		constructor(node, options) {
 			super(node, options);
 			try {
-				this.#triggers = $.find("[data-ui-toggle=\"collapse\"]").filter((trigger) => {
+				this.#triggers = _fr0st_query.default.find("[data-ui-toggle=\"collapse\"]").filter((trigger) => {
 					const selector = getTargetSelector(trigger);
-					return selector && $.is(this.node, selector);
+					return selector && _fr0st_query.default.is(this.node, selector);
 				});
-				if (this.options.parent) this.#parent = $.closest(this.node, this.options.parent).shift();
+				if (this.options.parent) this.#parent = _fr0st_query.default.closest(this.node, this.options.parent).shift();
 			} catch (error) {
 				this.dispose();
 				throw error;
@@ -954,10 +950,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		/** @inheritdoc */
 		dispose() {
 			if (this.#transitioning) {
-				$.removeClass(this.node, "collapsing");
-				$.addClass(this.node, "collapse");
-				$.addClass(this.#triggers, "collapsed");
-				$.setAttribute(this.#triggers, { "aria-expanded": false });
+				_fr0st_query.default.removeClass(this.node, "collapsing");
+				_fr0st_query.default.addClass(this.node, "collapse");
+				_fr0st_query.default.addClass(this.#triggers, "collapsed");
+				_fr0st_query.default.setAttribute(this.#triggers, { "aria-expanded": false });
 			}
 			this.#releaseDimension?.();
 			this.#parent = null;
@@ -970,80 +966,80 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* Hides the collapsible element.
 		*/
 		hide() {
-			if (this.#transitioning || !$.hasClass(this.node, "show") || !$.triggerOne(this.node, "hide.ui.collapse")) return;
+			if (this.#transitioning || !_fr0st_query.default.hasClass(this.node, "show") || !_fr0st_query.default.triggerOne(this.node, "hide.ui.collapse")) return;
 			const dimension = getDimension(this.node);
-			const releaseDimension = $.setStyleLock(this.node, dimension, $.rect(this.node)[dimension]);
+			const releaseDimension = _fr0st_query.default.setStyleLock(this.node, dimension, _fr0st_query.default.rect(this.node)[dimension]);
 			this.#releaseDimension = releaseDimension;
 			this.#transitioning = true;
-			$.css(this.node, dimension);
-			$.addClass(this.node, "collapsing");
-			$.removeClass(this.node, "collapse show");
-			$.addClass(this.#triggers, "collapsed");
-			$.setStyle(this.node, { [dimension]: 0 });
+			_fr0st_query.default.css(this.node, dimension);
+			_fr0st_query.default.addClass(this.node, "collapsing");
+			_fr0st_query.default.removeClass(this.node, "collapse show");
+			_fr0st_query.default.addClass(this.#triggers, "collapsed");
+			_fr0st_query.default.setStyle(this.node, { [dimension]: 0 });
 			waitForTransition(this.node, [dimension], { triggers: this.#triggers }).then(({ node, triggers }) => {
 				if (!this.node) return;
-				$.removeClass(node, "collapsing");
-				$.addClass(node, "collapse");
+				_fr0st_query.default.removeClass(node, "collapsing");
+				_fr0st_query.default.addClass(node, "collapse");
 				this.#releaseDimension();
-				$.setAttribute(triggers, { "aria-expanded": false });
+				_fr0st_query.default.setAttribute(triggers, { "aria-expanded": false });
 				this.#releaseDimension = null;
 				this.#transitioning = false;
-				$.triggerEvent(node, "hidden.ui.collapse");
+				_fr0st_query.default.triggerEvent(node, "hidden.ui.collapse");
 			});
 		}
 		/**
 		* Shows the collapsible element.
 		*/
 		show() {
-			if (this.#transitioning || $.hasClass(this.node, "show")) return;
+			if (this.#transitioning || _fr0st_query.default.hasClass(this.node, "show")) return;
 			const collapses = [];
 			if (this.#parent) {
-				const siblings = $.find(".collapse.show, .collapsing", this.#parent);
+				const siblings = _fr0st_query.default.find(".collapse.show, .collapsing", this.#parent);
 				for (const sibling of siblings) {
 					const collapse = this.constructor.init(sibling);
-					if (!$.isSame(this.#parent, collapse.#parent)) continue;
+					if (!_fr0st_query.default.isSame(this.#parent, collapse.#parent)) continue;
 					if (collapse.#transitioning) return;
 					collapses.push(collapse);
 				}
 			}
-			if (!$.triggerOne(this.node, "show.ui.collapse")) return;
+			if (!_fr0st_query.default.triggerOne(this.node, "show.ui.collapse")) return;
 			for (const collapse of collapses) collapse.hide();
 			const dimension = getDimension(this.node);
-			const releaseDimension = $.setStyleLock(this.node, dimension, 0);
+			const releaseDimension = _fr0st_query.default.setStyleLock(this.node, dimension, 0);
 			this.#releaseDimension = releaseDimension;
 			this.#transitioning = true;
-			$.removeClass(this.node, "collapse");
-			$.addClass(this.node, "collapsing");
-			$.removeClass(this.#triggers, "collapsed");
-			const size = $[dimension](this.node, { boxSize: $.SCROLL_BOX });
-			$.setStyle(this.node, { [dimension]: size });
+			_fr0st_query.default.removeClass(this.node, "collapse");
+			_fr0st_query.default.addClass(this.node, "collapsing");
+			_fr0st_query.default.removeClass(this.#triggers, "collapsed");
+			const size = _fr0st_query.default[dimension](this.node, { boxSize: _fr0st_query.default.SCROLL_BOX });
+			_fr0st_query.default.setStyle(this.node, { [dimension]: size });
 			waitForTransition(this.node, [dimension], { triggers: this.#triggers }).then(({ node, triggers }) => {
 				if (!this.node) return;
-				$.removeClass(node, "collapsing");
-				$.addClass(node, "collapse show");
+				_fr0st_query.default.removeClass(node, "collapsing");
+				_fr0st_query.default.addClass(node, "collapse show");
 				this.#releaseDimension();
-				$.setAttribute(triggers, { "aria-expanded": true });
+				_fr0st_query.default.setAttribute(triggers, { "aria-expanded": true });
 				this.#releaseDimension = null;
 				this.#transitioning = false;
-				$.triggerEvent(node, "shown.ui.collapse");
+				_fr0st_query.default.triggerEvent(node, "shown.ui.collapse");
 			});
 		}
 		/**
 		* Toggles the collapsible element.
 		*/
 		toggle() {
-			if ($.hasClass(this.node, "show")) this.hide();
+			if (_fr0st_query.default.hasClass(this.node, "show")) this.hide();
 			else this.show();
 		}
 	};
 
 // src/js/collapse/index.js
 	initComponent("collapse", Collapse);
-	$.addEventDelegate(document, "click.ui.collapse", "[data-ui-toggle=\"collapse\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.collapse", "[data-ui-toggle=\"collapse\"]", (event) => {
 		event.preventDefault();
 		const selector = getTargetSelector(event.currentTarget);
-		const collapses = $.find(selector).map((target) => Collapse.init(target));
-		const show = !collapses.some((collapse) => $.hasClass(collapse.node, "show"));
+		const collapses = _fr0st_query.default.find(selector).map((target) => Collapse.init(target));
+		const show = !collapses.some((collapse) => _fr0st_query.default.hasClass(collapse.node, "show"));
 		for (const collapse of collapses) if (show) collapse.show();
 		else collapse.hide();
 	});
@@ -1052,10 +1048,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 // src/js/helpers/click-target.js
 /** @type {EventTarget|null|undefined} */
 	var clickTarget;
-	$.addEvent(window, "mousedown.ui", (event) => {
+	_fr0st_query.default.addEvent(window, "mousedown.ui", (event) => {
 		clickTarget = event.target;
 	}, { capture: true });
-	$.addEvent(window, "mouseup.ui", () => {
+	_fr0st_query.default.addEvent(window, "mouseup.ui", () => {
 		setTimeout(() => {
 			clickTarget = null;
 		}, 0);
@@ -1085,13 +1081,13 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @throws {Error} If a style lock cannot be acquired.
 	*/
 	function lockStyles(nodes, styles) {
-		nodes = $(nodes).get();
+		nodes = (0, _fr0st_query.default)(nodes).get();
 		const releases = [];
 		const release = () => {
 			while (releases.length) releases.pop()();
 		};
 		try {
-			for (const [property, value] of Object.entries(styles)) releases.push($.setStyleLock(nodes, property, value));
+			for (const [property, value] of Object.entries(styles)) releases.push(_fr0st_query.default.setStyleLock(nodes, property, value));
 		} catch (error) {
 			release();
 			throw error;
@@ -1105,7 +1101,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	function lockStylesCounterFactory() {
 		const locks = /* @__PURE__ */ new WeakMap();
 		return (nodes, styles) => {
-			nodes = $._unique($(nodes).get());
+			nodes = _fr0st_query.default._unique((0, _fr0st_query.default)(nodes).get());
 			const acquired = [];
 			const release = () => {
 				while (acquired.length) {
@@ -1120,7 +1116,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 					let lock = locks.get(node);
 					if (!lock) {
 						lock = {
-							release: lockStyles(node, $._isFunction(styles) ? styles(node) : styles),
+							release: lockStyles(node, _fr0st_query.default._isFunction(styles) ? styles(node) : styles),
 							count: 0
 						};
 						locks.set(node, lock);
@@ -1159,16 +1155,16 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	*/
 	function calculateScrollbarSize() {
 		if (scrollbarSize !== void 0) return scrollbarSize;
-		const div = $.create("div", { style: {
+		const div = _fr0st_query.default.create("div", { style: {
 			width: "100px",
 			height: "100px",
 			overflow: "scroll",
 			position: "absolute",
 			top: "-9999px"
 		} });
-		$.append(document.body, div);
-		scrollbarSize = $.getProperty(div, "offsetWidth") - $.width(div);
-		$.detach(div);
+		_fr0st_query.default.append(document.body, div);
+		scrollbarSize = _fr0st_query.default.getProperty(div, "offsetWidth") - _fr0st_query.default.width(div);
+		_fr0st_query.default.detach(div);
 		return scrollbarSize;
 	}
 	/**
@@ -1181,8 +1177,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	function getScrollbarSize(node = window, scrollNode = document, axis) {
 		if (scrollbarSize === 0) return 0;
 		const method = axis === "x" ? "width" : "height";
-		const size = $[method](node);
-		if ($[method](scrollNode, { boxSize: $.SCROLL_BOX }) > size) return calculateScrollbarSize();
+		const size = _fr0st_query.default[method](node);
+		if (_fr0st_query.default[method](scrollNode, { boxSize: _fr0st_query.default.SCROLL_BOX }) > size) return calculateScrollbarSize();
 		return 0;
 	}
 	/**
@@ -1192,8 +1188,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @returns {BoundingRect} The visible bounding rectangle.
 	*/
 	function getScrollContainer(node, scrollNode) {
-		const isWindow = $._isWindow(node);
-		const rect = isWindow ? getWindowContainer(node) : $.rect(node, { offset: true });
+		const isWindow = _fr0st_query.default._isWindow(node);
+		const rect = isWindow ? getWindowContainer(node) : _fr0st_query.default.rect(node, { offset: true });
 		const scrollSizeX = getScrollbarSize(node, scrollNode, "x");
 		const scrollSizeY = getScrollbarSize(node, scrollNode, "y");
 		if (scrollSizeX) {
@@ -1212,10 +1208,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @returns {BoundingRect} The window bounding rectangle.
 	*/
 	function getWindowContainer(node) {
-		const scrollX = $.getScrollX(node);
-		const scrollY = $.getScrollY(node);
-		const width = $.width(node);
-		const height = $.height(node);
+		const scrollX = _fr0st_query.default.getScrollX(node);
+		const scrollY = _fr0st_query.default.getScrollY(node);
+		const width = _fr0st_query.default.width(node);
+		const height = _fr0st_query.default.height(node);
 		return {
 			x: scrollX,
 			y: scrollY,
@@ -1245,9 +1241,9 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @throws {Error} If a padding lock cannot be acquired. Earlier acquisitions are rolled back.
 	*/
 	function lockScrollPadding(nodes) {
-		nodes = $._unique(nodes);
+		nodes = _fr0st_query.default._unique(nodes);
 		const scrollSizeY = nodes.length ? getScrollbarSize(window, document, "y") : 0;
-		return scrollPaddingCounter(nodes, (node) => scrollSizeY ? { "padding-right": `${scrollSizeY + Number.parseInt($.css(node, "paddingRight"))}px` } : {});
+		return scrollPaddingCounter(nodes, (node) => scrollSizeY ? { "padding-right": `${scrollSizeY + Number.parseInt(_fr0st_query.default.css(node, "paddingRight"))}px` } : {});
 	}
 
 // src/js/popper/helpers.js
@@ -1264,17 +1260,17 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	function addPopper(popper) {
 		poppers.add(popper);
 		if (running$1) return;
-		resizeHandler = $.debounce(() => {
+		resizeHandler = _fr0st_query.default.debounce(() => {
 			for (const popper of poppers) popper.update();
 		});
-		$.addEvent(window, "resize.ui.popper", resizeHandler);
-		scrollHandler = $.debounce((event) => {
+		_fr0st_query.default.addEvent(window, "resize.ui.popper", resizeHandler);
+		scrollHandler = _fr0st_query.default.debounce((event) => {
 			for (const popper of poppers) {
 				if (!popper.shouldUpdateForScroll(event.target)) continue;
 				popper.update();
 			}
 		});
-		$.addEvent(document, "scroll.ui.popper", scrollHandler, {
+		_fr0st_query.default.addEvent(document, "scroll.ui.popper", scrollHandler, {
 			capture: true,
 			passive: true
 		});
@@ -1341,8 +1337,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	function removePopper(popper) {
 		poppers.delete(popper);
 		if (poppers.size) return;
-		if (resizeHandler) $.removeEvent(window, "resize.ui.popper", resizeHandler);
-		if (scrollHandler) $.removeEvent(document, "scroll.ui.popper", scrollHandler);
+		if (resizeHandler) _fr0st_query.default.removeEvent(window, "resize.ui.popper", resizeHandler);
+		if (scrollHandler) _fr0st_query.default.removeEvent(document, "scroll.ui.popper", scrollHandler);
 		resizeHandler = null;
 		running$1 = false;
 		scrollHandler = null;
@@ -1357,15 +1353,15 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	*/
 	function updateArrow(popper, placement, position, rtl, referenceBox) {
 		const physicalPlacement = getPhysicalPlacement(placement, rtl);
-		$.setStyle(popper.options.arrow, {
+		_fr0st_query.default.setStyle(popper.options.arrow, {
 			position: "absolute",
 			top: "",
 			right: "",
 			bottom: "",
 			left: ""
 		});
-		const nodeBox = $.rect(popper.node, { offset: true });
-		const arrowBox = $.rect(popper.options.arrow, { offset: true });
+		const nodeBox = _fr0st_query.default.rect(popper.node, { offset: true });
+		const arrowBox = _fr0st_query.default.rect(popper.options.arrow, { offset: true });
 		const arrowStyles = {};
 		if (["top", "bottom"].includes(physicalPlacement)) {
 			const arrowPlacement = physicalPlacement === "top" ? "bottom" : "top";
@@ -1384,7 +1380,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			offset = Math.round(offset);
 			min = Math.round(min);
 			max = Math.round(max);
-			arrowStyles.left = $._clamp(offset, min, max);
+			arrowStyles.left = _fr0st_query.default._clamp(offset, min, max);
 		} else {
 			const arrowPlacement = physicalPlacement === "right" ? "left" : "right";
 			arrowStyles[arrowPlacement] = -Math.floor(arrowBox.width);
@@ -1401,9 +1397,9 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			offset = Math.round(offset);
 			min = Math.round(min);
 			max = Math.round(max);
-			arrowStyles.top = $._clamp(offset, min, max);
+			arrowStyles.top = _fr0st_query.default._clamp(offset, min, max);
 		}
-		$.setStyle(popper.options.arrow, arrowStyles);
+		_fr0st_query.default.setStyle(popper.options.arrow, arrowStyles);
 	}
 
 // src/js/popper/top-layer.js
@@ -1413,7 +1409,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @returns {(() => void)|null} Releases the top layer, or null if regular rendering is needed.
 	*/
 	function openTopLayer(node) {
-		if (typeof node.showPopover !== "function" || typeof node.hidePopover !== "function" || node.hasAttribute("popover") || !$.isConnected(node)) return null;
+		if (typeof node.showPopover !== "function" || typeof node.hidePopover !== "function" || node.hasAttribute("popover") || !_fr0st_query.default.isConnected(node)) return null;
 		node.setAttribute("popover", "manual");
 		try {
 			node.showPopover();
@@ -1498,8 +1494,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		constructor(node, options) {
 			super(node, options);
 			try {
-				this.#rtl = $.css(this.options.reference, "direction") === "rtl";
-				this.#placements = new Map([this.node, this.options.reference].map((node) => [node, $.getAttribute(node, "data-ui-placement")]));
+				this.#rtl = _fr0st_query.default.css(this.options.reference, "direction") === "rtl";
+				this.#placements = new Map([this.node, this.options.reference].map((node) => [node, _fr0st_query.default.getAttribute(node, "data-ui-placement")]));
 				this.#releaseStyles = lockStyles(this.node, {
 					position: "absolute",
 					top: 0,
@@ -1526,8 +1522,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		/** @inheritdoc */
 		dispose() {
 			if (!this.node) return;
-			for (const [node, value] of this.#placements) if (value === null) $.removeAttribute(node, "data-ui-placement");
-			else $.setAttribute(node, { "data-ui-placement": value });
+			for (const [node, value] of this.#placements) if (value === null) _fr0st_query.default.removeAttribute(node, "data-ui-placement");
+			else _fr0st_query.default.setAttribute(node, { "data-ui-placement": value });
 			this.#placements.clear();
 			this.#releaseTopLayer?.();
 			this.#releaseArrowStyles?.();
@@ -1544,31 +1540,31 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @returns {boolean} Whether the popper should update.
 		*/
 		shouldUpdateForScroll(target) {
-			return $._isDocument(target) || $.hasDescendant(target, this.node) || $.hasDescendant(target, this.options.reference);
+			return _fr0st_query.default._isDocument(target) || _fr0st_query.default.hasDescendant(target, this.node) || _fr0st_query.default.hasDescendant(target, this.options.reference);
 		}
 		/**
 		* Updates the popper position.
 		*/
 		update() {
-			if (!$.isConnected(this.node)) return;
+			if (!_fr0st_query.default.isConnected(this.node)) return;
 			if (this.#releaseTopLayer && !this.node.matches(":popover-open")) {
 				this.#releaseTopLayer();
 				this.#releaseTopLayer = openTopLayer(this.node);
 			}
-			if (!$.isVisible(this.node)) return;
-			$.setStyle(this.node, { transform: "" });
+			if (!_fr0st_query.default.isVisible(this.node)) return;
+			_fr0st_query.default.setStyle(this.node, { transform: "" });
 			if (this.options.beforeUpdate) this.options.beforeUpdate(this.node, this.options.reference);
-			const nodeBox = $.rect(this.node, { offset: true });
-			const referenceBox = $.rect(this.options.reference, { offset: true });
+			const nodeBox = _fr0st_query.default.rect(this.node, { offset: true });
+			const referenceBox = _fr0st_query.default.rect(this.options.reference, { offset: true });
 			const windowBox = getScrollContainer(window, document);
-			const positionParent = this.#releaseTopLayer ? null : $.offsetParent(this.node);
-			const scrollParent = positionParent ? $.closest(this.node, (parent) => ($.isSame(parent, positionParent) || $.hasDescendant(parent, positionParent)) && [
+			const positionParent = this.#releaseTopLayer ? null : _fr0st_query.default.offsetParent(this.node);
+			const scrollParent = positionParent ? _fr0st_query.default.closest(this.node, (parent) => (_fr0st_query.default.isSame(parent, positionParent) || _fr0st_query.default.hasDescendant(parent, positionParent)) && [
 				"overflow",
 				"overflowX",
 				"overflowY"
-			].some((property) => ["auto", "scroll"].includes($.css(parent, property))), document.body).shift() : null;
+			].some((property) => ["auto", "scroll"].includes(_fr0st_query.default.css(parent, property))), document.body).shift() : null;
 			const scrollBox = scrollParent ? getScrollContainer(scrollParent, scrollParent) : null;
-			const containerBox = this.options.container ? $.rect(this.options.container, { offset: true }) : null;
+			const containerBox = this.options.container ? _fr0st_query.default.rect(this.options.container, { offset: true }) : null;
 			const minimumBox = { ...windowBox };
 			if (scrollBox) {
 				minimumBox.top = Math.max(minimumBox.top, scrollBox.top);
@@ -1590,14 +1586,14 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			}
 			const placement = this.options.fixed && this.options.placement !== "auto" ? this.options.placement : getPopperPlacement(nodeBox, referenceBox, minimumBox, this.options.placement, this.options.spacing + 2, this.#rtl);
 			const physicalPlacement = getPhysicalPlacement(placement, this.#rtl);
-			$.setDataset(this.options.reference, { uiPlacement: placement });
-			$.setDataset(this.node, { uiPlacement: placement });
+			_fr0st_query.default.setDataset(this.options.reference, { uiPlacement: placement });
+			_fr0st_query.default.setDataset(this.node, { uiPlacement: placement });
 			const position = this.options.position;
 			const offset = {
 				x: Math.round(referenceBox.x),
 				y: Math.round(referenceBox.y)
 			};
-			const positionBox = positionParent && !$.isSame(positionParent, document.body) ? $.rect(positionParent, { offset: true }) : null;
+			const positionBox = positionParent && !_fr0st_query.default.isSame(positionParent, document.body) ? _fr0st_query.default.rect(positionParent, { offset: true }) : null;
 			if (positionBox) {
 				offset.x -= Math.round(positionBox.x);
 				offset.y -= Math.round(positionBox.y);
@@ -1615,8 +1611,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				if (position === "center") offset.y -= Math.round(deltaY / 2);
 				else if (position === "end") offset.y -= deltaY;
 			}
-			offset.x -= Number.parseInt($.css(this.node, "marginLeft"));
-			offset.y -= Number.parseInt($.css(this.node, "marginTop"));
+			offset.x -= Number.parseInt(_fr0st_query.default.css(this.node, "marginLeft"));
+			offset.y -= Number.parseInt(_fr0st_query.default.css(this.node, "marginTop"));
 			if (["left", "right"].includes(physicalPlacement)) {
 				let offsetY = offset.y;
 				let refTop = referenceBox.top;
@@ -1653,10 +1649,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			offset.x = Math.round(offset.x);
 			offset.y = Math.round(offset.y);
 			if (positionBox) {
-				offset.x += $.getScrollX(positionParent);
-				offset.y += $.getScrollY(positionParent);
+				offset.x += _fr0st_query.default.getScrollX(positionParent);
+				offset.y += _fr0st_query.default.getScrollY(positionParent);
 			}
-			$.setStyle(this.node, { transform: `translate3d(${offset.x}px , ${offset.y}px , 0)` });
+			_fr0st_query.default.setStyle(this.node, { transform: `translate3d(${offset.x}px , ${offset.y}px , 0)` });
 			if (this.options.arrow) updateArrow(this, placement, position, this.#rtl, referenceBox);
 			if (this.options.afterUpdate) this.options.afterUpdate(this.node, this.options.reference, placement, position);
 		}
@@ -1704,12 +1700,12 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			super(node, options);
 			try {
 				this.#display = this.options.display;
-				this.#menuNode = $.next(this.node, ".dropdown-menu").shift();
+				this.#menuNode = _fr0st_query.default.next(this.node, ".dropdown-menu").shift();
 				if (this.options.reference) {
-					if (this.options.reference === "parent") this.#referenceNode = $.parent(this.node).shift();
-					else this.#referenceNode = $._isString(this.options.reference) ? $.findOne(this.options.reference) : this.options.reference;
+					if (this.options.reference === "parent") this.#referenceNode = _fr0st_query.default.parent(this.node).shift();
+					else this.#referenceNode = _fr0st_query.default._isString(this.options.reference) ? _fr0st_query.default.findOne(this.options.reference) : this.options.reference;
 				} else this.#referenceNode = this.node;
-				if (this.#display !== "static" && $.closest(this.node, ".navbar-nav").length) this.#display = "static";
+				if (this.#display !== "static" && _fr0st_query.default.closest(this.node, ".navbar-nav").length) this.#display = "static";
 			} catch (error) {
 				this.dispose();
 				throw error;
@@ -1721,13 +1717,13 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @returns {boolean} Whether the target is inside the menu.
 		*/
 		containsMenuTarget(target) {
-			return $.containsNode(this.#menuNode, target);
+			return _fr0st_query.default.containsNode(this.#menuNode, target);
 		}
 		/** @inheritdoc */
 		dispose() {
 			if (this.#popper) this.#popper.dispose();
 			this.#releaseDisplay?.();
-			if (this.#transitioning) $.setAttribute(this.node, { "aria-expanded": $.hasClass(this.#menuNode, "show") });
+			if (this.#transitioning) _fr0st_query.default.setAttribute(this.node, { "aria-expanded": _fr0st_query.default.hasClass(this.#menuNode, "show") });
 			this.#menuNode = null;
 			this.#popper = null;
 			this.#referenceNode = null;
@@ -1739,27 +1735,27 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* Focuses the first enabled dropdown item.
 		*/
 		focusFirstItem() {
-			const focusNode = $.findOne(".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])", this.#menuNode);
-			$.focus(focusNode);
+			const focusNode = _fr0st_query.default.findOne(".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])", this.#menuNode);
+			_fr0st_query.default.focus(focusNode);
 		}
 		/**
 		* Hides the dropdown menu.
 		*/
 		hide() {
-			if (this.#transitioning || !$.hasClass(this.#menuNode, "show") || !$.triggerOne(this.node, "hide.ui.dropdown")) return;
-			const releaseDisplay = $.setStyleLock(this.#menuNode, "display", "block");
+			if (this.#transitioning || !_fr0st_query.default.hasClass(this.#menuNode, "show") || !_fr0st_query.default.triggerOne(this.node, "hide.ui.dropdown")) return;
+			const releaseDisplay = _fr0st_query.default.setStyleLock(this.#menuNode, "display", "block");
 			this.#releaseDisplay = releaseDisplay;
 			this.#transitioning = true;
-			$.removeClass(this.#menuNode, "show");
+			_fr0st_query.default.removeClass(this.#menuNode, "show");
 			waitForTransition(this.#menuNode, ["opacity"], { toggle: this.node }).then(({ toggle }) => {
 				if (!this.node) return;
 				if (this.#popper) this.#popper.dispose();
 				this.#releaseDisplay();
-				$.setAttribute(toggle, { "aria-expanded": false });
+				_fr0st_query.default.setAttribute(toggle, { "aria-expanded": false });
 				this.#popper = null;
 				this.#releaseDisplay = null;
 				this.#transitioning = false;
-				$.triggerEvent(toggle, "hidden.ui.dropdown");
+				_fr0st_query.default.triggerEvent(toggle, "hidden.ui.dropdown");
 			});
 		}
 		/**
@@ -1771,14 +1767,14 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			const autoClose = this.options.autoClose;
 			if (autoClose === false || target === this.node) return false;
 			if (!this.containsMenuTarget(target)) return autoClose !== "inside";
-			return autoClose !== "outside" && !$.is(target, "form, input, textarea, select, option");
+			return autoClose !== "outside" && !_fr0st_query.default.is(target, "form, input, textarea, select, option");
 		}
 		/**
 		* Shows the dropdown menu.
 		*/
 		show() {
-			if (this.#transitioning || $.hasClass(this.#menuNode, "show") || !$.triggerOne(this.node, "show.ui.dropdown")) return;
-			const releaseDisplay = supportsStartingStyle ? null : $.setStyleLock(this.#menuNode, "display", "block");
+			if (this.#transitioning || _fr0st_query.default.hasClass(this.#menuNode, "show") || !_fr0st_query.default.triggerOne(this.node, "show.ui.dropdown")) return;
+			const releaseDisplay = supportsStartingStyle ? null : _fr0st_query.default.setStyleLock(this.#menuNode, "display", "block");
 			const transition = showWithFade(this.#menuNode, { toggle: this.node });
 			releaseDisplay?.();
 			this.#transitioning = true;
@@ -1792,7 +1788,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 					minContact: this.options.minContact
 				});
 			} catch (error) {
-				$.removeClass(this.#menuNode, "show");
+				_fr0st_query.default.removeClass(this.#menuNode, "show");
 				this.#transitioning = false;
 				throw error;
 			}
@@ -1801,16 +1797,16 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			});
 			transition.then(({ toggle }) => {
 				if (!this.node) return;
-				$.setAttribute(toggle, { "aria-expanded": true });
+				_fr0st_query.default.setAttribute(toggle, { "aria-expanded": true });
 				this.#transitioning = false;
-				$.triggerEvent(toggle, "shown.ui.dropdown");
+				_fr0st_query.default.triggerEvent(toggle, "shown.ui.dropdown");
 			});
 		}
 		/**
 		* Toggles the dropdown menu.
 		*/
 		toggle() {
-			if ($.hasClass(this.#menuNode, "show")) this.hide();
+			if (_fr0st_query.default.hasClass(this.#menuNode, "show")) this.hide();
 			else this.show();
 		}
 		/**
@@ -1823,12 +1819,12 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 
 // src/js/dropdown/index.js
 	initComponent("dropdown", Dropdown);
-	$.addEventDelegate(document, "click.ui.dropdown keydown.ui.dropdown", "[data-ui-toggle=\"dropdown\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.dropdown keydown.ui.dropdown", "[data-ui-toggle=\"dropdown\"]", (event) => {
 		if (event.code && event.code !== "Space") return;
 		event.preventDefault();
 		Dropdown.init(event.currentTarget).toggle();
 	});
-	$.addEventDelegate(document, "keydown.ui.dropdown", "[data-ui-toggle=\"dropdown\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "keydown.ui.dropdown", "[data-ui-toggle=\"dropdown\"]", (event) => {
 		switch (event.code) {
 			case "ArrowDown":
 			case "ArrowUp": {
@@ -1841,36 +1837,36 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			}
 		}
 	});
-	$.addEventDelegate(document, "keydown.ui.dropdown", ".dropdown-menu.show .dropdown-item", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "keydown.ui.dropdown", ".dropdown-menu.show .dropdown-item", (event) => {
 		let focusNode;
 		switch (event.code) {
 			case "ArrowDown":
-				focusNode = $.nextAll(event.currentTarget, ".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])").shift();
+				focusNode = _fr0st_query.default.nextAll(event.currentTarget, ".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])").shift();
 				break;
 			case "ArrowUp":
-				focusNode = $.prevAll(event.currentTarget, ".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])").pop();
+				focusNode = _fr0st_query.default.prevAll(event.currentTarget, ".dropdown-item:not(:disabled, .disabled, [tabindex=\"-1\"])").pop();
 				break;
 			default: return;
 		}
 		event.preventDefault();
-		$.focus(focusNode);
+		_fr0st_query.default.focus(focusNode);
 	});
-	$.addEvent(document, "click.ui.dropdown", (event) => {
+	_fr0st_query.default.addEvent(document, "click.ui.dropdown", (event) => {
 		const target = getClickTarget(event);
-		const nodes = $.find(".dropdown-menu.show");
+		const nodes = _fr0st_query.default.find(".dropdown-menu.show");
 		for (const node of nodes) {
-			const toggle = $.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
+			const toggle = _fr0st_query.default.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
 			const dropdown = Dropdown.init(toggle);
 			if (!dropdown.shouldClose(target)) continue;
 			dropdown.hide();
 		}
 	}, { capture: true });
-	$.addEvent(document, "keydown.ui.dropdown", (event) => {
+	_fr0st_query.default.addEvent(document, "keydown.ui.dropdown", (event) => {
 		if (event.code !== "Escape") return;
 		let stopped = false;
-		const nodes = $.find(".dropdown-menu.show");
+		const nodes = _fr0st_query.default.find(".dropdown-menu.show");
 		for (const node of nodes) {
-			const toggle = $.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
+			const toggle = _fr0st_query.default.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
 			const dropdown = Dropdown.init(toggle);
 			if (!stopped) {
 				stopped = true;
@@ -1879,12 +1875,12 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			dropdown.hide();
 		}
 	}, { capture: true });
-	$.addEvent(document, "keyup.ui.dropdown", (event) => {
+	_fr0st_query.default.addEvent(document, "keyup.ui.dropdown", (event) => {
 		if (event.code !== "Tab") return;
 		let stopped = false;
-		const nodes = $.find(".dropdown-menu.show");
+		const nodes = _fr0st_query.default.find(".dropdown-menu.show");
 		for (const node of nodes) {
-			const toggle = $.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
+			const toggle = _fr0st_query.default.siblings(node, "[data-ui-toggle=\"dropdown\"]").shift();
 			const dropdown = Dropdown.init(toggle);
 			if (dropdown.containsMenuTarget(event.target)) continue;
 			if (!stopped) {
@@ -1912,17 +1908,17 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		if (running) return;
 		focusinHandler = (event) => {
 			const activeTarget = [...focusTraps].pop().node;
-			if ($._isDocument(event.target) || $.isSame(activeTarget, event.target) || $.hasDescendant(activeTarget, event.target)) return;
-			const focusable = $.find("a, button, input, textarea, select, details, [tabindex], [contenteditable=\"true\"]", activeTarget).filter((node) => $.is(node, ":not(:disabled, .disabled)") && $.getAttribute(node, "tabindex") >= 0 && $.isVisible(node));
+			if (_fr0st_query.default._isDocument(event.target) || _fr0st_query.default.isSame(activeTarget, event.target) || _fr0st_query.default.hasDescendant(activeTarget, event.target)) return;
+			const focusable = _fr0st_query.default.find("a, button, input, textarea, select, details, [tabindex], [contenteditable=\"true\"]", activeTarget).filter((node) => _fr0st_query.default.is(node, ":not(:disabled, .disabled)") && _fr0st_query.default.getAttribute(node, "tabindex") >= 0 && _fr0st_query.default.isVisible(node));
 			const focusTarget = reverse ? focusable.pop() : focusable.shift();
-			$.focus(focusTarget || activeTarget);
+			_fr0st_query.default.focus(focusTarget || activeTarget);
 		};
-		$.addEvent(document, "focusin.ui.focustrap", focusinHandler, { capture: true });
+		_fr0st_query.default.addEvent(document, "focusin.ui.focustrap", focusinHandler, { capture: true });
 		keydownHandler = (event) => {
 			if (event.key !== "Tab") return;
 			reverse = event.shiftKey;
 		};
-		$.addEvent(document, "keydown.ui.focustrap", keydownHandler, { capture: true });
+		_fr0st_query.default.addEvent(document, "keydown.ui.focustrap", keydownHandler, { capture: true });
 		running = true;
 		reverse = false;
 	}
@@ -1933,8 +1929,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	function removeFocusTrap(focusTrap) {
 		focusTraps.delete(focusTrap);
 		if (focusTraps.size) return;
-		if (focusinHandler) $.removeEvent(document, "focusin.ui.focustrap", focusinHandler);
-		if (keydownHandler) $.removeEvent(document, "keydown.ui.focustrap", keydownHandler);
+		if (focusinHandler) _fr0st_query.default.removeEvent(document, "focusin.ui.focustrap", focusinHandler);
+		if (keydownHandler) _fr0st_query.default.removeEvent(document, "keydown.ui.focustrap", keydownHandler);
 		focusinHandler = null;
 		keydownHandler = null;
 		running = false;
@@ -1959,7 +1955,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		activate() {
 			if (this.#active) return;
 			addFocusTrap(this);
-			if (this.options.autoFocus) $.focus(this.node);
+			if (this.options.autoFocus) _fr0st_query.default.focus(this.node);
 			this.#active = true;
 		}
 		/**
@@ -1988,7 +1984,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @returns {string} The comparable label.
 	*/
 	function label(item) {
-		return $._normalizeText(typeof item === "string" ? item : item.text);
+		return _fr0st_query.default._normalizeText(typeof item === "string" ? item : item.text);
 	}
 	/**
 	* Default search callbacks remain independently replaceable by each control.
@@ -2001,7 +1997,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @returns {boolean} Whether the label contains the term.
 		*/
 		isMatch(item, term) {
-			return label(item).includes($._normalizeText(term));
+			return label(item).includes(_fr0st_query.default._normalizeText(term));
 		},
 		/**
 		* @param {MenuItem} a The first item.
@@ -2010,7 +2006,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @returns {number} The order by position of the match, then label.
 		*/
 		sortResults(a, b, term) {
-			const query = $._normalizeText(term);
+			const query = _fr0st_query.default._normalizeText(term);
 			const left = label(a);
 			const right = label(b);
 			return left.indexOf(query) - right.indexOf(query) || left.localeCompare(right);
@@ -2026,7 +2022,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		search(items, term, control, callbacks = control?.options) {
 			const options = control?.options;
 			if (options && (options.isMatch !== menuSearch.isMatch || options.sortResults !== menuSearch.sortResults)) return items.filter((item) => callbacks.isMatch.call(control, item, term)).sort((a, b) => callbacks.sortResults.call(control, a, b, term));
-			const query = $._normalizeText(term);
+			const query = _fr0st_query.default._normalizeText(term);
 			const matches = [];
 			for (const item of items) {
 				const text = label(item);
@@ -2060,8 +2056,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		for (const key of Object.keys(popper_default.defaults)) if (key !== "reference" && settings[key] !== void 0) options[key] = settings[key];
 		if (settings.fullWidth) options.beforeUpdate = (node, anchor) => {
 			settings.beforeUpdate?.(node, anchor);
-			const inlineSize = `${$.rect(anchor).width}px`;
-			$.setStyle(node, {
+			const inlineSize = `${_fr0st_query.default.rect(anchor).width}px`;
+			_fr0st_query.default.setStyle(node, {
 				inlineSize,
 				minInlineSize: inlineSize,
 				maxInlineSize: inlineSize
@@ -2076,10 +2072,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @param {(item: HTMLElement) => void} focus The control's focus and ARIA update.
 	*/
 	function restoreMenuFocus(items, value, focus) {
-		const element = items.find((item) => $.getAttribute(item, "data-ui-value") === value);
+		const element = items.find((item) => _fr0st_query.default.getAttribute(item, "data-ui-value") === value);
 		if (element) {
 			focus(element);
-			$._callDomMethod(element, "scrollIntoView", { block: "nearest" });
+			_fr0st_query.default._callDomMethod(element, "scrollIntoView", { block: "nearest" });
 		}
 	}
 	/**
@@ -2087,20 +2083,20 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @param {HTMLInputElement} input The search field.
 	*/
 	function sizeInputToContent(input) {
-		if ($.css(input, "field-sizing") === "content") return;
-		const span = $.create("span", {
-			text: $.getValue(input),
+		if (_fr0st_query.default.css(input, "field-sizing") === "content") return;
+		const span = _fr0st_query.default.create("span", {
+			text: _fr0st_query.default.getValue(input),
 			style: {
 				position: "absolute",
 				visibility: "hidden",
-				font: $.css(input, "font"),
-				letterSpacing: $.css(input, "letterSpacing"),
+				font: _fr0st_query.default.css(input, "font"),
+				letterSpacing: _fr0st_query.default.css(input, "letterSpacing"),
 				whiteSpace: "pre"
 			}
 		});
-		$.append(input.ownerDocument.body, span);
-		$.setStyle(input, "width", `${$.width(span) + 2}px`);
-		$.remove(span);
+		_fr0st_query.default.append(input.ownerDocument.body, span);
+		_fr0st_query.default.setStyle(input, "width", `${_fr0st_query.default.width(span) + 2}px`);
+		_fr0st_query.default.remove(span);
 	}
 	/**
 	* Keeps a control highlighted while its menu or an internal control has focus.
@@ -2111,8 +2107,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @param {string} focusClass The active focus class.
 	*/
 	function syncMenuFocus(node, container, toggle, open, focusClass) {
-		const focused = !$.is(node, ":disabled") && (open || $.containsNode(container, node.ownerDocument.activeElement));
-		$[focused ? "addClass" : "removeClass"](toggle, focusClass);
+		const focused = !_fr0st_query.default.is(node, ":disabled") && (open || _fr0st_query.default.containsNode(container, node.ownerDocument.activeElement));
+		_fr0st_query.default[focused ? "addClass" : "removeClass"](toggle, focusClass);
 	}
 
 // src/js/helpers/provider.js
@@ -2134,15 +2130,15 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @param {number} index The zero-based stack index.
 	*/
 	function setStackIndex(modal, index) {
-		$.setStyle(modal.node, { zIndex: "" });
-		if (modal.backdrop) $.setStyle(modal.backdrop, { zIndex: "" });
+		_fr0st_query.default.setStyle(modal.node, { zIndex: "" });
+		if (modal.backdrop) _fr0st_query.default.setStyle(modal.backdrop, { zIndex: "" });
 		if (!index) return;
 		const stackOffset = index * 20;
-		const modalZIndex = Number($.css(modal.node, "zIndex")) + stackOffset;
-		$.setStyle(modal.node, { zIndex: modalZIndex });
+		const modalZIndex = Number(_fr0st_query.default.css(modal.node, "zIndex")) + stackOffset;
+		_fr0st_query.default.setStyle(modal.node, { zIndex: modalZIndex });
 		if (modal.backdrop) {
-			const backdropZIndex = Number($.css(modal.backdrop, "zIndex")) + stackOffset;
-			$.setStyle(modal.backdrop, { zIndex: backdropZIndex });
+			const backdropZIndex = Number(_fr0st_query.default.css(modal.backdrop, "zIndex")) + stackOffset;
+			_fr0st_query.default.setStyle(modal.backdrop, { zIndex: backdropZIndex });
 		}
 	}
 	/**
@@ -2150,7 +2146,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @returns {HTMLElement[]} The ordered modal elements.
 	*/
 	function getModalStack() {
-		return $.find(".modal.show").sort((a, b) => Number($.css(a, "zIndex")) - Number($.css(b, "zIndex")));
+		return _fr0st_query.default.find(".modal.show").sort((a, b) => Number(_fr0st_query.default.css(a, "zIndex")) - Number(_fr0st_query.default.css(b, "zIndex")));
 	}
 
 // src/js/modal/modal.js
@@ -2191,7 +2187,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		constructor(node, options) {
 			super(node, options);
 			try {
-				this.#dialog = $.child(this.node, ".modal-dialog").shift();
+				this.#dialog = _fr0st_query.default.child(this.node, ".modal-dialog").shift();
 				if (this.options.show) this.show();
 				if (this.options.focus) this.#focusTrap = focus_trap_default.init(this.node);
 			} catch (error) {
@@ -2223,7 +2219,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {HTMLElement} target The interaction target.
 		*/
 		handleBackdrop(target) {
-			if (!this.options.backdrop || this.node !== target && $.hasDescendant(this.node, target)) return;
+			if (!this.options.backdrop || this.node !== target && _fr0st_query.default.hasDescendant(this.node, target)) return;
 			if (this.options.backdrop === "static") {
 				this.#zoom();
 				return;
@@ -2245,21 +2241,21 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* Hides the modal.
 		*/
 		hide() {
-			if (this.#transitioning || !$.hasClass(this.node, "show") || !$.triggerOne(this.node, "hide.ui.modal")) return;
+			if (this.#transitioning || !_fr0st_query.default.hasClass(this.node, "show") || !_fr0st_query.default.triggerOne(this.node, "hide.ui.modal")) return;
 			this.#transitioning = true;
 			this.#zooming = false;
-			$.removeClass(this.node, "modal-static");
+			_fr0st_query.default.removeClass(this.node, "modal-static");
 			if (this.#focusTrap) this.#focusTrap.deactivate();
-			$.addClass(this.node, "hiding");
-			$.removeClass(this.node, "show");
-			if (this.#backdrop) $.removeClass(this.#backdrop, "show");
+			_fr0st_query.default.addClass(this.node, "hiding");
+			_fr0st_query.default.removeClass(this.node, "show");
+			if (this.#backdrop) _fr0st_query.default.removeClass(this.#backdrop, "show");
 			const transitions = [waitForTransition(this.#dialog, ["opacity", "transform"])];
 			if (this.#backdrop) transitions.push(waitForTransition(this.#backdrop, ["opacity"]));
 			Promise.all(transitions).then(() => {
 				if (!this.node) return;
 				const modal = this.node;
 				this.#cleanup();
-				$.triggerEvent(modal, "hidden.ui.modal");
+				_fr0st_query.default.triggerEvent(modal, "hidden.ui.modal");
 			});
 		}
 		/**
@@ -2268,19 +2264,19 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		*/
 		show(relatedTarget) {
 			if (relatedTarget) this.#activeTarget = relatedTarget;
-			if (this.#transitioning || $.hasClass(this.node, "show") || !$.triggerOne(this.node, "show.ui.modal", { data: { relatedTarget: this.#activeTarget } })) return;
-			const stackSize = $.find(".modal:is(.show, .hiding)").length;
+			if (this.#transitioning || _fr0st_query.default.hasClass(this.node, "show") || !_fr0st_query.default.triggerOne(this.node, "show.ui.modal", { data: { relatedTarget: this.#activeTarget } })) return;
+			const stackSize = _fr0st_query.default.find(".modal:is(.show, .hiding)").length;
 			const scrollNodes = [
 				this.#dialog,
 				document.body,
-				...$.find(".fixed-top, .fixed-bottom")
+				..._fr0st_query.default.find(".fixed-top, .fixed-bottom")
 			];
 			const releaseScrollPadding = lockScrollPadding(scrollNodes);
 			let releaseScroll;
 			let releaseZIndex;
 			try {
 				releaseScroll = lockBodyScroll();
-				releaseZIndex = $.setStyleLock(this.node, "z-index", "");
+				releaseZIndex = _fr0st_query.default.setStyleLock(this.node, "z-index", "");
 			} catch (error) {
 				releaseScroll?.();
 				releaseScrollPadding();
@@ -2291,35 +2287,35 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			this.#releaseZIndex = releaseZIndex;
 			this.#shown = true;
 			this.#transitioning = true;
-			$.addClass(document.body, "modal-open");
+			_fr0st_query.default.addClass(document.body, "modal-open");
 			if (this.options.backdrop) {
-				this.#backdrop = $.create("div", { class: "modal-backdrop" });
-				$.append(document.body, this.#backdrop);
+				this.#backdrop = _fr0st_query.default.create("div", { class: "modal-backdrop" });
+				_fr0st_query.default.append(document.body, this.#backdrop);
 			}
 			setStackIndex(this, stackSize);
-			if (!supportsStartingStyle) $.css(this.#dialog, "opacity");
-			$.addClass(this.node, "show");
+			if (!supportsStartingStyle) _fr0st_query.default.css(this.#dialog, "opacity");
+			_fr0st_query.default.addClass(this.node, "show");
 			const transitions = [waitForTransition(this.#dialog, ["opacity", "transform"], { modal: this.node })];
 			if (this.#backdrop) {
-				$.addClass(this.#backdrop, "show");
+				_fr0st_query.default.addClass(this.#backdrop, "show");
 				transitions.push(waitForTransition(this.#backdrop, ["opacity"]));
 			}
 			Promise.all(transitions).then(([{ modal }]) => {
 				if (!this.node) return;
 				this.#transitioning = false;
-				$.setAttribute(modal, {
+				_fr0st_query.default.setAttribute(modal, {
 					"aria-hidden": false,
 					"aria-modal": true
 				});
 				if (this.#focusTrap) this.#focusTrap.activate();
-				$.triggerEvent(modal, "shown.ui.modal");
+				_fr0st_query.default.triggerEvent(modal, "shown.ui.modal");
 			});
 		}
 		/**
 		* Toggles the modal.
 		*/
 		toggle() {
-			if ($.hasClass(this.node, "show")) this.hide();
+			if (_fr0st_query.default.hasClass(this.node, "show")) this.hide();
 			else this.show();
 		}
 		/**
@@ -2327,19 +2323,19 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {boolean} [restoreFocus=true] Whether to restore focus to the active target.
 		*/
 		#cleanup(restoreFocus = true) {
-			$.removeClass(this.node, "hiding modal-static show");
-			$.setAttribute(this.node, {
+			_fr0st_query.default.removeClass(this.node, "hiding modal-static show");
+			_fr0st_query.default.setAttribute(this.node, {
 				"aria-hidden": true,
 				"aria-modal": false
 			});
 			this.#releaseScrollPadding?.();
 			this.#releaseZIndex?.();
-			if (this.#backdrop) $.remove(this.#backdrop);
+			if (this.#backdrop) _fr0st_query.default.remove(this.#backdrop);
 			const modals = getModalStack();
 			modals.forEach((node, index) => setStackIndex(Modal.init(node), index));
-			if (!modals.length) $.removeClass(document.body, "modal-open");
+			if (!modals.length) _fr0st_query.default.removeClass(document.body, "modal-open");
 			this.#releaseScroll?.();
-			if (restoreFocus && this.#activeTarget) $.focus(this.#activeTarget);
+			if (restoreFocus && this.#activeTarget) _fr0st_query.default.focus(this.#activeTarget);
 			this.#activeTarget = null;
 			this.#backdrop = null;
 			this.#releaseScrollPadding = null;
@@ -2355,10 +2351,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		#zoom() {
 			if (this.#transitioning || this.#zooming) return;
 			this.#zooming = true;
-			$.addClass(this.node, "modal-static");
+			_fr0st_query.default.addClass(this.node, "modal-static");
 			waitForTransition(this.#dialog, ["transform"], { modal: this.node }).then(({ modal, node }) => {
 				if (!this.node) return;
-				$.removeClass(modal, "modal-static");
+				_fr0st_query.default.removeClass(modal, "modal-static");
 				return waitForTransition(node, ["transform"]);
 			}).then(() => {
 				if (this.node) this.#zooming = false;
@@ -2377,26 +2373,26 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		return node ? Modal.init(node) : null;
 	}
 	var openingClicks$1 = /* @__PURE__ */ new WeakMap();
-	$.addEventDelegate(document, "click.ui.modal", "[data-ui-toggle=\"modal\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.modal", "[data-ui-toggle=\"modal\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".modal");
 		const modal = Modal.init(target);
 		openingClicks$1.set(event, modal);
 		modal.show(event.currentTarget);
 	});
-	$.addEventDelegate(document, "click.ui.modal", "[data-ui-dismiss=\"modal\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.modal", "[data-ui-dismiss=\"modal\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".modal");
 		Modal.init(target).hide();
 	});
-	$.addEvent(window, "click.ui.modal", (event) => {
+	_fr0st_query.default.addEvent(window, "click.ui.modal", (event) => {
 		const target = getClickTarget(event);
-		if ($.is(target, "[data-ui-dismiss]")) return;
+		if (_fr0st_query.default.is(target, "[data-ui-dismiss]")) return;
 		const modal = getTopModal();
 		if (!modal || openingClicks$1.get(event) === modal) return;
 		modal.handleBackdrop(target);
 	});
-	$.addEvent(window, "keydown.ui.modal", (event) => {
+	_fr0st_query.default.addEvent(window, "keydown.ui.modal", (event) => {
 		if (event.code !== "Escape") return;
 		const modal = getTopModal();
 		if (!modal) return;
@@ -2457,7 +2453,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {HTMLElement} target The interaction target.
 		*/
 		handleBackdrop(target) {
-			if (!this.options.backdrop || this.options.backdrop === "static" || $.isSame(this.node, target) || $.hasDescendant(this.node, target)) return;
+			if (!this.options.backdrop || this.options.backdrop === "static" || _fr0st_query.default.isSame(this.node, target) || _fr0st_query.default.hasDescendant(this.node, target)) return;
 			this.hide();
 		}
 		/**
@@ -2470,15 +2466,15 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* Hides the offcanvas panel.
 		*/
 		hide() {
-			if (this.#transitioning || !$.hasClass(this.node, "show") || !$.triggerOne(this.node, "hide.ui.offcanvas")) return;
+			if (this.#transitioning || !_fr0st_query.default.hasClass(this.node, "show") || !_fr0st_query.default.triggerOne(this.node, "hide.ui.offcanvas")) return;
 			this.#transitioning = true;
 			if (this.#focusTrap) this.#focusTrap.deactivate();
-			$.addClass(this.node, "hiding");
+			_fr0st_query.default.addClass(this.node, "hiding");
 			waitForTransition(this.node, ["opacity", "transform"]).then(() => {
 				if (!this.node) return;
 				const offcanvas = this.node;
 				this.#cleanup();
-				$.triggerEvent(offcanvas, "hidden.ui.offcanvas");
+				_fr0st_query.default.triggerEvent(offcanvas, "hidden.ui.offcanvas");
 			});
 		}
 		/**
@@ -2487,8 +2483,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		*/
 		show(relatedTarget) {
 			if (relatedTarget) this.#activeTarget = relatedTarget;
-			if (this.#transitioning || $.hasClass(this.node, "show") || $.findOne(".offcanvas.show") || !$.triggerOne(this.node, "show.ui.offcanvas")) return;
-			const scrollNodes = this.options.scroll ? [] : [document.body, ...$.find(".fixed-top, .fixed-bottom")];
+			if (this.#transitioning || _fr0st_query.default.hasClass(this.node, "show") || _fr0st_query.default.findOne(".offcanvas.show") || !_fr0st_query.default.triggerOne(this.node, "show.ui.offcanvas")) return;
+			const scrollNodes = this.options.scroll ? [] : [document.body, ..._fr0st_query.default.find(".fixed-top, .fixed-bottom")];
 			const releaseScrollPadding = lockScrollPadding(scrollNodes);
 			if (!this.options.scroll) try {
 				this.#releaseScroll = lockBodyScroll();
@@ -2499,25 +2495,25 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			this.#releaseScrollPadding = releaseScrollPadding;
 			this.#shown = true;
 			this.#transitioning = true;
-			if (this.options.backdrop) $.addClass(document.body, "offcanvas-backdrop");
-			$.css(this.node, "opacity");
-			$.addClass(this.node, "show");
+			if (this.options.backdrop) _fr0st_query.default.addClass(document.body, "offcanvas-backdrop");
+			_fr0st_query.default.css(this.node, "opacity");
+			_fr0st_query.default.addClass(this.node, "show");
 			waitForTransition(this.node, ["opacity", "transform"]).then(({ node }) => {
 				if (!this.node) return;
 				this.#transitioning = false;
-				$.setAttribute(node, {
+				_fr0st_query.default.setAttribute(node, {
 					"aria-hidden": false,
 					"aria-modal": true
 				});
 				if (this.#focusTrap) this.#focusTrap.activate();
-				$.triggerEvent(node, "shown.ui.offcanvas");
+				_fr0st_query.default.triggerEvent(node, "shown.ui.offcanvas");
 			});
 		}
 		/**
 		* Toggles the offcanvas panel.
 		*/
 		toggle() {
-			if ($.hasClass(this.node, "show")) this.hide();
+			if (_fr0st_query.default.hasClass(this.node, "show")) this.hide();
 			else this.show();
 		}
 		/**
@@ -2525,15 +2521,15 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {boolean} [restoreFocus=true] Whether to restore focus to the active target.
 		*/
 		#cleanup(restoreFocus = true) {
-			$.removeClass(this.node, "hiding show");
-			$.setAttribute(this.node, {
+			_fr0st_query.default.removeClass(this.node, "hiding show");
+			_fr0st_query.default.setAttribute(this.node, {
 				"aria-hidden": true,
 				"aria-modal": false
 			});
-			if (this.options.backdrop) $.removeClass(document.body, "offcanvas-backdrop");
+			if (this.options.backdrop) _fr0st_query.default.removeClass(document.body, "offcanvas-backdrop");
 			this.#releaseScrollPadding?.();
 			this.#releaseScroll?.();
-			if (restoreFocus && this.#activeTarget) $.focus(this.#activeTarget);
+			if (restoreFocus && this.#activeTarget) _fr0st_query.default.focus(this.#activeTarget);
 			this.#activeTarget = null;
 			this.#releaseScrollPadding = null;
 			this.#releaseScroll = null;
@@ -2545,31 +2541,31 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 // src/js/offcanvas/index.js
 	initComponent("offcanvas", Offcanvas);
 	var openingClicks = /* @__PURE__ */ new WeakMap();
-	$.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-toggle=\"offcanvas\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-toggle=\"offcanvas\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".offcanvas");
 		const offcanvas = Offcanvas.init(target);
 		openingClicks.set(event, offcanvas);
 		offcanvas.show(event.currentTarget);
 	});
-	$.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-dismiss=\"offcanvas\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.offcanvas", "[data-ui-dismiss=\"offcanvas\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".offcanvas");
 		Offcanvas.init(target).hide();
 	});
-	$.addEvent(document, "click.ui.offcanvas", (event) => {
+	_fr0st_query.default.addEvent(document, "click.ui.offcanvas", (event) => {
 		const target = getClickTarget(event);
-		if ($.is(target, "[data-ui-dismiss]") || $.findOne(".modal.show")) return;
-		const nodes = $.find(".offcanvas.show");
+		if (_fr0st_query.default.is(target, "[data-ui-dismiss]") || _fr0st_query.default.findOne(".modal.show")) return;
+		const nodes = _fr0st_query.default.find(".offcanvas.show");
 		if (!nodes.length) return;
 		for (const node of nodes) {
 			const offcanvas = Offcanvas.init(node);
 			if (openingClicks.get(event) !== offcanvas) offcanvas.handleBackdrop(target);
 		}
 	});
-	$.addEvent(document, "keydown.ui.offcanvas", (event) => {
-		if (event.code !== "Escape" || $.findOne(".modal.show")) return;
-		const nodes = $.find(".offcanvas.show");
+	_fr0st_query.default.addEvent(document, "keydown.ui.offcanvas", (event) => {
+		if (event.code !== "Escape" || _fr0st_query.default.findOne(".modal.show")) return;
+		const nodes = _fr0st_query.default.find(".offcanvas.show");
 		if (!nodes.length) return;
 		for (const node of nodes) Offcanvas.init(node).handleEscape();
 	});
@@ -2589,7 +2585,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			enable: true,
 			html: false,
 			appendTo: null,
-			sanitize: (input) => $.sanitize(input),
+			sanitize: (input) => _fr0st_query.default.sanitize(input),
 			placement: "auto",
 			position: "center",
 			fixed: false,
@@ -2609,10 +2605,10 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			super(node, options);
 			try {
 				this.#enabled = this.options.enable;
-				this.#panel = $.parseHtml(this.options.template).shift();
-				if (this.options.animation) $.addClass(this.#panel, "fade");
-				if (this.options.customClass) $.addClass(this.#panel, this.options.customClass);
-				this.#arrow = $.findOne(`.${this.constructor.DATA_KEY}-arrow`, this.#panel);
+				this.#panel = _fr0st_query.default.parseHtml(this.options.template).shift();
+				if (this.options.animation) _fr0st_query.default.addClass(this.#panel, "fade");
+				if (this.options.customClass) _fr0st_query.default.addClass(this.#panel, this.options.customClass);
+				this.#arrow = _fr0st_query.default.findOne(`.${this.constructor.DATA_KEY}-arrow`, this.#panel);
 				this.#events();
 				this.refresh();
 			} catch (error) {
@@ -2629,16 +2625,16 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		/** @inheritdoc */
 		dispose() {
 			if (!this.node) return;
-			if ($.hasDataset(this.node, "uiOriginalTitle")) {
-				const title = $.getDataset(this.node, "uiOriginalTitle");
-				$.setAttribute(this.node, { title });
-				$.removeDataset(this.node, "uiOriginalTitle");
+			if (_fr0st_query.default.hasDataset(this.node, "uiOriginalTitle")) {
+				const title = _fr0st_query.default.getDataset(this.node, "uiOriginalTitle");
+				_fr0st_query.default.setAttribute(this.node, { title });
+				_fr0st_query.default.removeDataset(this.node, "uiOriginalTitle");
 			}
 			this.#popper?.dispose();
 			this.#popper = null;
 			this.#description?.release();
 			this.#description = null;
-			$.remove(this.#panel);
+			_fr0st_query.default.remove(this.#panel);
 			this.#transition = null;
 			this.#panel = null;
 			this.#arrow = null;
@@ -2655,38 +2651,38 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {{force?: boolean}} [options] The hide options. Force defaults to `true`.
 		*/
 		hide({ force = true } = {}) {
-			if (!this.node || !force && !this.#enabled || this.#transition?.direction === "out" || !$.isConnected(this.#panel) || !$.triggerOne(this.node, `hide.ui.${this.constructor.DATA_KEY}`) || !this.node) return;
+			if (!this.node || !force && !this.#enabled || this.#transition?.direction === "out" || !_fr0st_query.default.isConnected(this.#panel) || !_fr0st_query.default.triggerOne(this.node, `hide.ui.${this.constructor.DATA_KEY}`) || !this.node) return;
 			const transition = { direction: "out" };
 			this.#transition = transition;
-			$.removeClass(this.#panel, "show");
+			_fr0st_query.default.removeClass(this.#panel, "show");
 			waitForTransition(this.#panel, ["opacity"], { toggle: this.node }).then(({ node, toggle }) => {
 				if (this.#transition !== transition) return;
 				this.#transition = null;
 				this.#popper?.dispose();
 				this.#popper = null;
-				$.detach(node);
+				_fr0st_query.default.detach(node);
 				this.#description?.release();
 				this.#description = null;
-				$.triggerEvent(toggle, `hidden.ui.${this.constructor.DATA_KEY}`);
+				_fr0st_query.default.triggerEvent(toggle, `hidden.ui.${this.constructor.DATA_KEY}`);
 			});
 		}
 		/**
 		* Refreshes content and repositions the panel after size changes.
 		*/
 		refresh() {
-			if ($.hasAttribute(this.node, "title")) {
-				const originalTitle = $.getAttribute(this.node, "title");
-				$.setDataset(this.node, { uiOriginalTitle: originalTitle });
-				$.removeAttribute(this.node, "title");
+			if (_fr0st_query.default.hasAttribute(this.node, "title")) {
+				const originalTitle = _fr0st_query.default.getAttribute(this.node, "title");
+				_fr0st_query.default.setDataset(this.node, { uiOriginalTitle: originalTitle });
+				_fr0st_query.default.removeAttribute(this.node, "title");
 			}
 			let title = "";
-			if ($.hasDataset(this.node, "uiTitle")) title = $.getDataset(this.node, "uiTitle");
+			if (_fr0st_query.default.hasDataset(this.node, "uiTitle")) title = _fr0st_query.default.getDataset(this.node, "uiTitle");
 			else if (this.options.title) title = this.options.title;
-			else if ($.hasDataset(this.node, "uiOriginalTitle")) title = $.getDataset(this.node, "uiOriginalTitle", title);
+			else if (_fr0st_query.default.hasDataset(this.node, "uiOriginalTitle")) title = _fr0st_query.default.getDataset(this.node, "uiOriginalTitle", title);
 			const { html, sanitize } = this.options;
 			const setContent = (target, value) => {
-				if (html) $.setHtml(target, sanitize ? sanitize(value) : value);
-				else $.setText(target, value);
+				if (html) _fr0st_query.default.setHtml(target, sanitize ? sanitize(value) : value);
+				else _fr0st_query.default.setText(target, value);
 			};
 			this.renderContent(this.#panel, title, setContent);
 			this.update();
@@ -2696,26 +2692,26 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		*/
 		show() {
 			if (!this.node || !this.#enabled) return;
-			const connected = $.isConnected(this.#panel);
+			const connected = _fr0st_query.default.isConnected(this.#panel);
 			if (connected) this.#description?.refresh();
 			if (connected && this.#transition?.direction !== "out") {
 				this.update();
 				return;
 			}
-			if (!$.triggerOne(this.node, `show.ui.${this.constructor.DATA_KEY}`) || !this.node) return;
+			if (!_fr0st_query.default.triggerOne(this.node, `show.ui.${this.constructor.DATA_KEY}`) || !this.node) return;
 			this.refresh();
 			if (!this.node) return;
 			if (!connected) {
 				this.#show();
-				if (!supportsStartingStyle) $.css(this.#panel, "opacity");
+				if (!supportsStartingStyle) _fr0st_query.default.css(this.#panel, "opacity");
 			}
 			const transition = { direction: "in" };
 			this.#transition = transition;
-			$.addClass(this.#panel, "show");
+			_fr0st_query.default.addClass(this.#panel, "show");
 			waitForTransition(this.#panel, ["opacity"], { toggle: this.node }).then(({ toggle }) => {
 				if (this.#transition !== transition) return;
 				this.#transition = null;
-				$.triggerEvent(toggle, `shown.ui.${this.constructor.DATA_KEY}`);
+				_fr0st_query.default.triggerEvent(toggle, `shown.ui.${this.constructor.DATA_KEY}`);
 			});
 		}
 		/**
@@ -2723,7 +2719,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {{force?: boolean}} [options] The toggle options. Force defaults to `true`.
 		*/
 		toggle({ force = true } = {}) {
-			if ($.isConnected(this.#panel) && this.#transition?.direction !== "out") this.hide({ force });
+			if (_fr0st_query.default.isConnected(this.#panel) && this.#transition?.direction !== "out") this.hide({ force });
 			else this.show();
 		}
 		/**
@@ -2752,15 +2748,15 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				event.preventDefault();
 				this.toggle({ force: false });
 			});
-			const modal = $.closest(this.node, ".modal").shift();
+			const modal = _fr0st_query.default.closest(this.node, ".modal").shift();
 			if (modal) this.listen(modal, "hide.ui.modal", () => this.hide());
 		}
 		/**
 		* Appends and positions the panel element.
 		*/
 		#show() {
-			if (this.options.appendTo) $.append(this.options.appendTo, this.#panel);
-			else $.after(this.node, this.#panel);
+			if (this.options.appendTo) _fr0st_query.default.append(this.options.appendTo, this.#panel);
+			else _fr0st_query.default.after(this.node, this.#panel);
 			this.#description = describeWith(this.node, this.#panel, this.constructor.DATA_KEY);
 			this.#popper = new popper_default(this.#panel, {
 				reference: this.node,
@@ -2817,12 +2813,12 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
 		*/
 		renderContent(panel, title, setContent) {
-			const header = $.findOne(".popover-header", panel);
-			const content = $.hasDataset(this.node, "uiContent") ? $.getDataset(this.node, "uiContent") : this.options.content || "";
+			const header = _fr0st_query.default.findOne(".popover-header", panel);
+			const content = _fr0st_query.default.hasDataset(this.node, "uiContent") ? _fr0st_query.default.getDataset(this.node, "uiContent") : this.options.content || "";
 			setContent(header, title);
-			if (title) $.show(header);
-			else $.hide(header);
-			setContent($.findOne(".popover-body", panel), content);
+			if (title) _fr0st_query.default.show(header);
+			else _fr0st_query.default.hide(header);
+			setContent(_fr0st_query.default.findOne(".popover-body", panel), content);
 		}
 	};
 
@@ -2897,8 +2893,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	* @returns {HTMLElement[]} The tab controls.
 	*/
 	function getTabGroup(node) {
-		const tabList = $.closest(node, ".nav, [role=\"tablist\"]").shift() || $.parent(node).shift();
-		return tabList ? $.find("[data-ui-toggle=\"tab\"]", tabList) : [node];
+		const tabList = _fr0st_query.default.closest(node, ".nav, [role=\"tablist\"]").shift() || _fr0st_query.default.parent(node).shift();
+		return tabList ? _fr0st_query.default.find("[data-ui-toggle=\"tab\"]", tabList) : [node];
 	}
 
 // src/js/tab/tab.js
@@ -2917,8 +2913,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			super(node);
 			try {
 				const selector = getTargetSelector(this.node);
-				this.#target = $.findOne(selector);
-				this.#siblings = getTabGroup(this.node).filter((node) => !$.isSame(node, this.node));
+				this.#target = _fr0st_query.default.findOne(selector);
+				this.#siblings = getTabGroup(this.node).filter((node) => !_fr0st_query.default.isSame(node, this.node));
 			} catch (error) {
 				this.dispose();
 				throw error;
@@ -2935,31 +2931,31 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* Hides the current tab.
 		*/
 		hide() {
-			if (!$.hasClass(this.#target, "active") || !$.triggerOne(this.node, "hide.ui.tab")) return;
+			if (!_fr0st_query.default.hasClass(this.#target, "active") || !_fr0st_query.default.triggerOne(this.node, "hide.ui.tab")) return;
 			this.#hide();
-			$.triggerEvent(this.node, "hidden.ui.tab");
+			_fr0st_query.default.triggerEvent(this.node, "hidden.ui.tab");
 		}
 		/**
 		* Hides the active tab and shows the current tab.
 		*/
 		show() {
-			if ($.hasClass(this.#target, "active")) return;
-			const active = this.#siblings.find((sibling) => $.hasClass(sibling, "active"));
-			const canHide = !active || $.triggerOne(active, "hide.ui.tab");
-			const canShow = $.triggerOne(this.node, "show.ui.tab");
+			if (_fr0st_query.default.hasClass(this.#target, "active")) return;
+			const active = this.#siblings.find((sibling) => _fr0st_query.default.hasClass(sibling, "active"));
+			const canHide = !active || _fr0st_query.default.triggerOne(active, "hide.ui.tab");
+			const canShow = _fr0st_query.default.triggerOne(this.node, "show.ui.tab");
 			if (!canHide || !canShow) return;
 			if (active) this.constructor.init(active).#hide();
 			this.#show();
-			if (active) $.triggerEvent(active, "hidden.ui.tab");
+			if (active) _fr0st_query.default.triggerEvent(active, "hidden.ui.tab");
 		}
 		/**
 		* Hides the current tab without checking its state or events.
 		*/
 		#hide() {
 			this.#transition = null;
-			$.removeClass(this.#target, "active show");
-			$.removeClass(this.node, "active");
-			$.setAttribute(this.node, { "aria-selected": false });
+			_fr0st_query.default.removeClass(this.#target, "active show");
+			_fr0st_query.default.removeClass(this.node, "active");
+			_fr0st_query.default.setAttribute(this.node, { "aria-selected": false });
 		}
 		/**
 		* Shows the current tab without checking its state or events.
@@ -2967,26 +2963,26 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		#show() {
 			const transition = {};
 			this.#transition = transition;
-			$.addClass(this.#target, "active");
-			$.addClass(this.node, "active");
-			$.setAttribute(this.node, { "aria-selected": true });
+			_fr0st_query.default.addClass(this.#target, "active");
+			_fr0st_query.default.addClass(this.node, "active");
+			_fr0st_query.default.setAttribute(this.node, { "aria-selected": true });
 			showWithFade(this.#target, { toggle: this.node }).then(({ toggle }) => {
 				if (this.#transition !== transition) return;
 				this.#transition = null;
-				$.triggerEvent(toggle, "shown.ui.tab");
+				_fr0st_query.default.triggerEvent(toggle, "shown.ui.tab");
 			});
 		}
 	};
 
 // src/js/tab/index.js
 	initComponent("tab", Tab);
-	$.addEventDelegate(document, "click.ui.tab keydown.ui.tab", "[data-ui-toggle=\"tab\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.tab keydown.ui.tab", "[data-ui-toggle=\"tab\"]", (event) => {
 		if (event.code && event.code !== "Space") return;
 		event.preventDefault();
 		Tab.init(event.currentTarget).show();
 	});
-	$.addEventDelegate(document, "keydown.ui.tab", "[data-ui-toggle=\"tab\"]", (event) => {
-		const tabs = getTabGroup(event.currentTarget).filter((node) => !$.is(node, ":disabled, .disabled"));
+	_fr0st_query.default.addEventDelegate(document, "keydown.ui.tab", "[data-ui-toggle=\"tab\"]", (event) => {
+		const tabs = getTabGroup(event.currentTarget).filter((node) => !_fr0st_query.default.is(node, ":disabled, .disabled"));
 		const index = tabs.indexOf(event.currentTarget);
 		if (index < 0) return;
 		let newTarget;
@@ -3007,9 +3003,9 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				break;
 			default: return;
 		}
-		if (!newTarget || $.isSame(newTarget, event.currentTarget)) return;
+		if (!newTarget || _fr0st_query.default.isSame(newTarget, event.currentTarget)) return;
 		event.preventDefault();
-		$.focus(newTarget);
+		_fr0st_query.default.focus(newTarget);
 		Tab.init(newTarget).show();
 	});
 	var tab_default = Tab;
@@ -3046,12 +3042,12 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* Hides the toast.
 		*/
 		hide() {
-			if (this.#transitioning || !$.hasClass(this.node, "show") || !$.triggerOne(this.node, "hide.ui.toast")) return;
+			if (this.#transitioning || !_fr0st_query.default.hasClass(this.node, "show") || !_fr0st_query.default.triggerOne(this.node, "hide.ui.toast")) return;
 			clearTimeout(this.#timer);
 			this.#timer = null;
 			this.#transitioning = true;
-			$.css(this.node, "opacity");
-			$.removeClass(this.node, "show");
+			_fr0st_query.default.css(this.node, "opacity");
+			_fr0st_query.default.removeClass(this.node, "show");
 			waitForTransition(this.node, ["opacity"]).then(({ node }) => {
 				if (!this.node) return;
 				try {
@@ -3059,14 +3055,14 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				} finally {
 					this.#transitioning = false;
 				}
-				$.triggerEvent(node, "hidden.ui.toast");
+				_fr0st_query.default.triggerEvent(node, "hidden.ui.toast");
 			});
 		}
 		/**
 		* Shows the toast.
 		*/
 		show() {
-			if (this.#transitioning || $.hasClass(this.node, "show") || !$.triggerOne(this.node, "show.ui.toast")) return;
+			if (this.#transitioning || _fr0st_query.default.hasClass(this.node, "show") || !_fr0st_query.default.triggerOne(this.node, "show.ui.toast")) return;
 			clearTimeout(this.#timer);
 			this.#setDisplay("");
 			this.#timer = null;
@@ -3078,7 +3074,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 					this.hide();
 				}, this.options.delay);
 				this.#transitioning = false;
-				$.triggerEvent(node, "shown.ui.toast");
+				_fr0st_query.default.triggerEvent(node, "shown.ui.toast");
 			});
 		}
 		/**
@@ -3086,14 +3082,14 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {string} display The temporary display value.
 		*/
 		#setDisplay(display) {
-			if (this.#releaseDisplay) $.setStyle(this.node, { display }, null, { important: true });
-			else this.#releaseDisplay = $.setStyleLock(this.node, "display", display, { important: true });
+			if (this.#releaseDisplay) _fr0st_query.default.setStyle(this.node, { display }, null, { important: true });
+			else this.#releaseDisplay = _fr0st_query.default.setStyleLock(this.node, "display", display, { important: true });
 		}
 	};
 
 // src/js/toast/index.js
 	initComponent("toast", Toast);
-	$.addEventDelegate(document, "click.ui.toast", "[data-ui-dismiss=\"toast\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.toast", "[data-ui-dismiss=\"toast\"]", (event) => {
 		event.preventDefault();
 		const target = getTarget(event.currentTarget, ".toast");
 		Toast.init(target, { autohide: false }).hide();
@@ -3138,7 +3134,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {(element: HTMLElement, value: string) => void} setContent Writes sanitized content.
 		*/
 		renderContent(panel, title, setContent) {
-			setContent($.findOne(".tooltip-inner", panel), title);
+			setContent(_fr0st_query.default.findOne(".tooltip-inner", panel), title);
 		}
 	};
 
@@ -3147,7 +3143,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 	var tooltip_default = Tooltip;
 
 // src/js/clipboard/index.js
-	$.addEventDelegate(document, "click", "[data-ui-toggle=\"clipboard\"]", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click", "[data-ui-toggle=\"clipboard\"]", (event) => {
 		event.preventDefault();
 		const node = event.currentTarget;
 		let { action = "copy", text = null } = getDataset(node);
@@ -3155,65 +3151,65 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		let input;
 		if (!text) {
 			const target = getTarget(node);
-			if ($.is(target, "input, textarea")) {
+			if (_fr0st_query.default.is(target, "input, textarea")) {
 				input = target;
-				text = $.getValue(input);
-			} else text = $.getText(target);
+				text = _fr0st_query.default.getValue(input);
+			} else text = _fr0st_query.default.getText(target);
 		}
 		const customText = !input;
 		if (customText) {
-			input = $.create("textarea", {
+			input = _fr0st_query.default.create("textarea", {
 				class: "visually-hidden position-fixed",
 				value: text
 			});
-			$.append(document.body, input);
+			_fr0st_query.default.append(document.body, input);
 		}
-		$.select(input);
-		if ($.exec(action)) $.triggerEvent(node, "copied.ui.clipboard", { data: {
+		_fr0st_query.default.select(input);
+		if (_fr0st_query.default.exec(action)) _fr0st_query.default.triggerEvent(node, "copied.ui.clipboard", { data: {
 			action,
 			text
 		} });
-		if (customText) $.detach(input);
+		if (customText) _fr0st_query.default.detach(input);
 	});
 
 // src/js/ripple/index.js
-	$.addEventDelegate(document, "click.ui.ripple", ".ripple", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "click.ui.ripple", ".ripple", (event) => {
 		if (event.button !== 0) return;
 		const target = event.currentTarget;
-		const pos = $.position(target, { offset: true });
-		const width = $.width(target);
-		const height = $.height(target);
+		const pos = _fr0st_query.default.position(target, { offset: true });
+		const width = _fr0st_query.default.width(target);
+		const height = _fr0st_query.default.height(target);
 		const scaleMultiple = Math.max(width, height);
-		const isFixed = $.isFixed(target);
+		const isFixed = _fr0st_query.default.isFixed(target);
 		const mouseX = isFixed ? event.clientX : event.pageX;
 		const mouseY = isFixed ? event.clientY : event.pageY;
-		const prevRipple = $.findOne(":scope > .ripple-effect", target);
-		if (prevRipple) $.remove(prevRipple);
-		const ripple = $.create("span", {
+		const prevRipple = _fr0st_query.default.findOne(":scope > .ripple-effect", target);
+		if (prevRipple) _fr0st_query.default.remove(prevRipple);
+		const ripple = _fr0st_query.default.create("span", {
 			class: "ripple-effect",
 			style: {
 				left: mouseX - pos.x,
 				top: mouseY - pos.y
 			}
 		});
-		$.setStyle(ripple, { "--ui-ripple-scale": scaleMultiple });
-		$.append(target, ripple);
-		if (!supportsStartingStyle) $.css(ripple, "transform");
-		$.addClass(ripple, "show");
+		_fr0st_query.default.setStyle(ripple, { "--ui-ripple-scale": scaleMultiple });
+		_fr0st_query.default.append(target, ripple);
+		if (!supportsStartingStyle) _fr0st_query.default.css(ripple, "transform");
+		_fr0st_query.default.addClass(ripple, "show");
 		waitForTransition(ripple, ["transform", "opacity"]).then(({ node }) => {
-			$.detach(node);
+			_fr0st_query.default.detach(node);
 		});
 	});
 
 // src/js/text-expand/index.js
-	$.addEventDelegate(document, "change.ui.expand input.ui.expand", ".text-expand", (event) => {
+	_fr0st_query.default.addEventDelegate(document, "change.ui.expand input.ui.expand", ".text-expand", (event) => {
 		const textArea = event.currentTarget;
-		if ($.css(textArea, "field-sizing") === "content") return;
-		$.setStyle(textArea, { height: "inherit" });
-		let newHeight = $.height(textArea, { boxSize: $.SCROLL_BOX });
-		newHeight += Number.parseInt($.css(textArea, "borderTop"));
-		newHeight += Number.parseInt($.css(textArea, "borderBottom"));
-		$.setStyle(textArea, { height: `${newHeight}px` });
+		if (_fr0st_query.default.css(textArea, "field-sizing") === "content") return;
+		_fr0st_query.default.setStyle(textArea, { height: "inherit" });
+		let newHeight = _fr0st_query.default.height(textArea, { boxSize: _fr0st_query.default.SCROLL_BOX });
+		newHeight += Number.parseInt(_fr0st_query.default.css(textArea, "borderTop"));
+		newHeight += Number.parseInt(_fr0st_query.default.css(textArea, "borderBottom"));
+		_fr0st_query.default.setStyle(textArea, { height: `${newHeight}px` });
 	});
 
 exports.Alert = alert_default;

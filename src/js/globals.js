@@ -1,16 +1,4 @@
-import fQuery from '@fr0st/query';
-
-let $;
-
-if (fQuery !== fQuery.query) {
-    $ = fQuery(globalThis);
-} else {
-    $ = fQuery;
-}
-
-if (!('fQuery' in globalThis)) {
-    globalThis.fQuery = $;
-}
+import $ from '@fr0st/query';
 
 const document = $.getContext();
 const window = $.getWindow();
