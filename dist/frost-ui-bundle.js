@@ -5902,7 +5902,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {NodeFilterInput} [nodeFilter] The filter node(s), a query selector string or custom filter function.
 	* @returns {Node[]} The filtered nodes.
 	*/
-	function withDescendent$1(selector, nodeFilter) {
+	function withDescendant$1(selector, nodeFilter) {
 		nodeFilter = parseFilterContains(nodeFilter);
 		return parseNodes(selector, {
 			fragment: true,
@@ -6056,8 +6056,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {NodeFilterInput} [nodeFilter] The filter node(s), a query selector string or custom filter function.
 	* @returns {QuerySet} The QuerySet object.
 	*/
-	function withDescendent(nodeFilter) {
-		return new QuerySet(withDescendent$1(this, nodeFilter));
+	function withDescendant(nodeFilter) {
+		return new QuerySet(withDescendant$1(this, nodeFilter));
 	}
 	/**
 	* Returns all nodes with a specified property.
@@ -6665,7 +6665,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {NodeFilterInput} [nodeFilter] The filter node(s), a query selector string or custom filter function.
 	* @returns {boolean} Whether any of the nodes contains a descendant matching the filter.
 	*/
-	function hasDescendent$1(selector, nodeFilter) {
+	function hasDescendant$1(selector, nodeFilter) {
 		nodeFilter = parseFilterContains(nodeFilter);
 		return parseNodes(selector, {
 			fragment: true,
@@ -6874,8 +6874,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* @param {NodeFilterInput} [nodeFilter] The filter node(s), a query selector string or custom filter function.
 	* @returns {boolean} Whether any of the nodes contains a descendant matching the filter.
 	*/
-	function hasDescendent(nodeFilter) {
-		return hasDescendent$1(this, nodeFilter);
+	function hasDescendant(nodeFilter) {
+		return hasDescendant$1(this, nodeFilter);
 	}
 	/**
 	* Checks whether any of the nodes has a DocumentFragment.
@@ -7121,7 +7121,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		hasCssTransition,
 		hasData,
 		hasDataset,
-		hasDescendent,
+		hasDescendant,
 		hasFragment,
 		hasProperty,
 		hasShadow,
@@ -7214,7 +7214,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		withCssAnimation,
 		withCssTransition,
 		withData,
-		withDescendent,
+		withDescendant,
 		withProperty,
 		wrap,
 		wrapAll,
@@ -7521,7 +7521,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		hasClass: hasClass$1,
 		hasData: hasData$1,
 		hasDataset: hasDataset$1,
-		hasDescendent: hasDescendent$1,
+		hasDescendant: hasDescendant$1,
 		hasFragment: hasFragment$1,
 		hasProperty: hasProperty$1,
 		hasShadow: hasShadow$1,
@@ -7638,7 +7638,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		withChildren: withChildren$1,
 		withClass: withClass$1,
 		withData: withData$1,
-		withDescendent: withDescendent$1,
+		withDescendant: withDescendant$1,
 		withProperty: withProperty$1,
 		wrap: wrap$1,
 		wrapAll: wrapAll$1,
@@ -9162,7 +9162,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {boolean} Whether the popper should update.
 		*/
 		shouldUpdateForScroll(target) {
-			return $._isDocument(target) || $.hasDescendent(target, this.node) || $.hasDescendent(target, this.options.reference);
+			return $._isDocument(target) || $.hasDescendant(target, this.node) || $.hasDescendant(target, this.options.reference);
 		}
 		/**
 		* Updates the popper position.
@@ -9180,7 +9180,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			const referenceBox = $.rect(this.options.reference, { offset: true });
 			const windowBox = getScrollContainer(window$1, document);
 			const positionParent = this.#releaseTopLayer ? null : $.offsetParent(this.node);
-			const scrollParent = positionParent ? $.closest(this.node, (parent) => ($.isSame(parent, positionParent) || $.hasDescendent(parent, positionParent)) && [
+			const scrollParent = positionParent ? $.closest(this.node, (parent) => ($.isSame(parent, positionParent) || $.hasDescendant(parent, positionParent)) && [
 				"overflow",
 				"overflowX",
 				"overflowY"
@@ -9530,7 +9530,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		if (running) return;
 		focusinHandler = (event) => {
 			const activeTarget = [...focusTraps].pop().node;
-			if ($._isDocument(event.target) || $.isSame(activeTarget, event.target) || $.hasDescendent(activeTarget, event.target)) return;
+			if ($._isDocument(event.target) || $.isSame(activeTarget, event.target) || $.hasDescendant(activeTarget, event.target)) return;
 			const focusable = $.find("a, button, input, textarea, select, details, [tabindex], [contenteditable=\"true\"]", activeTarget).filter((node) => $.is(node, ":not(:disabled, .disabled)") && $.getAttribute(node, "tabindex") >= 0 && $.isVisible(node));
 			const focusTarget = reverse ? focusable.pop() : focusable.shift();
 			$.focus(focusTarget || activeTarget);
@@ -9841,7 +9841,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {HTMLElement} target The interaction target.
 		*/
 		handleBackdrop(target) {
-			if (!this.options.backdrop || this.node !== target && $.hasDescendent(this.node, target)) return;
+			if (!this.options.backdrop || this.node !== target && $.hasDescendant(this.node, target)) return;
 			if (this.options.backdrop === "static") {
 				this.#zoom();
 				return;
@@ -10075,7 +10075,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @param {HTMLElement} target The interaction target.
 		*/
 		handleBackdrop(target) {
-			if (!this.options.backdrop || this.options.backdrop === "static" || $.isSame(this.node, target) || $.hasDescendent(this.node, target)) return;
+			if (!this.options.backdrop || this.options.backdrop === "static" || $.isSame(this.node, target) || $.hasDescendant(this.node, target)) return;
 			this.hide();
 		}
 		/**

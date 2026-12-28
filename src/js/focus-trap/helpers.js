@@ -26,7 +26,7 @@ export function addFocusTrap(focusTrap) {
         if (
             $._isDocument(event.target) ||
             $.isSame(activeTarget, event.target) ||
-            $.hasDescendent(activeTarget, event.target)
+            $.hasDescendant(activeTarget, event.target)
         ) {
             return;
         }

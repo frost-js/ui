@@ -94,7 +94,7 @@ export default class Modal extends BaseComponent {
     handleBackdrop(target) {
         if (
             !this.options.backdrop ||
-            (this.node !== target && $.hasDescendent(this.node, target))
+            (this.node !== target && $.hasDescendant(this.node, target))
         ) {
             return;
         }

@@ -154,8 +154,8 @@ export default class Popper extends BaseComponent {
      */
     shouldUpdateForScroll(target) {
         return $._isDocument(target) ||
-            $.hasDescendent(target, this.node) ||
-            $.hasDescendent(target, this.options.reference);
+            $.hasDescendant(target, this.node) ||
+            $.hasDescendant(target, this.options.reference);
     }
 
     /**
@@ -197,7 +197,7 @@ export default class Popper extends BaseComponent {
                 (parent) =>
                     (
                         $.isSame(parent, positionParent) ||
-                        $.hasDescendent(parent, positionParent)
+                        $.hasDescendant(parent, positionParent)
                     ) &&
                     ['overflow', 'overflowX', 'overflowY'].some((property) =>
                         ['auto', 'scroll'].includes($.css(parent, property)),

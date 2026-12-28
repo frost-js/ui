@@ -73,7 +73,7 @@ export default class Offcanvas extends BaseComponent {
             !this.options.backdrop ||
             this.options.backdrop === 'static' ||
             $.isSame(this.node, target) ||
-            $.hasDescendent(this.node, target)
+            $.hasDescendant(this.node, target)
         ) {
             return;
         }

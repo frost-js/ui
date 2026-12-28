@@ -1544,7 +1544,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @returns {boolean} Whether the popper should update.
 		*/
 		shouldUpdateForScroll(target) {
-			return $._isDocument(target) || $.hasDescendent(target, this.node) || $.hasDescendent(target, this.options.reference);
+			return $._isDocument(target) || $.hasDescendant(target, this.node) || $.hasDescendant(target, this.options.reference);
 		}
 		/**
 		* Updates the popper position.
@@ -1562,7 +1562,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 			const referenceBox = $.rect(this.options.reference, { offset: true });
 			const windowBox = getScrollContainer(window, document);
 			const positionParent = this.#releaseTopLayer ? null : $.offsetParent(this.node);
-			const scrollParent = positionParent ? $.closest(this.node, (parent) => ($.isSame(parent, positionParent) || $.hasDescendent(parent, positionParent)) && [
+			const scrollParent = positionParent ? $.closest(this.node, (parent) => ($.isSame(parent, positionParent) || $.hasDescendant(parent, positionParent)) && [
 				"overflow",
 				"overflowX",
 				"overflowY"
@@ -1912,7 +1912,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		if (running) return;
 		focusinHandler = (event) => {
 			const activeTarget = [...focusTraps].pop().node;
-			if ($._isDocument(event.target) || $.isSame(activeTarget, event.target) || $.hasDescendent(activeTarget, event.target)) return;
+			if ($._isDocument(event.target) || $.isSame(activeTarget, event.target) || $.hasDescendant(activeTarget, event.target)) return;
 			const focusable = $.find("a, button, input, textarea, select, details, [tabindex], [contenteditable=\"true\"]", activeTarget).filter((node) => $.is(node, ":not(:disabled, .disabled)") && $.getAttribute(node, "tabindex") >= 0 && $.isVisible(node));
 			const focusTarget = reverse ? focusable.pop() : focusable.shift();
 			$.focus(focusTarget || activeTarget);
@@ -2223,7 +2223,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {HTMLElement} target The interaction target.
 		*/
 		handleBackdrop(target) {
-			if (!this.options.backdrop || this.node !== target && $.hasDescendent(this.node, target)) return;
+			if (!this.options.backdrop || this.node !== target && $.hasDescendant(this.node, target)) return;
 			if (this.options.backdrop === "static") {
 				this.#zoom();
 				return;
@@ -2457,7 +2457,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		* @param {HTMLElement} target The interaction target.
 		*/
 		handleBackdrop(target) {
-			if (!this.options.backdrop || this.options.backdrop === "static" || $.isSame(this.node, target) || $.hasDescendent(this.node, target)) return;
+			if (!this.options.backdrop || this.options.backdrop === "static" || $.isSame(this.node, target) || $.hasDescendant(this.node, target)) return;
 			this.hide();
 		}
 		/**
