@@ -90,11 +90,10 @@ export function initComponent(key, component) {
                     continue;
                 }
 
-                let result = component.init(node, settings);
-
-                if (method) {
-                    result = result[method](...args);
-                }
+                const instance = method === 'dispose' ?
+                    component.getInstance(node) :
+                    component.init(node, settings);
+                const result = method ? instance?.[method](...args) : instance;
 
                 if (index === 0) {
                     firstResult = result;

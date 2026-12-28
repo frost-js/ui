@@ -113,6 +113,35 @@ test('keeps provider and rendering failures separate', async ({ page }) => {
 });
 
 test.describe('initComponent', () => {
+    test('disposes only initialized elements, including on repeated calls', async ({ page }) => {
+        const result = await page.evaluate(() => {
+            const created = [];
+            class Control extends UI.BaseComponent {
+                constructor(node) {
+                    super(node);
+                    created.push(node.id);
+                }
+            }
+            UI.initComponent('control', Control);
+            const nodes = ['first', 'second', 'third'].map((id) => $.create('div', { attributes: { id } }));
+            const second = Control.init(nodes[1]);
+            const third = Control.init(nodes[2]);
+            $(nodes).control('dispose');
+            $(nodes).control('dispose');
+            return { created, disposed: [second.node, third.node], remaining: nodes.map((node) => Control.getInstance(node)) };
+        });
+        expect(result).toEqual({ created: ['second', 'third'], disposed: [null, null], remaining: [null, null, null] });
+    });
+
+    test('still initializes controls for ordinary method calls', async ({ page }) => {
+        const state = await page.evaluate(() => {
+            const nodes = [document.createElement('button'), document.createElement('button')];
+            $(nodes).button('toggle');
+            return nodes.map((node) => UI.Button.getInstance(node)?.node === node && $.hasClass(node, 'active'));
+        });
+        expect(state).toEqual([true, true]);
+    });
+
     test('defines the query method as non-enumerable', async ({ page }) => {
         expect(await page.evaluate(() => {
             class TestComponent {}

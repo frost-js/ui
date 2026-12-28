@@ -7728,8 +7728,8 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				else if (src_default._isString(a)) method = a;
 				for (const [index, node] of this.get().entries()) {
 					if (!src_default._isElement(node)) continue;
-					let result = component.init(node, settings);
-					if (method) result = result[method](...args);
+					const instance = method === "dispose" ? component.getInstance(node) : component.init(node, settings);
+					const result = method ? instance?.[method](...args) : instance;
 					if (index === 0) firstResult = result;
 				}
 				return firstResult;
@@ -7796,13 +7796,23 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		#options = null;
 		#resetTimers = null;
 		/**
-		* Initializes a BaseComponent.
+		* Looks up this component on an element without initializing it.
+		* @param {HTMLElement|null} node The input node.
+		* @returns {BaseComponent|null} The current instance, if any.
+		*/
+		static getInstance(node) {
+			if (!src_default._isElement(node)) return null;
+			const instance = src_default.getData(node, this.DATA_KEY);
+			return instance instanceof this && instance.node === node ? instance : null;
+		}
+		/**
+		* Retrieves or creates the component on an element.
 		* @param {HTMLElement} node The input node.
 		* @param {...*} args The constructor arguments.
 		* @returns {BaseComponent} The existing or newly created component.
 		*/
 		static init(node, ...args) {
-			return src_default._isElement(node) && src_default.hasData(node, this.DATA_KEY) ? src_default.getData(node, this.DATA_KEY) : new this(node, ...args);
+			return this.getInstance(node) ?? new this(node, ...args);
 		}
 		/**
 		* Creates a BaseComponent.
@@ -7856,7 +7866,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				for (const timer of this.#resetTimers) window$1.clearTimeout(timer);
 				this.#resetTimers.clear();
 			}
-			src_default.removeData(this.#node, this.constructor.DATA_KEY);
+			if (this.constructor.getInstance(this.#node) === this) src_default.removeData(this.#node, this.constructor.DATA_KEY);
 			this.#node = null;
 			this.#options = null;
 		}

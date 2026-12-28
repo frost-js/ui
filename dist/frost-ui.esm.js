@@ -69,8 +69,8 @@ function initComponent(key, component) {
 			else if ($._isString(a)) method = a;
 			for (const [index, node] of this.get().entries()) {
 				if (!$._isElement(node)) continue;
-				let result = component.init(node, settings);
-				if (method) result = result[method](...args);
+				const instance = method === "dispose" ? component.getInstance(node) : component.init(node, settings);
+				const result = method ? instance?.[method](...args) : instance;
 				if (index === 0) firstResult = result;
 			}
 			return firstResult;
@@ -137,13 +137,23 @@ var BaseComponent = class {
 	#options = null;
 	#resetTimers = null;
 	/**
-	* Initializes a BaseComponent.
+	* Looks up this component on an element without initializing it.
+	* @param {HTMLElement|null} node The input node.
+	* @returns {BaseComponent|null} The current instance, if any.
+	*/
+	static getInstance(node) {
+		if (!$._isElement(node)) return null;
+		const instance = $.getData(node, this.DATA_KEY);
+		return instance instanceof this && instance.node === node ? instance : null;
+	}
+	/**
+	* Retrieves or creates the component on an element.
 	* @param {HTMLElement} node The input node.
 	* @param {...*} args The constructor arguments.
 	* @returns {BaseComponent} The existing or newly created component.
 	*/
 	static init(node, ...args) {
-		return $._isElement(node) && $.hasData(node, this.DATA_KEY) ? $.getData(node, this.DATA_KEY) : new this(node, ...args);
+		return this.getInstance(node) ?? new this(node, ...args);
 	}
 	/**
 	* Creates a BaseComponent.
@@ -197,7 +207,7 @@ var BaseComponent = class {
 			for (const timer of this.#resetTimers) window.clearTimeout(timer);
 			this.#resetTimers.clear();
 		}
-		$.removeData(this.#node, this.constructor.DATA_KEY);
+		if (this.constructor.getInstance(this.#node) === this) $.removeData(this.#node, this.constructor.DATA_KEY);
 		this.#node = null;
 		this.#options = null;
 	}

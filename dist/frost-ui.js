@@ -101,8 +101,8 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				else if (_fr0st_query.default._isString(a)) method = a;
 				for (const [index, node] of this.get().entries()) {
 					if (!_fr0st_query.default._isElement(node)) continue;
-					let result = component.init(node, settings);
-					if (method) result = result[method](...args);
+					const instance = method === "dispose" ? component.getInstance(node) : component.init(node, settings);
+					const result = method ? instance?.[method](...args) : instance;
 					if (index === 0) firstResult = result;
 				}
 				return firstResult;
@@ -169,13 +169,23 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 		#options = null;
 		#resetTimers = null;
 		/**
-		* Initializes a BaseComponent.
+		* Looks up this component on an element without initializing it.
+		* @param {HTMLElement|null} node The input node.
+		* @returns {BaseComponent|null} The current instance, if any.
+		*/
+		static getInstance(node) {
+			if (!_fr0st_query.default._isElement(node)) return null;
+			const instance = _fr0st_query.default.getData(node, this.DATA_KEY);
+			return instance instanceof this && instance.node === node ? instance : null;
+		}
+		/**
+		* Retrieves or creates the component on an element.
 		* @param {HTMLElement} node The input node.
 		* @param {...*} args The constructor arguments.
 		* @returns {BaseComponent} The existing or newly created component.
 		*/
 		static init(node, ...args) {
-			return _fr0st_query.default._isElement(node) && _fr0st_query.default.hasData(node, this.DATA_KEY) ? _fr0st_query.default.getData(node, this.DATA_KEY) : new this(node, ...args);
+			return this.getInstance(node) ?? new this(node, ...args);
 		}
 		/**
 		* Creates a BaseComponent.
@@ -229,7 +239,7 @@ _fr0st_query = __toESM(_fr0st_query, 1);
 				for (const timer of this.#resetTimers) window.clearTimeout(timer);
 				this.#resetTimers.clear();
 			}
-			_fr0st_query.default.removeData(this.#node, this.constructor.DATA_KEY);
+			if (this.constructor.getInstance(this.#node) === this) _fr0st_query.default.removeData(this.#node, this.constructor.DATA_KEY);
 			this.#node = null;
 			this.#options = null;
 		}

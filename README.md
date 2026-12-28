@@ -187,7 +187,7 @@ Style-lock release functions can be called repeatedly; only the first call relea
 
 ### Instances and options
 
-Every component derives from `BaseComponent` and is associated with one element. Call the class's static `init()` method to retrieve the existing instance or create it:
+Every component derives from `BaseComponent` and is associated with one element. Pass the element to `Modal.getInstance(node)` to retrieve its modal or `null` without creating one. Use `Modal.init(node, options)` when you also want to create a missing instance.
 
 ```js
 import { Modal } from '@fr0st/ui';
@@ -237,7 +237,7 @@ Each instance exposes:
 - `component.options`: the shallow-frozen resolved options, or `null` after disposal
 - `component.dispose()`: remove registered state and release resources owned by the instance
 
-Calling `init()` again for the same element returns its current instance. Dispose it before initializing that element with a new set of options.
+Calling `init()` again for the same element returns its current instance. Dispose it before initializing that element with a new set of options. After disposal, `getInstance(node)` returns `null` until the next initialization.
 
 ### Data API
 
@@ -316,7 +316,7 @@ $('.toast').toast({
 $('.toast').toast('show');
 ```
 
-Pass an options object to initialize every matched element, or pass a public method name followed by its arguments. The first component or method result is returned.
+Pass an options object to initialize every matched element, or pass a public method name followed by its arguments. The first component or method result is returned. Method calls initialize missing instances automatically except for `dispose`. For example, `$('.toast').toast('dispose')` skips elements with no toast instance and is safe to repeat.
 
 Plugins are registered for alerts, buttons, carousels, collapses, dropdowns, focus traps, modals, offcanvas panels, popovers, poppers, tabs, toasts, and tooltips.
 

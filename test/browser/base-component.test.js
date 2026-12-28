@@ -88,6 +88,49 @@ test.describe('BaseComponent', () => {
         expect(calls).toBe(1);
     });
 
+    test.describe('getInstance', () => {
+        test('looks up the current instance without creating or replacing it', async ({ page }) => {
+            const state = await page.evaluate(() => {
+                const node = $.findOne('#alert1');
+                const before = UI.Alert.getInstance(node);
+                const alert = UI.Alert.init(node);
+                const found = UI.Alert.getInstance(node) === alert && UI.Alert.init(node) === alert;
+                const other = UI.Button.getInstance(node);
+                alert.dispose();
+                const after = UI.Alert.getInstance(node);
+                const replacement = UI.Alert.init(node);
+                return { before, found, other, after, replaced: replacement !== alert };
+            });
+            expect(state).toEqual({ before: null, found: true, other: null, after: null, replaced: true });
+        });
+
+        test('ignores invalid targets and component data copied from another node', async ({ page }) => {
+            const state = await page.evaluate(() => {
+                const node = $.findOne('#alert1');
+                const alert = UI.Alert.init(node);
+                const copy = document.createElement('div');
+                $.cloneData(node, copy);
+                $(copy).alert('dispose');
+                return {
+                    invalid: [null, document, '#alert1', '['].map((value) => UI.Alert.getInstance(value)),
+                    copy: UI.Alert.getInstance(copy),
+                    original: UI.Alert.getInstance(node) === alert,
+                };
+            });
+            expect(state).toEqual({ invalid: [null, null, null, null], copy: null, original: true });
+        });
+
+        test('disposing an older instance preserves a replacement on the same node', async ({ page }) => {
+            expect(await page.evaluate(() => {
+                const node = $.findOne('#alert1');
+                const first = new UI.Alert(node);
+                const second = new UI.Alert(node);
+                first.dispose();
+                return UI.Alert.getInstance(node) === second;
+            })).toBe(true);
+        });
+    });
+
     test.describe('#init', () => {
         test('exposes the component node', async ({ page }) => {
             expect(await page.evaluate(() => {
