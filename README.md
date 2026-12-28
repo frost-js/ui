@@ -263,9 +263,10 @@ Toast.defaults.autohide = true;
 
 Each instance exposes:
 
-- `component.node`: the associated element, or `null` after disposal
-- `component.options`: the shallow-frozen resolved options, or `null` after disposal
-- `component.dispose()`: remove registered state and release resources owned by the instance
+- `component.node` is the associated element or `null` after disposal.
+- `component.options` holds the shallow-frozen resolved options or `null` after disposal.
+- `component.listen(target, events, callback, options?)` registers an event listener that is removed on disposal. It accepts fQuery options such as `delegate`, `capture` and `passive`. Selectors match elements present at registration.
+- `component.dispose()` removes registered state and releases resources owned by the instance.
 
 Calling `init()` again for the same element returns its current instance. Dispose it before initializing that element with a new set of options. After disposal, `getInstance(node)` returns `null` until the next initialization.
 
@@ -301,10 +302,12 @@ Ride-enabled carousels marked with `data-ui-ride="carousel"` initialize when the
 
 ### Shared control helpers
 
-- `menuSearch.search(items, term)` ranks strings and select options by match position and then label. Pass a control as the third argument to use its `isMatch` and `sortResults` options with the control as `this`. Controls that need to copy items or handle callback errors can supply those wrappers as the fourth argument. The default search normalizes each label once.
-- `BaseComponent.hideNativeControl(hideClass)` hides the original form control, returns its original tabindex and restores its class and accessibility attributes on disposal.
-- `BaseComponent.listenFormReset(callback)` handles the current owner’s reset event, including controls with a reassigned `form` attribute and forms moved into a shadow root. Read values through `afterFormReset` to respect cancellation.
-- `BaseComponent.afterFormReset(event, callback)` runs after an accepted native reset and cancels pending callbacks on disposal.
+When building a custom control, extend `BaseComponent` to use its instance methods and import standalone helpers from `@fr0st/ui`.
+
+- `menuSearch.search(items, term)` ranks strings and select options by match position and then label. Pass a control as the third argument to use its `isMatch` and `sortResults` options with the control as `this`. Controls that need to copy items or handle callback errors can supply those wrappers as the fourth argument.
+- `this.hideNativeControl(hideClass)` hides the original form control, returns its original tabindex and restores its class and accessibility attributes on disposal.
+- `this.listenFormReset(callback)` handles the current owner’s reset event, including controls with a reassigned `form` attribute and forms moved into a shadow root. Read values through `afterFormReset` to respect cancellation.
+- `this.afterFormReset(event, callback)` runs after an accepted native reset and cancels pending callbacks on disposal.
 - `createMenuPopper(menu, reference, options)` creates a Popper and can match the control width with `fullWidth`.
 - `syncMenuFocus(node, container, toggle, open, focusClass)` updates focus styling. `restoreMenuFocus(items, value, focus)` restores an option after rendering.
 - `sizeInputToContent(input)` measures text only when CSS content sizing is inactive.
@@ -329,7 +332,7 @@ Popover.init(document.querySelector('#help'), {
 });
 ```
 
-Popper handles placement, collision detection and arrow alignment in both modes. Top-layer panels use document coordinates and skip ancestor clipping and offset calculations. Popper updates on scroll and resize. If your code moves a trigger during a layout change, call the component’s `update()` method afterward.
+Popper handles placement, collision detection and arrow alignment in both modes. Top-layer panels use document coordinates and can extend beyond clipping ancestors. Popper updates on scroll and resize. If your code moves a trigger during a layout change, call the component’s `update()` method afterward.
 
 ### fQuery plugins
 
@@ -516,35 +519,13 @@ Set `dir="rtl"` on the document or a containing region for RTL layouts. Frost UI
 
 ## Browser support
 
-The current JavaScript and CSS build targets start at Chrome 111, Edge 111, Firefox 114, Safari 16.4 and iOS Safari 16.4. JavaScript uses [Vite's `baseline-widely-available` target](https://vite.dev/guide/build.html#browser-compatibility). Browserslist specifies the matching versions for Autoprefixer. Review these versions together when upgrading Vite across the packages.
-
-Newer features such as native popovers, content sizing and entry transitions are progressive enhancements. The build targets govern syntax and prefixing. Browser API support still requires feature checks and fallbacks. Playwright runs Chromium, Firefox and WebKit from the installed release, so it does not exercise every minimum browser version.
+Browser targets are Chrome 111+, Edge 111+, Firefox 114+ and Safari 16.4+ on macOS and iOS. Native popovers, automatic content sizing and entry transitions are enabled where supported.
 
 ## Development
 
-Install dependencies with `npm ci`, then install Playwright browsers with `npx playwright install --with-deps`.
+From a source checkout, run `npm ci` and `npm run build`, then open [the demo](./demo/index.html) in your browser.
 
-```bash
-npm test
-npm run lint
-npm run build
-```
-
-`npm run lint` checks JavaScript, SCSS and unused Sass variables. Run `npm run lint:sass:unused` for the unused variable check alone.
-
-`npm test` rebuilds the bundles, then runs the Playwright suite in Chromium, Firefox, and WebKit. `npm run test:browser` runs the suite against the existing bundles, so rebuild after changing source files.
-
-Use `this.listen(target, events, callback, options)` for handlers on the component's original element or shared targets such as a form, document, or window. `BaseComponent.dispose()` removes those registrations individually, preserving application subscriptions and other instances even when they use the same namespace or callback. The helper accepts fQuery event options, including `delegate`, `capture`, and `passive`, and resolves selectors when registering so cleanup uses the original targets.
-
-Keep callbacks inline unless the component needs to reuse or cancel them. Use ordinary fQuery bindings on generated elements; fQuery cleans those handlers up when removing the elements, without retaining discarded controls until component disposal. Module-level shared handlers such as the popper and focus trap managers retain their own callback references.
-
-After building, `npm run test:coverage` runs Chromium tests and writes coverage reports to `coverage/`.
-
-The test server uses port `3001` by default. Set `PORT` to use a different port.
-
-`npm run test:headed` and `npm run test:ui` also use the existing bundles and open headed browsers or the Playwright UI.
-
-After building, open [`demo/index.html`](./demo/index.html) in your browser. The demo uses the local CSS and JavaScript bundles.
+See [Contributing](./CONTRIBUTING.md) for linting and test instructions.
 
 ## License
 
