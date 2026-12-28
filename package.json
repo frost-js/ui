@@ -69,11 +69,9 @@
         "safari >= 16.4",
         "ios_saf >= 16.4"
     ],
-    "dependencies": {
-        "@fr0st/query": "^6.0.0"
-    },
     "devDependencies": {
         "@fr0st/eslint-config": "^7.0.0",
+        "@fr0st/query": "^6.0.0",
         "@fr0st/stylelint-config": "^5.0.0",
         "@playwright/test": "^1.66.1",
         "autoprefixer": "^10.7.1",
@@ -91,6 +89,9 @@
         "vite": {
             "sass-embedded": "$sass-embedded"
         }
+    },
+    "peerDependencies": {
+        "@fr0st/query": "^6.0.0"
     },
     "engines": {
         "node": "^24.15.0 || >=26"

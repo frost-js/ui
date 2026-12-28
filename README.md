@@ -30,7 +30,7 @@ Explore [the demo](./demo/index.html) for interactive examples.
 ### Browser projects / bundlers
 
 ```bash
-npm i @fr0st/ui
+npm i @fr0st/query @fr0st/ui
 ```
 
 Frost UI's package entry point is ESM-only and requires a browser DOM. Importing UI leaves `window.$`, `window.fQuery` and `window.UI` untouched. Import `$` from `@fr0st/query` to use the registered QuerySet methods.
@@ -40,7 +40,9 @@ import '@fr0st/ui/dist/frost-ui.min.css';
 import { Modal } from '@fr0st/ui';
 ```
 
-`@fr0st/query` is installed as a dependency. The package entry point registers the component suite, data APIs, and fQuery plugins. Import a component directly when a project only needs part of the JavaScript:
+UI declares `@fr0st/query` as a peer dependency. Use one fQuery instance across your application, UI and its plugins so they share the same QuerySet methods and component data.
+
+The package entry point registers the component suite, data APIs and fQuery plugins. You can also import an individual component.
 
 ```js
 import Modal from '@fr0st/ui/src/js/modal/index.js';
