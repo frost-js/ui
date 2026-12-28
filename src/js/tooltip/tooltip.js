@@ -1,7 +1,7 @@
 /** @import { Placement, Position } from '../popper/popper.js'; */
 
+import FloatingPanel from '../floating-panel.js';
 import { $ } from '../globals.js';
-import FloatingPanel from '../helpers/floating-panel.js';
 
 /**
  * @typedef {object} TooltipOptions

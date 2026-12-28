@@ -202,15 +202,20 @@ export default class BaseComponent {
      */
     listenFormReset(callback) {
         const root = $._callDomMethod(this.node, 'getRootNode');
-        const owner = this.node.ownerDocument;
-        const targets = root === owner ? owner : [owner, root];
+        const form = $.getProperty(this.node, 'form');
+        const targets = new Set([this.node.ownerDocument, root]);
+        if (form) {
+            targets.add(form);
+        }
 
-        // Only the current root handles the event, even if a detached form has since been mounted.
-        this.listen(targets, `reset.ui.${this.constructor.DATA_KEY}`, (event) => {
-            if (
-                event.target === $.getProperty(this.node, 'form') &&
-                event.currentTarget === $._callDomMethod(event.target, 'getRootNode')
-            ) {
+        this.listen([...targets], `reset.ui.${this.constructor.DATA_KEY}`, (event) => {
+            if (event.target !== $.getProperty(this.node, 'form')) {
+                return;
+            }
+
+            // Prefer the current root. Listen on the form itself if it moved to a new shadow tree.
+            const currentRoot = $._callDomMethod(event.target, 'getRootNode');
+            if (event.currentTarget === (targets.has(currentRoot) ? currentRoot : form)) {
                 callback(event);
             }
         }, { capture: true });

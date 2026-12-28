@@ -72,7 +72,7 @@
 }
 
 .modal-dialog-scrollable {
-    max-height: calc(100dvh - #{vars.$modal-dialog-scrollable-gap});
+    height: calc(100% - #{vars.$modal-dialog-scrollable-gap});
 
     .modal-content {
         max-height: 100%;

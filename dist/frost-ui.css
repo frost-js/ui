@@ -3844,7 +3844,7 @@ fieldset:disabled .btn {
 }
 
 .modal-dialog-scrollable {
-  max-height: calc(100dvh - 1rem);
+  height: calc(100% - 1rem);
 }
 .modal-dialog-scrollable .modal-content {
   max-height: 100%;

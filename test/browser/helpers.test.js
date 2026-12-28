@@ -18,6 +18,41 @@ test('ranks local matches with one normalization per item and one for the query'
     expect(result).toEqual({ matches: ['Echo', 'Éclair', 'préfix', 'unrelated'], count: 5 });
 });
 
+test('positions a full-width menu with the default placement and partial settings', async ({ page }) => {
+    const result = await page.evaluate(() => {
+        const reference = document.body.appendChild(document.createElement('div'));
+        reference.style.cssText = 'position:absolute;left:100px;top:200px;width:120px;height:40px';
+        const menu = document.body.appendChild(document.createElement('div'));
+        menu.style.cssText = 'position:absolute;height:50px';
+        let updated = false;
+        const popper = UI.createMenuPopper(menu, reference, {
+            data: ['irrelevant'],
+            fullWidth: true,
+            beforeUpdate() {
+                updated = true;
+            },
+        });
+        const { top, width } = menu.getBoundingClientRect();
+        const leaked = 'data' in popper.options;
+        popper.dispose();
+        return { top, width, updated, leaked };
+    });
+
+    expect(result).toEqual({ top: 240, width: 120, updated: true, leaked: false });
+});
+
+test('settles a cancelled run when its provider never responds', async ({ page }) => {
+    const delivered = await page.evaluate(async () => {
+        const request = new UI.ProviderRequest();
+        const values = [];
+        const pending = request.run(() => new Promise(() => {}), (value) => values.push(value));
+        request.cancel();
+        await pending;
+        return values;
+    });
+    expect(delivered).toEqual([]);
+});
+
 test('aborts stale providers and observes rejecting cancellation hooks', async ({ page }) => {
     const result = await page.evaluate(async () => {
         const request = new UI.ProviderRequest();

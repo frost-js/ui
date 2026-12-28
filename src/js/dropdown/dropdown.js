@@ -79,7 +79,7 @@ export default class Dropdown extends BaseComponent {
      * @returns {boolean} Whether the target is inside the menu.
      */
     containsMenuTarget(target) {
-        return $.hasDescendent(this.#menuNode, target);
+        return $.containsNode(this.#menuNode, target);
     }
 
     /** @inheritdoc */
@@ -159,28 +159,17 @@ export default class Dropdown extends BaseComponent {
      * @returns {boolean} Whether the dropdown should close.
      */
     shouldClose(target) {
-        const hasDescendent = this.containsMenuTarget(target);
         const autoClose = this.options.autoClose;
 
-        return !(
-            $.isSame(this.node, target) ||
-            (
-                hasDescendent &&
-                (
-                    $.is(target, 'form, input, textarea, select, option') ||
-                    autoClose === 'outside' ||
-                    autoClose === false
-                )
-            ) ||
-            (
-                !hasDescendent &&
-                !$.isSame(this.#menuNode, target) &&
-                (
-                    autoClose === 'inside' ||
-                    autoClose === false
-                )
-            )
-        );
+        if (autoClose === false || target === this.node) {
+            return false;
+        }
+
+        if (!this.containsMenuTarget(target)) {
+            return autoClose !== 'inside';
+        }
+
+        return autoClose !== 'outside' && !$.is(target, 'form, input, textarea, select, option');
     }
 
     /**

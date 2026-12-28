@@ -214,6 +214,31 @@ test.describe('Modal', () => {
             await expect(page.locator('#modal2')).toHaveClass('modal');
         });
 
+        test('keeps the header and footer visible when the modal body scrolls on narrow screens', async ({ page }) => {
+            await page.setViewportSize({ width: 375, height: 600 });
+            await page.evaluate(() => {
+                const dialog = $.findOne('#modal-dialog-1');
+                $.addClass(dialog, 'modal-dialog-scrollable');
+                $.setHtml(dialog,
+                    '<div class="modal-content">' +
+                    '<div class="modal-header">Title</div>' +
+                    '<div class="modal-body"><div style="height: 200vh"></div></div>' +
+                    '<div class="modal-footer">Actions</div>' +
+                    '</div>',
+                );
+            });
+
+            await page.locator('#modal-toggle-1').click();
+            const body = page.locator('#modal1 .modal-body');
+            await body.evaluate((node) => {
+                node.scrollTop = 100;
+            });
+
+            await expect(body).toHaveJSProperty('scrollTop', 100);
+            await expect(page.locator('#modal1 .modal-header')).toBeInViewport({ ratio: 1 });
+            await expect(page.locator('#modal1 .modal-footer')).toBeInViewport({ ratio: 1 });
+        });
+
         test('can be called multiple times', async ({ page }) => {
             await page.evaluate(() => {
                 const modal1 = $.findOne('#modal1');

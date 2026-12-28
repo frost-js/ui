@@ -51,6 +51,27 @@ test.describe('BaseComponent', () => {
         expect(calls).toEqual(['first', 'first', 'second']);
     });
 
+    test('observes each reset once when the form moves into and out of a shadow root', async ({ page }) => {
+        const calls = await page.evaluate(() => {
+            const host = document.body.appendChild(document.createElement('div'));
+            const root = host.attachShadow({ mode: 'open' });
+            const form = document.body.appendChild(document.createElement('form'));
+            const instance = UI.Alert.init(form.appendChild(document.createElement('input')));
+            const seen = [];
+            instance.listenFormReset(() => seen.push(form.getRootNode() === root));
+            form.reset();
+            root.append(form);
+            form.reset();
+            document.body.append(form);
+            form.reset();
+            instance.dispose();
+            root.append(form);
+            form.reset();
+            return seen;
+        });
+        expect(calls).toEqual([false, true, false]);
+    });
+
     test('observes resets inside a shadow root', async ({ page }) => {
         const calls = await page.evaluate(() => {
             const root = document.body.attachShadow({ mode: 'open' });

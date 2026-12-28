@@ -1,8 +1,8 @@
-import BaseComponent from '../base-component.js';
-import { $, window } from '../globals.js';
-import { describeWith } from '../helpers/component.js';
-import { supportsStartingStyle, waitForTransition } from '../helpers/transition.js';
-import Popper from '../popper/index.js';
+import BaseComponent from './base-component.js';
+import { $, window } from './globals.js';
+import { describeWith } from './helpers/component.js';
+import { supportsStartingStyle, waitForTransition } from './helpers/transition.js';
+import Popper from './popper/index.js';
 
 /**
  * Shared trigger, transition, accessibility and placement lifecycle for floating descriptions.

@@ -269,16 +269,16 @@ Ride-enabled carousels marked with `data-ui-ride="carousel"` initialize when the
 
 ### Shared control helpers
 
-- `menuSearch.search(items, term)` ranks strings and select options by match position and then label. `menuSearch.isMatch` and `menuSearch.sortResults` are the individually replaceable defaults.
+- `menuSearch.search(items, term)` ranks strings and select options by match position and then label. Pass a control as the third argument to use its `isMatch` and `sortResults` options with the control as `this`. Controls that need to copy items or handle callback errors can supply those wrappers as the fourth argument. The default search normalizes each label once.
 - `BaseComponent.hideNativeControl(hideClass)` hides the original form control, returns its original tabindex and restores its class and accessibility attributes on disposal.
-- `BaseComponent.listenFormReset(callback)` handles the current owner’s reset event, including controls with a reassigned `form` attribute. Read values through `afterFormReset` to respect cancellation.
+- `BaseComponent.listenFormReset(callback)` handles the current owner’s reset event, including controls with a reassigned `form` attribute and forms moved into a shadow root. Read values through `afterFormReset` to respect cancellation.
 - `BaseComponent.afterFormReset(event, callback)` runs after an accepted native reset and cancels pending callbacks on disposal.
 - `createMenuPopper(menu, reference, options)` creates a Popper and can match the control width with `fullWidth`.
 - `syncMenuFocus(node, container, toggle, open, focusClass)` updates focus styling. `restoreMenuFocus(items, value, focus)` restores an option after rendering.
 - `sizeInputToContent(input)` measures text only when CSS content sizing is inactive.
 - `supportsStartingStyle` reports native entry-transition support.
 - `cancelResult(result)` handles synchronous and asynchronous errors from optional provider cancellation hooks.
-- Use one `ProviderRequest` per independent search or lookup. `run(provider, receive)` calls the provider with an abort signal and delivers only the current result to `receive(value, signal, error)`. Receiver exceptions reject the returned promise. Call `cancel()` when scheduling a delayed replacement or disposing the control. A false return means a cancellation hook superseded the request.
+- Use one `ProviderRequest` per independent search or lookup. `run(provider, receive)` calls the provider with an abort signal and delivers only the current result to `receive(value, signal, error)`. Receiver exceptions reject the returned promise. Call `cancel()` when scheduling a delayed replacement or disposing the control. Cancellation settles the promise returned by `run` even if the provider ignores its abort signal.
 
 ### Floating content and the top layer
 

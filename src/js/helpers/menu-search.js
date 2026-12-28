@@ -38,20 +38,21 @@ export const menuSearch = Object.freeze({
     },
 
     /**
-     * @param {object} options The control's search callbacks.
-     * @returns {boolean} Whether combined ranking preserves both callbacks.
-     */
-    usesDefaults(options) {
-        return options.isMatch === menuSearch.isMatch && options.sortResults === menuSearch.sortResults;
-    },
-
-    /**
      * @template {MenuItem} T
      * @param {T[]} items The original items.
      * @param {string} term The search string.
+     * @param {object} [control] The control whose options provide the search callbacks.
+     * @param {object} [callbacks] Control-specific adapters for custom callbacks.
      * @returns {T[]} Ranked matches retaining their original identities.
      */
-    search(items, term) {
+    search(items, term, control, callbacks = control?.options) {
+        const options = control?.options;
+        if (options && (options.isMatch !== menuSearch.isMatch || options.sortResults !== menuSearch.sortResults)) {
+            return items
+                .filter((item) => callbacks.isMatch.call(control, item, term))
+                .sort((a, b) => callbacks.sortResults.call(control, a, b, term));
+        }
+
         const query = $._normalizeText(term);
         const matches = [];
         for (const item of items) {

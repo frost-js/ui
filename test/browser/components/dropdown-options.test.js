@@ -88,18 +88,21 @@ test.describe('Dropdown', () => {
             await expect(page.locator('#dropdown1')).toBeHidden();
         });
 
-        test('does not hide on menu click with auto close outside', async ({ page }) => {
-            await page.evaluate(() => {
-                const dropdownToggle1 = $.findOne('#dropdown-toggle-1');
-                UI.Dropdown.init(dropdownToggle1, { autoClose: 'outside' }).show();
+        for (const autoClose of ['outside', false]) {
+            test(`keeps the menu open on item and padding clicks with autoClose ${autoClose}`, async ({ page }) => {
+                await page.evaluate((autoClose) => {
+                    UI.Dropdown.init($.findOne('#dropdown-toggle-1'), { autoClose }).show();
+                }, autoClose);
+                await expect(page.locator('#dropdown-toggle-1')).toHaveAttribute('aria-expanded', 'true');
+
+                const menu = page.locator('#dropdown1');
+                await page.locator('#dropdown-1-item-1').click();
+                await expect(menu).toHaveClass(/\bshow\b/);
+
+                await menu.click({ position: { x: 12, y: 3 } });
+                await expect(menu).toHaveClass(/\bshow\b/);
             });
-            await expect(page.locator('#dropdown-toggle-1')).toHaveAttribute('aria-expanded', 'true');
-
-            await page.locator('#dropdown1').dispatchEvent('click');
-
-            await expect(page.locator('#dropdown-toggle-1')).toHaveAttribute('aria-expanded', 'true');
-            await expect(page.locator('#dropdown1')).toBeVisible();
-        });
+        }
     });
 
     test.describe('display option', () => {

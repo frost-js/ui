@@ -3763,14 +3763,25 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		return distTo$1(selector, otherCenter.x, otherCenter.y);
 	}
 	/**
-	* Gets the nearest node to a point, optionally retaining its measured bounds.
-	* @param {ElementInput} selector The input node(s), or a query selector string.
+	* Gets the nearest node to a point.
+	* @param {ElementInput} selector The candidate nodes.
 	* @param {number} x The X co-ordinate.
 	* @param {number} y The Y co-ordinate.
-	* @param {OffsetOptions & {withRect?: boolean}} [options] Include the rectangle with the result when requested.
-	* @returns {Element|{node: Element, rect: DOMRect}|undefined} The nearest match, if any.
+	* @param {OffsetOptions} [options] The positioning options.
+	* @returns {Element|undefined} The nearest node, if any.
 	*/
-	function nearestTo$1(selector, x, y, { offset = false, withRect = false } = {}) {
+	function nearestTo$1(selector, x, y, options) {
+		return nearestToWithRect(selector, x, y, options)?.node;
+	}
+	/**
+	* Gets the nearest node and the rectangle measured during the search.
+	* @param {ElementInput} selector The candidate nodes.
+	* @param {number} x The X co-ordinate.
+	* @param {number} y The Y co-ordinate.
+	* @param {OffsetOptions} [options] The positioning options.
+	* @returns {{node: Element, rect: DOMRect}|undefined} The nearest match, if any.
+	*/
+	function nearestToWithRect(selector, x, y, { offset = false } = {}) {
 		let closest;
 		let bounds;
 		let closestDistance = 1e400;
@@ -3785,10 +3796,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 				bounds = box;
 			}
 		}
-		return withRect && closest ? {
+		return closest ? {
 			node: closest,
 			rect: bounds
-		} : closest;
+		} : void 0;
 	}
 	/**
 	* Gets the nearest node to another node.
@@ -7535,6 +7546,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		mouseDragFactory,
 		nearestTo: nearestTo$1,
 		nearestToNode: nearestToNode$1,
+		nearestToWithRect,
 		next: next$1,
 		nextAll: nextAll$1,
 		noConflict,
@@ -7892,10 +7904,13 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		*/
 		listenFormReset(callback) {
 			const root = $._callDomMethod(this.node, "getRootNode");
-			const owner = this.node.ownerDocument;
-			const targets = root === owner ? owner : [owner, root];
-			this.listen(targets, `reset.ui.${this.constructor.DATA_KEY}`, (event) => {
-				if (event.target === $.getProperty(this.node, "form") && event.currentTarget === $._callDomMethod(event.target, "getRootNode")) callback(event);
+			const form = $.getProperty(this.node, "form");
+			const targets = /* @__PURE__ */ new Set([this.node.ownerDocument, root]);
+			if (form) targets.add(form);
+			this.listen([...targets], `reset.ui.${this.constructor.DATA_KEY}`, (event) => {
+				if (event.target !== $.getProperty(this.node, "form")) return;
+				const currentRoot = $._callDomMethod(event.target, "getRootNode");
+				if (event.currentTarget === (targets.has(currentRoot) ? currentRoot : form)) callback(event);
 			}, { capture: true });
 		}
 	};
@@ -9324,7 +9339,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {boolean} Whether the target is inside the menu.
 		*/
 		containsMenuTarget(target) {
-			return $.hasDescendent(this.#menuNode, target);
+			return $.containsNode(this.#menuNode, target);
 		}
 		/** @inheritdoc */
 		dispose() {
@@ -9371,9 +9386,10 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 		* @returns {boolean} Whether the dropdown should close.
 		*/
 		shouldClose(target) {
-			const hasDescendent = this.containsMenuTarget(target);
 			const autoClose = this.options.autoClose;
-			return !($.isSame(this.node, target) || hasDescendent && ($.is(target, "form, input, textarea, select, option") || autoClose === "outside" || autoClose === false) || !hasDescendent && !$.isSame(this.#menuNode, target) && (autoClose === "inside" || autoClose === false));
+			if (autoClose === false || target === this.node) return false;
+			if (!this.containsMenuTarget(target)) return autoClose !== "inside";
+			return autoClose !== "outside" && !$.is(target, "form, input, textarea, select, option");
 		}
 		/**
 		* Shows the dropdown menu.
@@ -9618,19 +9634,16 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			return left.indexOf(query) - right.indexOf(query) || left.localeCompare(right);
 		},
 		/**
-		* @param {object} options The control's search callbacks.
-		* @returns {boolean} Whether combined ranking preserves both callbacks.
-		*/
-		usesDefaults(options) {
-			return options.isMatch === menuSearch.isMatch && options.sortResults === menuSearch.sortResults;
-		},
-		/**
 		* @template {MenuItem} T
 		* @param {T[]} items The original items.
 		* @param {string} term The search string.
+		* @param {object} [control] The control whose options provide the search callbacks.
+		* @param {object} [callbacks] Control-specific adapters for custom callbacks.
 		* @returns {T[]} Ranked matches retaining their original identities.
 		*/
-		search(items, term) {
+		search(items, term, control, callbacks = control?.options) {
+			const options = control?.options;
+			if (options && (options.isMatch !== menuSearch.isMatch || options.sortResults !== menuSearch.sortResults)) return items.filter((item) => callbacks.isMatch.call(control, item, term)).sort((a, b) => callbacks.sortResults.call(control, a, b, term));
 			const query = $._normalizeText(term);
 			const matches = [];
 			for (const item of items) {
@@ -9657,24 +9670,19 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	* Positions a control's menu and optionally matches the reference width.
 	* @param {HTMLElement} menu The floating menu.
 	* @param {HTMLElement} reference The control that owns the menu.
-	* @param {PopperOptions & {fullWidth?: boolean}} options The control's positioning settings.
+	* @param {PopperOptions & {fullWidth?: boolean}} [settings] The menu positioning settings.
 	* @returns {Popper} The positioner owned by the control.
 	*/
-	function createMenuPopper(menu, reference, { placement, position, fixed, spacing, minContact, fullWidth }) {
-		const options = {
-			reference,
-			placement,
-			position,
-			fixed,
-			spacing,
-			minContact
-		};
-		if (fullWidth) options.beforeUpdate = (node, reference) => {
-			const width = `${$.width(reference, { boxSize: $.BORDER_BOX })}px`;
+	function createMenuPopper(menu, reference, settings = {}) {
+		const options = { reference };
+		for (const key of Object.keys(popper_default.defaults)) if (key !== "reference" && settings[key] !== void 0) options[key] = settings[key];
+		if (settings.fullWidth) options.beforeUpdate = (node, anchor) => {
+			settings.beforeUpdate?.(node, anchor);
+			const inlineSize = `${$.rect(anchor).width}px`;
 			$.setStyle(node, {
-				width,
-				minWidth: width,
-				maxWidth: width
+				inlineSize,
+				minInlineSize: inlineSize,
+				maxInlineSize: inlineSize
 			});
 		};
 		return new popper_default(menu, options);
@@ -9735,58 +9743,6 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 			if (typeof result?.cancel === "function") Promise.resolve(result.cancel()).catch(() => {});
 		} catch {}
 	}
-	/**
-	* Tracks one replaceable provider request, including synchronous reentry during cancellation.
-	*/
-	var ProviderRequest = class {
-		#generation = 0;
-		#pending = null;
-		/**
-		* Invalidates work before calling the provider's abort and cancellation hooks.
-		* @returns {boolean} Whether no newer generation was started by a hook.
-		*/
-		cancel() {
-			const generation = ++this.#generation;
-			const pending = this.#pending;
-			this.#pending = null;
-			pending?.controller.abort();
-			cancelResult(pending?.result);
-			return generation === this.#generation;
-		}
-		/**
-		* Delivers only the current result. Provider failures are separate from errors in the receiver.
-		* @template T
-		* @param {(signal: AbortSignal) => T|PromiseLike<T>} provider Starts the request.
-		* @param {(value: T|undefined, signal: AbortSignal, error?: *) => void} receive Handles a settled request.
-		* @returns {Promise<void>} Resolves after delivery or cancellation.
-		*/
-		async run(provider, receive) {
-			if (this.#pending && !this.cancel()) return;
-			this.#generation++;
-			const pending = {
-				controller: new window$1.AbortController(),
-				result: null
-			};
-			const { signal } = pending.controller;
-			this.#pending = pending;
-			let value;
-			let error;
-			try {
-				pending.result = provider(signal);
-				if (signal.aborted) cancelResult(pending.result);
-				value = await pending.result;
-			} catch (reason) {
-				error = reason;
-			}
-			if (signal.aborted) return;
-			pending.result = null;
-			try {
-				receive(value, signal, error);
-			} finally {
-				if (this.#pending === pending) this.#pending = null;
-			}
-		}
-	};
 
 // src/js/modal/helpers.js
 /** @import Modal from './modal.js'; */
@@ -10237,7 +10193,7 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 	});
 	var offcanvas_default = Offcanvas;
 
-// src/js/helpers/floating-panel.js
+// src/js/floating-panel.js
 /**
 	* Shared trigger, transition, accessibility and placement lifecycle for floating descriptions.
 	* @template {Record<string, *>} Options
@@ -10491,6 +10447,66 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
 // src/js/popover/index.js
 	initComponent("popover", Popover);
 	var popover_default = Popover;
+
+// src/js/provider-request.js
+/**
+	* Tracks one replaceable provider request, including synchronous reentry during cancellation.
+	*/
+	var ProviderRequest = class {
+		#pending = null;
+		/**
+		* Cancels the active request even if its provider ignores the abort signal.
+		*/
+		cancel() {
+			this.#replace(null);
+		}
+		/**
+		* Delivers only the current result. Provider failures are separate from errors in the receiver.
+		* @template T
+		* @param {(signal: AbortSignal) => T|PromiseLike<T>} provider Starts the request.
+		* @param {(value: T|undefined, signal: AbortSignal, error?: *) => void} receive Handles a settled request.
+		* @returns {Promise<void>} Resolves after delivery or cancellation.
+		*/
+		async run(provider, receive) {
+			const controller = new window$1.AbortController();
+			const { signal } = controller;
+			const cancelled = new Promise((resolve) => signal.addEventListener("abort", () => resolve(), { once: true }));
+			const pending = {
+				controller,
+				result: null
+			};
+			this.#replace(pending);
+			if (signal.aborted) return;
+			let value;
+			let error;
+			try {
+				pending.result = provider(signal);
+				if (signal.aborted) cancelResult(pending.result);
+				value = await Promise.race([pending.result, cancelled]);
+			} catch (reason) {
+				error = reason;
+			}
+			if (signal.aborted) return;
+			pending.result = null;
+			try {
+				receive(value, signal, error);
+			} finally {
+				if (this.#pending === pending) this.#pending = null;
+			}
+		}
+		/**
+		* Publish the replacement first so a request started by an abort hook takes precedence.
+		* @param {{controller: AbortController, result: *}|null} next The next request, if any.
+		*/
+		#replace(next) {
+			const previous = this.#pending;
+			this.#pending = next;
+			if (previous) {
+				previous.controller.abort();
+				cancelResult(previous.result);
+			}
+		}
+	};
 
 // src/js/tab/helpers.js
 /**

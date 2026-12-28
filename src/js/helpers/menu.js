@@ -7,16 +7,23 @@ import Popper from '../popper/index.js';
  * Positions a control's menu and optionally matches the reference width.
  * @param {HTMLElement} menu The floating menu.
  * @param {HTMLElement} reference The control that owns the menu.
- * @param {PopperOptions & {fullWidth?: boolean}} options The control's positioning settings.
+ * @param {PopperOptions & {fullWidth?: boolean}} [settings] The menu positioning settings.
  * @returns {Popper} The positioner owned by the control.
  */
-export function createMenuPopper(menu, reference, { placement, position, fixed, spacing, minContact, fullWidth }) {
-    const options = { reference, placement, position, fixed, spacing, minContact };
+export function createMenuPopper(menu, reference, settings = {}) {
+    // Controls pass their complete settings, including potentially large data sets.
+    const options = { reference };
+    for (const key of Object.keys(Popper.defaults)) {
+        if (key !== 'reference' && settings[key] !== undefined) {
+            options[key] = settings[key];
+        }
+    }
 
-    if (fullWidth) {
-        options.beforeUpdate = (node, reference) => {
-            const width = `${$.width(reference, { boxSize: $.BORDER_BOX })}px`;
-            $.setStyle(node, { width, minWidth: width, maxWidth: width });
+    if (settings.fullWidth) {
+        options.beforeUpdate = (node, anchor) => {
+            settings.beforeUpdate?.(node, anchor);
+            const inlineSize = `${$.rect(anchor).width}px`;
+            $.setStyle(node, { inlineSize, minInlineSize: inlineSize, maxInlineSize: inlineSize });
         };
     }
 
